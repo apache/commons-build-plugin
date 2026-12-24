@@ -25,16 +25,31 @@
  | commons-build-plugin/trunk/src/main/resources/commons-xdoc-templates |
  +======================================================================+
  |                                                                      |
+@BEGIN_STANDARD@
  | 1) Regenerate using: mvn commons-build:contributing-md               |
  |                                                                      |
  | 2) Set the following properties in the component's POM:              |
  |    - commons.jira.id  (required, alphabetic, uppercase)              |
+@END_STANDARD@
+@BEGIN_SANDBOX@
+ | 1) To regenerate this file, run                                      |
+ |    mvn commons-build:contributing-md -Dcommons.jira.id=SANDBOX       |
+ |    To regenerate all documents, run mvn commons-build:all-sandbox    |
+ |                                                                      |
+ | 2) Set the following properties in the component's POM:              |
+ |    - commons.jira.componentid (numeric, required by all-sandbox)     |
+@END_SANDBOX@
  |    - commons.main.branch (optional, defaults to "master")            |
  |                                                                      |
  | 3) Example Properties                                                |
  |                                                                      |
  |  <properties>                                                        |
+@BEGIN_STANDARD@
  |    <commons.jira.id>MATH</commons.jira.id>                           |
+@END_STANDARD@
+@BEGIN_SANDBOX@
+ |    <commons.jira.componentid>12311182</commons.jira.componentid>     |
+@END_SANDBOX@
  |  </properties>                                                       |
  |                                                                      |
  +======================================================================+

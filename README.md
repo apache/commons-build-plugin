@@ -29,7 +29,8 @@
  |                                                                      |
  | 2) Set the following properties in the component's POM:              |
  |    - commons.componentid (required, alphabetic, lowercase)           |
- |    - commons.release.version (required)                              |
+ |    - commons.release.published (optional, defaults to true)          |
+ |    - commons.release.version (required for published components)     |
  |                                                                      |
  | 3) Example Properties                                                |
  |                                                                      |
@@ -45,13 +46,12 @@ Apache Commons Build Plugin Maven Mojo
 
 [![Java CI](https://github.com/apache/commons-build-plugin/actions/workflows/maven.yml/badge.svg)](https://github.com/apache/commons-build-plugin/actions/workflows/maven.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/org.apache.commons/commons-build-plugin?label=Maven%20Central)](https://search.maven.org/artifact/org.apache.commons/commons-build-plugin)
-[![Javadocs](https://javadoc.io/badge/org.apache.commons/commons-build-plugin/1.16.1.svg)](https://javadoc.io/doc/org.apache.commons/commons-build-plugin/1.16.1)
 [![CodeQL](https://github.com/apache/commons-build-plugin/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/apache/commons-build-plugin/actions/workflows/codeql-analysis.yml)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/apache/commons-build-plugin/badge)](https://api.securityscorecards.dev/projects/github.com/apache/commons-build-plugin)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/apache/commons-build-plugin/badge)](https://scorecard.dev/viewer/?uri=github.com/apache/commons-build-plugin)
 
 Apache Maven Mojo for Apache Commons Build tasks.
-    To use all goals in version 1.17.0, run Maven on JDK 25 or later.
-    Your project can still target an earlier Java release.
+    Run Maven on JDK 8 or later to use Commons Build Plugin 1.17.0.
+    All goals run without a JavaScript engine.
 
     For example:
       mvn commons-build:download-page [-Dcommons.release.version=1.2.3]
@@ -63,21 +63,24 @@ Documentation
 -------------
 
 More information can be found on the [Apache Commons Build Plugin Maven Mojo homepage](https://commons.apache.org/proper/commons-build-plugin).
-The [Javadoc](https://commons.apache.org/proper/commons-build-plugin/apidocs) can be browsed.
 Questions related to the usage of Apache Commons Build Plugin Maven Mojo should be posted to the [user mailing list](https://commons.apache.org/mail-lists.html).
 
 Getting the latest release
 --------------------------
 You can download the source and binaries from our [download page](https://commons.apache.org/proper/commons-build-plugin/download_build-plugin.cgi).
 
-Alternatively, you can get the latest release from Maven Central:
+To use the plugin, add this configuration to your project's `pom.xml`.
 
 ```xml
-<dependency>
-  <groupId>org.apache.commons</groupId>
-  <artifactId>commons-build-plugin</artifactId>
-  <version>1.16.1</version>
-</dependency>
+<build>
+  <plugins>
+    <plugin>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-build-plugin</artifactId>
+      <version>1.16.1</version>
+    </plugin>
+  </plugins>
+</build>
 ```
 
 Building
@@ -123,4 +126,5 @@ Additional Resources
 Apache Commons Components
 -------------------------
 
-Please see the [list of components](https://commons.apache.org/components.html)
++ [List of Apache Commons components](https://commons.apache.org/components.html): homepages and documentation for all components.
++ [`REPOSITORIES.md`](https://github.com/apache/commons-parent/blob/master/REPOSITORIES.md): overview of the code repositories and their build status.

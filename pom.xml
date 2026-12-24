@@ -29,8 +29,8 @@
   <name>Apache Commons Build Plugin Maven Mojo</name>
   <description>
     Apache Maven Mojo for Apache Commons Build tasks.
-    To use all goals in version 1.17.0, run Maven on JDK 25 or later.
-    Your project can still target an earlier Java release.
+    Run Maven on JDK 8 or later to use Commons Build Plugin 1.17.0.
+    All goals run without a JavaScript engine.
 
     For example:
       mvn commons-build:download-page [-Dcommons.release.version=1.2.3]
@@ -239,54 +239,6 @@
     </plugins>
   </reporting>
   <profiles>
-    <profile>
-      <id>java-11</id>
-      <activation>
-        <jdk>[11,17)</jdk>
-      </activation>
-      <properties>
-        <graalvm.version>22.3.3</graalvm.version>
-      </properties>
-      <dependencies>
-        <dependency>
-          <groupId>org.graalvm.js</groupId>
-          <artifactId>js</artifactId>
-          <version>${graalvm.version}</version>
-        </dependency>
-        <dependency>
-          <groupId>org.graalvm.js</groupId>
-          <artifactId>js-scriptengine</artifactId>
-          <version>${graalvm.version}</version>
-        </dependency>
-      </dependencies>
-    </profile>
-    <profile>
-      <id>java-25-plus</id>
-      <activation>
-        <jdk>[25,)</jdk>
-      </activation>
-      <properties>
-        <graalvm.version>25.5.5.0.3</graalvm.version>
-      </properties>
-      <dependencies>
-        <dependency>
-          <groupId>org.graalvm.polyglot</groupId>
-          <artifactId>js</artifactId>
-          <version>${graalvm.version}</version>
-          <type>pom</type>
-        </dependency>
-        <dependency>
-          <groupId>org.graalvm.polyglot</groupId>
-          <artifactId>polyglot</artifactId>
-          <version>${graalvm.version}</version>
-        </dependency>
-        <dependency>
-          <groupId>org.graalvm.js</groupId>
-          <artifactId>js-scriptengine</artifactId>
-          <version>${graalvm.version}</version>
-        </dependency>
-      </dependencies>
-    </profile>
     <profile>
       <id>setup-checkout</id>
       <activation>

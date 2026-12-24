@@ -25,7 +25,15 @@
  | commons-build-plugin/trunk/src/main/resources/commons-xdoc-templates |
  +======================================================================+
  |                                                                      |
+@BEGIN_STANDARD@
  | 1) Regenerate using: mvn commons-build:readme-md                     |
+@END_STANDARD@
+@BEGIN_SANDBOX@
+ | 1) To regenerate this file, run                                      |
+ |    mvn commons-build:readme-md -Dcommons.jira.id=SANDBOX             |
+ |    To regenerate all documents, run mvn commons-build:all-sandbox    |
+ |    That goal requires a numeric commons.jira.componentid.            |
+@END_SANDBOX@
  |                                                                      |
  | 2) Set the following properties in the component's POM:              |
  |    - commons.componentid (required, alphabetic, lowercase)           |
@@ -47,7 +55,9 @@
 [![Java CI](https://github.com/apache/commons-@ID@/actions/workflows/maven.yml/badge.svg)](https://github.com/apache/commons-@ID@/actions/workflows/maven.yml)
 @BEGIN_PUBLISHED@
 [![Maven Central](https://img.shields.io/maven-central/v/@GROUPID@/@ARTIFACTCOREID@?label=Maven%20Central)](https://search.maven.org/artifact/@GROUPID@/@ARTIFACTCOREID@)
+@BEGIN_LIBRARY@
 [![Javadocs](https://javadoc.io/badge/@GROUPID@/@ARTIFACTCOREID@/@VERSION@.svg)](https://javadoc.io/doc/@GROUPID@/@ARTIFACTCOREID@/@VERSION@)
+@END_LIBRARY@
 @END_PUBLISHED@
 [![CodeQL](https://github.com/apache/commons-@ID@/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/apache/commons-@ID@/actions/workflows/codeql-analysis.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/apache/commons-@ID@/badge)](https://scorecard.dev/viewer/?uri=github.com/apache/commons-@ID@)
@@ -57,15 +67,18 @@
 Documentation
 -------------
 
-More information can be found on the [@NAME@ homepage](https://commons.apache.org/proper/commons-@ID@).
-The [Javadoc](https://commons.apache.org/proper/commons-@ID@/apidocs) can be browsed.
+More information can be found on the [@NAME@ homepage](@SITE_URL@).
+@BEGIN_LIBRARY@
+The [Javadoc](@SITE_URL@/apidocs) can be browsed.
+@END_LIBRARY@
 Questions related to the usage of @NAME@ should be posted to the [user mailing list](https://commons.apache.org/mail-lists.html).
 
 @BEGIN_PUBLISHED@
 Getting the latest release
 --------------------------
-You can download the source and binaries from our [download page](https://commons.apache.org/proper/commons-@ID@/download_@ID@.cgi).
+You can download the source and binaries from our [download page](@SITE_URL@/download_@ID@.cgi).
 
+@BEGIN_LIBRARY@
 Alternatively, you can get the latest release from Maven Central:
 
 ```xml
@@ -75,6 +88,22 @@ Alternatively, you can get the latest release from Maven Central:
   <version>@VERSION@</version>
 </dependency>
 ```
+@END_LIBRARY@
+@BEGIN_PLUGIN@
+To use the plugin, add this configuration to your project's `pom.xml`.
+
+```xml
+<build>
+  <plugins>
+    <plugin>
+      <groupId>@GROUPID@</groupId>
+      <artifactId>@ARTIFACTID@</artifactId>
+      <version>@VERSION@</version>
+    </plugin>
+  </plugins>
+</build>
+```
+@END_PLUGIN@
 @END_PUBLISHED@
 @BEGIN_UNPUBLISHED@
 Release status

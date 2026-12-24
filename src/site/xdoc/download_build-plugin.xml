@@ -22,7 +22,8 @@ limitations under the License.
  |****                    DO NOT EDIT DIRECTLY                      ****|
  |****                                                              ****|
  +======================================================================+
- | TEMPLATE FILE: download-page-template.xml                            |
+ | TEMPLATES: download-page-head.xml, download-page-body.xml,           |
+ |            download-page-foot.xml                                    |
  | commons-build-plugin/trunk/src/main/resources/commons-xdoc-templates |
  +======================================================================+
  |                                                                      |
@@ -30,8 +31,9 @@ limitations under the License.
  |                                                                      |
  | 2) Set the following properties in the component's POM:              |
  |    - commons.componentid     (required, alphabetic, lowercase)       |
- |    - commons.release.version (required)                              |
- |    - commons.release.name    (required)                              |
+ |    - commons.release.published (optional, defaults to true)          |
+ |    - commons.release.version (required for published components)     |
+ |    - commons.release.name (required for published components)        |
  |    - commons.binary.suffix   (optional)                              |
  |      (defaults to "-bin", set to "" for releases before Maven 2)     |
  |    - commons.release.desc    (optional)                              |
@@ -105,8 +107,8 @@ limitations under the License.
       <p>
         It is essential that you
         <a href="https://www.apache.org/info/verification.html">verify the integrity</a>
-        of downloaded files. Use the <code>PGP</code> signature (<code>*.asc</code> files) if possible;
-        otherwise, use the <code>SHA512</code> hash (<code>*.sha512</code> checksum files).
+        of downloaded files. Use the <code>PGP</code> signature (<code>*.asc</code> files) if possible.
+        Otherwise, use the checksum linked next to the file you downloaded.
       </p>
       <p>
         The <a href="https://downloads.apache.org/commons/KEYS">KEYS</a>
@@ -115,7 +117,7 @@ limitations under the License.
       </p>
     </subsection>
     </section>
-    <section name="Apache Commons Build Plugin Maven Mojo 1.16.1 ">
+    <section name="Apache Commons Build Plugin Maven Mojo 1.16.1">
       <subsection name="Binaries">
         <table>
           <tr>

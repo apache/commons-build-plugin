@@ -30,10 +30,18 @@
     <attribute name="default" default="" />
     <attribute name="decodeAmpersands" default="false" />
     <sequential>
-      <!-- Ant properties preserve explicit values, including an empty binary suffix. -->
-      <property name="@{name}" value="@{default}" />
-      <loadresource property="xdoc.@{name}" unless:blank="${@{name}}">
-        <propertyresource name="@{name}" />
+      <!-- Select the default before escaping, without changing the original Maven property. -->
+      <local name="xdoc.value" />
+      <condition property="xdoc.value" value="@{default}" else="${@{name}}">
+        <or>
+          <not>
+            <isset property="@{name}" />
+          </not>
+          <matches string="${@{name}}" pattern="(?U)\A\s*\z" />
+        </or>
+      </condition>
+      <loadresource property="xdoc.@{name}" unless:blank="${xdoc.value}">
+        <propertyresource name="xdoc.value" />
         <filterchain>
           <tokenfilter>
             <filetokenizer />
@@ -57,11 +65,31 @@
 
 	<!-- ========== Generate All Pages ================================ -->
 
-  <!-- Validate the inputs before writing any files. Run the download goal first because it may need a JavaScript engine. -->
+  <!-- Validate the inputs before writing any files. -->
   <target name="all" description="Generate all pages."
           depends="-validate-branch, download-page, contributing-md, jira-page, mail-page, readme-md, notice-txt" />
   <target name="all-sandbox" description="Generate all sandbox pages."
-          depends="-validate-sandbox-jira, -validate-branch, download-page, contributing-md, sandbox-jira-page, mail-page, readme-md, notice-txt" />
+          depends="-validate-sandbox-jira, -validate-branch, download-page, -sandbox-markdown-jira, contributing-md, sandbox-jira-page, mail-page, readme-md, notice-txt" />
+
+  <!-- Ant keeps the first value set. Select the shared Sandbox project before the Markdown targets apply their default. -->
+  <target name="-sandbox-markdown-jira">
+    <property name="markdown.jira.id" value="SANDBOX" />
+  </target>
+
+  <target name="-markdown-jira">
+    <property name="markdown.jira.id" value="${commons.jira.id}" />
+    <!-- Keep the Sandbox override in the instructions even when regenerating a single file. -->
+    <condition property="markdown.omit" value="STANDARD" else="SANDBOX">
+      <equals arg1="${markdown.jira.id}" arg2="SANDBOX" />
+    </condition>
+    <filterchain id="markdown.instructions">
+      <tokenfilter>
+        <filetokenizer />
+        <replaceregex pattern="@BEGIN_${markdown.omit}@.*?@END_${markdown.omit}@\r?\n" replace="" flags="gs" />
+        <replaceregex pattern="@(BEGIN|END)_(STANDARD|SANDBOX)@\r?\n" replace="" flags="g" />
+      </tokenfilter>
+    </filterchain>
+  </target>
 
 	<!-- ========== Generate Mailing List Page ================================ -->
 
@@ -237,14 +265,6 @@
 
 	<!-- ========== Generate Download Page ==================================== -->
 
-	<scriptdef language="javascript" name="upper">
-		<attribute name="string" />
-		<attribute name="to" />
-
-        project.setProperty( attributes.get( "to" ),
-                             attributes.get( "string" ).toUpperCase() );
-    </scriptdef>
-
   <target name="download-page" depends="-validate-download, -xdoc-project-name" description="Generate the download page.">
 
 		<echo level="${level}" message="----- commons-build:download-page - Parameters - START -----" />
@@ -308,9 +328,6 @@
 
   <target name="load-download-page-head">
     <echo level="info" message="*** loading download-page header file ***" />
-    <xdoc-property name="commons.release.hash" default="sha512" />
-    <upper string="${commons.release.hash}" to="HASHUC" />
-    <xdoc-property name="HASHUC" />
 
     <!-- Load the header. -->
     <loadresource property="download-page-head-xml">
@@ -318,8 +335,6 @@
       <filterchain>
         <replacetokens>
           <token key="NAME" value="${xdoc.project.name}" />
-          <token key="HASHUC" value="${xdoc.HASHUC}" />
-          <token key="HASHLC" value="${xdoc.commons.release.hash}" />
         </replacetokens>
       </filterchain>
     </loadresource>
@@ -327,16 +342,18 @@
   </target>
 
   <!-- The primary release uses commons.binary.suffix. Each alternative release has its own suffix. -->
-  <macrodef name="append-download-release" xmlns:if="ant:if">
+  <macrodef name="append-download-release">
     <attribute name="release" />
     <attribute name="suffix" default="@{release}.binary.suffix" />
     <sequential>
       <xdoc-property name="@{release}.version" />
       <xdoc-property name="@{release}.name" />
       <xdoc-property name="@{release}.desc" />
-      <xdoc-property name="@{suffix}" default="-bin" />
+      <!-- An explicitly empty suffix requests an unsuffixed archive. Default only when absent. -->
+      <property name="@{suffix}" value="-bin" />
+      <xdoc-property name="@{suffix}" />
       <xdoc-property name="@{release}.hash" default="sha512" />
-      <xdoc-property name="@{release}.subdir" if:set="@{release}.subdir" />
+      <xdoc-property name="@{release}.subdir" />
 
       <local name="description" />
       <condition property="description" value=" ${xdoc.@{release}.desc}" else="">
@@ -344,11 +361,11 @@
       </condition>
       <local name="bindir" />
       <local name="srcdir" />
-      <condition property="bindir" value="${xdoc.@{release}.subdir}" else="binaries">
-        <isset property="@{release}.subdir" />
+      <condition property="bindir" value="binaries" else="${xdoc.@{release}.subdir}">
+        <equals arg1="${xdoc.@{release}.subdir}" arg2="" />
       </condition>
-      <condition property="srcdir" value="${xdoc.@{release}.subdir}" else="source">
-        <isset property="@{release}.subdir" />
+      <condition property="srcdir" value="source" else="${xdoc.@{release}.subdir}">
+        <equals arg1="${xdoc.@{release}.subdir}" arg2="" />
       </condition>
 
       <local name="download-page-body" />
@@ -417,14 +434,15 @@
 
 	<!-- ========== Generate README.md file ================================ -->
 
-  <target name="readme-md" depends="-release-status" description="Generate README.md.">
+  <target name="readme-md" depends="-release-status, -markdown-jira" description="Generate README.md." xmlns:if="ant:if">
 
 		<echo level="${level}" message="----- commons-build:readme-md - Parameters - START -----" />
 		<echo level="${level}" message="project.name              : ${project.name}" />
 		<echo level="${level}" message="project.artifactId        : ${project.artifactId}" />
+    <echo level="${level}" message="project.packaging         : ${project.packaging}" />
 		<echo level="${level}" message="project.groupId           : ${project.groupId}" />
 		<echo level="${level}" message="project.description       : ${project.description}" />
-		<echo level="${level}" message="commons.jira.id           : ${commons.jira.id}" />
+    <echo level="${level}" message="JIRA project              : ${markdown.jira.id}" />
 		<echo level="${level}" message="commons.release.version   : ${commons.release.version}" />
 		<echo level="${level}" message="commons.componentid       : ${commons.componentid}" />
 		<echo level="${level}" message="----- commons-build:readme-md - Parameters - END   -----" />
@@ -434,41 +452,66 @@
 		<!-- Create a temporary directory for the template files. -->
 		<mkdir dir="${commonsMojoTempDir}" />
 
+    <!-- Use the project site without a trailing slash so relative links have one separator. -->
+    <loadresource property="readme.site" if:set="project.url">
+      <propertyresource name="project.url" />
+      <filterchain>
+        <tokenfilter>
+          <filetokenizer />
+          <replaceregex pattern="(?U)\A\s+|[/\s]+\z" replace="" flags="g" />
+        </tokenfilter>
+      </filterchain>
+    </loadresource>
+    <!-- Ant keeps the configured URL when present. -->
+    <condition property="readme.site" value="https://commons.apache.org/sandbox/${commons.componentid}"
+               else="https://commons.apache.org/proper/commons-${commons.componentid}">
+      <equals arg1="${markdown.jira.id}" arg2="SANDBOX" />
+    </condition>
+
     <!-- Drop the inapplicable blocks and the remaining markers before substituting POM values. -->
     <condition property="readme.omit" value="UNPUBLISHED" else="PUBLISHED">
       <isset property="release.published" />
     </condition>
+    <condition property="readme.plugin">
+      <equals arg1="${project.packaging}" arg2="maven-plugin" />
+    </condition>
+    <condition property="readme.omit.packaging" value="LIBRARY" else="PLUGIN">
+      <isset property="readme.plugin" />
+    </condition>
     <loadresource property="readme-md">
       <javaresource name="${commonsMojoXdocDir}/readme-md-template.md" />
+      <filterchain refid="markdown.instructions" />
       <filterchain>
         <tokenfilter>
           <filetokenizer />
           <replaceregex pattern="@BEGIN_${readme.omit}@.*?@END_${readme.omit}@\r?\n" replace="" flags="gs" />
-          <replaceregex pattern="@(BEGIN|END)_(UN)?PUBLISHED@\r?\n" replace="" flags="g" />
+          <replaceregex pattern="@BEGIN_${readme.omit.packaging}@.*?@END_${readme.omit.packaging}@\r?\n" replace="" flags="gs" />
+          <replaceregex pattern="@(BEGIN|END)_((UN)?PUBLISHED|LIBRARY|PLUGIN)@\r?\n" replace="" flags="g" />
         </tokenfilter>
       </filterchain>
     </loadresource>
 		<echo message="${readme-md}" file="${commonsMojoTempDir}/readme-md-template.md" append="false" />
 
-		<!-- Remove "-project" from multi-module artifact IDs without using ant-contrib. -->
-		<loadresource property="tmp.artifactId">
-			<propertyresource name="project.artifactId" />
-			<filterchain>
-				<tokenfilter>
-					<filetokenizer />
-					<replacestring from="-project" to="" />
-				</tokenfilter>
-			</filterchain>
-		</loadresource>
+    <!-- Use the published library's artifact ID for multi-module builds. Plugins use their full artifact ID. -->
+    <loadresource property="readme.artifactId" xmlns:unless="ant:unless">
+      <propertyresource name="project.artifactId" />
+      <filterchain>
+        <tokenfilter>
+          <filetokenizer />
+          <replacestring from="-project" to="" unless:set="readme.plugin" />
+        </tokenfilter>
+      </filterchain>
+    </loadresource>
 
 		<!-- Copy the readme-md template, filtering to replace properties. -->
 		<copy file="${commonsMojoTempDir}/readme-md-template.md" tofile="README.md" overwrite="true">
 			<filterset>
 				<filter token="NAME" value="${project.name}" />
 				<filter token="ARTIFACTID" value="${project.artifactId}" />
-				<filter token="ARTIFACTCOREID" value="${tmp.artifactId}" />
+        <filter token="ARTIFACTCOREID" value="${readme.artifactId}" />
+        <filter token="SITE_URL" value="${readme.site}" />
 				<filter token="GROUPID" value="${project.groupId}" />
-				<filter token="JIRA_ID" value="${commons.jira.id}" />
+        <filter token="JIRA_ID" value="${markdown.jira.id}" />
 				<filter token="VERSION" value="${commons.release.version}" />
 				<filter token="DESCRIPTION" value="${project.description}" />
 				<filter token="ID" value="${commons.componentid}" />
@@ -522,12 +565,12 @@
     <require-value name="commons.main.branch" />
   </target>
 
-  <target name="contributing-md" depends="-validate-branch" description="Generate CONTRIBUTING.md.">
+  <target name="contributing-md" depends="-validate-branch, -markdown-jira" description="Generate CONTRIBUTING.md.">
 
     <echo level="${level}" message="----- commons-build:contributing-md - Parameters - START -----" />
 		<echo level="${level}" message="project.name              : ${project.name}" />
 		<echo level="${level}" message="project.artifactId        : ${project.artifactId}" />
-		<echo level="${level}" message="commons.jira.id           : ${commons.jira.id}" />
+    <echo level="${level}" message="JIRA project              : ${markdown.jira.id}" />
 		<echo level="${level}" message="commons.componentid       : ${commons.componentid}" />
     <echo level="${level}" message="commons.main.branch       : ${commons.main.branch}" />
     <echo level="${level}" message="----- commons-build:contributing-md - Parameters - END   -----" />
@@ -540,6 +583,7 @@
 		<!-- Load the contributing-md template from the mojo resources into the temporary directory. -->
 		<loadresource property="contributing-md">
 			<javaresource name="${commonsMojoXdocDir}/contributing-md-template.md" />
+      <filterchain refid="markdown.instructions" />
 		</loadresource>
 		<echo message="${contributing-md}" file="${commonsMojoTempDir}/contributing-md-template.md" append="false" />
 
@@ -560,7 +604,7 @@
 				<filter token="NAME" value="${project.name}" />
 				<filter token="ARTIFACTID" value="${project.artifactId}" />
 				<filter token="ARTIFACTCOREID" value="${tmp.artifactId}" />
-				<filter token="JIRA_ID" value="${commons.jira.id}" />
+        <filter token="JIRA_ID" value="${markdown.jira.id}" />
 				<filter token="ID" value="${commons.componentid}" />
         <filter token="MAIN_BRANCH" value="${commons.main.branch}" />
 			</filterset>

@@ -39,22 +39,14 @@
 
         <section name="Java requirements">
             <p>
-            <strong>Run Maven on JDK 25 or later</strong> for full support in Commons Build Plugin 1.17.0.
-            Use <code>mvn -version</code> to check which JDK runs Maven. Your project can still compile
-            for an earlier Java release.
+            <strong>Commons Build Plugin 1.17.0 requires Java 8 or later for all goals.</strong>
+            Run <code>mvn -version</code> to check which JDK runs Maven.
+            You can configure your project's Java compilation target independently.
             </p>
             <p>
-            The <a href="plugin-info.html">plugin report</a> may list a lower minimum JDK.
-            Maven uses that value to decide whether it can load the plugin. The value can vary
-            with the JDK used to build the plugin.
-            </p>
-            <p>
-            On JDKs 17 through 24, the plugin does not supply the JavaScript engine it uses
-            to format checksum names on published download pages.
-            This affects <a href="download-page.html"><code>download-page</code></a>,
-            <a href="all.html"><code>all</code></a>, and <a href="all-sandbox.html"><code>all-sandbox</code></a>.
-            When <code>commons.release.published</code> is <code>false</code>, these goals use a
-            separate template that does not need the engine.
+            The <a href="download-page.html"><code>download-page</code></a>, <a href="all.html"><code>all</code></a>,
+            and <a href="all-sandbox.html"><code>all-sandbox</code></a> goals generate download pages without GraalJS or any
+            other JavaScript engine.
             </p>
         </section>
 

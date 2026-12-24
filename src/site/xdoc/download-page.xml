@@ -33,8 +33,9 @@
                 Execute the goal using the following command: <source>mvn commons-build:download-page</source>
                 </p>
                 <p>
-                For published components, run Maven on <a href="index.html#Java_requirements">JDK 25 or later</a>.
-                This also applies when <code>all</code> or <code>all-sandbox</code> generates the download page.
+                Like all <a href="index.html#Java_requirements">Commons Build Plugin goals</a>, this goal runs on
+                Java 8 or later without a JavaScript engine.
+                Each distribution has its own checksum link. Releases on the same page can use different checksum algorithms.
                 </p>
 
                 <p>
@@ -93,7 +94,7 @@
                 <ul>
                     <li><b>commons.componentid</b> - Commons component ID</li>
                     <li><b>commons.dist.subdir</b> - The distribution directory under <code>commons</code> for all releases.
-                        Defaults to <code>commons.componentid</code>.</li>
+                        A missing or blank value defaults to <code>commons.componentid</code>.</li>
                     <li><b>commons.release.published</b> - Whether the component has published at least one release.
                         Only <code>true</code> and <code>false</code> are accepted, ignoring case. Defaults to <code>true</code>.</li>
                     <li><b>commons.release.version</b> - The latest release version. Published components must specify a non-blank version.</li>
@@ -101,7 +102,9 @@
                     <li><b>commons.release.desc</b> - Optional text to append after the version in the section heading.</li>
                     <li><b>commons.binary.suffix</b> - The binary archive suffix. Omit this property to use <code>-bin</code>.
                         Set <code>&lt;commons.binary.suffix/&gt;</code> for archives without a suffix.</li>
-                    <li><b>commons.release.subdir</b> - The subdirectory to use. This defaults to using separate source/binaries folders; if set, it will be used as the directory for both.</li>
+                    <li><b>commons.release.subdir</b> - The shared directory for source and binary distributions.
+                        Omit it or leave it blank to use separate <code>source</code> and <code>binaries</code> directories.</li>
+                    <li><b>commons.release.hash</b> - The lowercase checksum algorithm. A missing or blank value defaults to <code>sha512</code>.</li>
                 </ul>
                 <p>
                 Use normal XML escaping in the POM. For example, a release description of <code>Java 8 &amp;amp; later</code>
@@ -123,13 +126,17 @@
                 Each additional release has its own optional description and binary suffix. For example, omit
                 <code>commons.release.2.binary.suffix</code> to use <code>-bin</code> for the second release,
                 or set <code>&lt;commons.release.2.binary.suffix/&gt;</code> for no suffix.
+                Each release also has its own checksum and directory settings. For example, set <code>commons.release.2.hash</code>
+                to <code>sha256</code> if the second release provides SHA256 checksums. Omitted or blank values use the same
+                defaults as the primary release.
                 </p>
                 <ul>
                     <li><b>commons.release.2.version</b> - The version number of the alternative release of the component</li>
                     <li><b>commons.release.2.name</b> - The distribution name, required when listing <code>commons.release.2.version</code>.</li>
                     <li><b>commons.release.2.desc</b> - Optional text to append after the version in the section heading.</li>
                     <li><b>commons.release.2.binary.suffix</b> - The binary archive suffix. Defaults to <code>-bin</code>.</li>
-                    <li><b>commons.release.2.subdir</b> - The subdirectory to use. This defaults to using separate source/binaries folders; if set, it will be used as the directory for both.</li>
+                    <li><b>commons.release.2.subdir</b> - Optional shared directory for source and binary distributions.</li>
+                    <li><b>commons.release.2.hash</b> - The lowercase checksum algorithm. Defaults to <code>sha512</code>.</li>
                 </ul>
                 <p>
                 You can have a third version on the download page. This can be achieved using the following properties:
@@ -139,7 +146,8 @@
                     <li><b>commons.release.3.name</b> - The distribution name, required when listing <code>commons.release.3.version</code>.</li>
                     <li><b>commons.release.3.desc</b> - Optional text to append after the version in the section heading.</li>
                     <li><b>commons.release.3.binary.suffix</b> - The binary archive suffix. Defaults to <code>-bin</code>.</li>
-                    <li><b>commons.release.3.subdir</b> - The subdirectory to use. This defaults to using separate source/binaries folders; if set, it will be used as the directory for both.</li>
+                    <li><b>commons.release.3.subdir</b> - Optional shared directory for source and binary distributions.</li>
+                    <li><b>commons.release.3.hash</b> - The lowercase checksum algorithm. Defaults to <code>sha512</code>.</li>
                 </ul>
                 <p>
                 You can have a fourth version on the download page. This can be achieved using the following properties:
@@ -149,7 +157,8 @@
                     <li><b>commons.release.4.name</b> - The distribution name, required when listing <code>commons.release.4.version</code>.</li>
                     <li><b>commons.release.4.desc</b> - Optional text to append after the version in the section heading.</li>
                     <li><b>commons.release.4.binary.suffix</b> - The binary archive suffix. Defaults to <code>-bin</code>.</li>
-                    <li><b>commons.release.4.subdir</b> - The subdirectory to use. This defaults to using separate source/binaries folders; if set, it will be used as the directory for both.</li>
+                    <li><b>commons.release.4.subdir</b> - Optional shared directory for source and binary distributions.</li>
+                    <li><b>commons.release.4.hash</b> - The lowercase checksum algorithm. Defaults to <code>sha512</code>.</li>
                 </ul>
                 <p>
                 Example configuration for Commons DBCP with two releases:

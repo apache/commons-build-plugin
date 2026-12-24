@@ -68,6 +68,26 @@
                     <description>The artifactId of the project currently being built.</description>
                 </parameter>
                 <parameter>
+                    <name>project.packaging</name>
+                    <property>project.packaging</property>
+                    <required>true</required>
+                    <readonly>true</readonly>
+                    <defaultValue>${project.packaging}</defaultValue>
+                    <type>java.lang.String</type>
+                    <since>1.17.0</since>
+                    <description>The project packaging determines the Maven example and Javadoc links in README.md.</description>
+                </parameter>
+                <parameter>
+                    <name>project.url</name>
+                    <property>project.url</property>
+                    <required>false</required>
+                    <readonly>true</readonly>
+                    <defaultValue>${project.url}</defaultValue>
+                    <type>java.lang.String</type>
+                    <since>1.17.0</since>
+                    <description>The project site URL used for the homepage, Javadoc, and download links in README.md.</description>
+                </parameter>
+                <parameter>
                     <name>project.inceptionYear</name>
                     <property>project.inceptionYear</property>
                     <required>true</required>
@@ -112,7 +132,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.dist.subdir}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The distribution directory under commons. Defaults to the Commons component ID.</description>
+                    <description>The distribution directory under commons. A missing or blank value defaults to the Commons component ID.</description>
                 </parameter>
                 <parameter>
                     <name>commons.jira.pid</name>
@@ -177,7 +197,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.subdir}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The subdirectory to use instead of the source and binaries directories.</description>
+                    <description>The shared distribution subdirectory. A missing or blank value selects separate source and binaries directories.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.hash</name>
@@ -186,7 +206,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.hash}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The hash type (lowercase, for example, sha512).</description>
+                    <description>The lowercase checksum algorithm. A missing or blank value defaults to sha512.</description>
                 </parameter>
                 <!-- commons.release.2.* -->
                 <parameter>
@@ -232,7 +252,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.2.subdir}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The subdirectory to use instead of the source and binaries directories.</description>
+                    <description>The shared distribution subdirectory. A missing or blank value selects separate source and binaries directories.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.2.hash</name>
@@ -241,7 +261,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.2.hash}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The hash type (lowercase, for example, sha512).</description>
+                    <description>The lowercase checksum algorithm. A missing or blank value defaults to sha512.</description>
                 </parameter>
                 <!-- commons.release.3.* -->
                 <parameter>
@@ -287,7 +307,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.3.subdir}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The subdirectory to use instead of the source and binaries directories.</description>
+                    <description>The shared distribution subdirectory. A missing or blank value selects separate source and binaries directories.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.3.hash</name>
@@ -296,7 +316,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.3.hash}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The hash type (lowercase, for example, sha512).</description>
+                    <description>The lowercase checksum algorithm. A missing or blank value defaults to sha512.</description>
                 </parameter>
                 <!-- commons.release.4.* -->
                 <parameter>
@@ -342,7 +362,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.4.subdir}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The subdirectory to use instead of the source and binaries directories.</description>
+                    <description>The shared distribution subdirectory. A missing or blank value selects separate source and binaries directories.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.4.hash</name>
@@ -351,7 +371,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.4.hash}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The hash type (lowercase, for example, sha512).</description>
+                    <description>The lowercase checksum algorithm. A missing or blank value defaults to sha512.</description>
                 </parameter>
             </parameters>
         </mojo>
@@ -398,6 +418,26 @@
                     <description>The artifactId of the project currently being built.</description>
                 </parameter>
                 <parameter>
+                    <name>project.packaging</name>
+                    <property>project.packaging</property>
+                    <required>true</required>
+                    <readonly>true</readonly>
+                    <defaultValue>${project.packaging}</defaultValue>
+                    <type>java.lang.String</type>
+                    <since>1.17.0</since>
+                    <description>The project packaging determines the Maven example and Javadoc links in README.md.</description>
+                </parameter>
+                <parameter>
+                    <name>project.url</name>
+                    <property>project.url</property>
+                    <required>false</required>
+                    <readonly>true</readonly>
+                    <defaultValue>${project.url}</defaultValue>
+                    <type>java.lang.String</type>
+                    <since>1.17.0</since>
+                    <description>The project site URL used for the homepage, Javadoc, and download links in README.md.</description>
+                </parameter>
+                <parameter>
                     <name>project.inceptionYear</name>
                     <property>project.inceptionYear</property>
                     <required>true</required>
@@ -405,15 +445,6 @@
                     <expression>${project.inceptionYear}</expression>
                     <type>java.lang.String</type>
                     <description>The inception year of the project currently being built.</description>
-                </parameter>
-                <parameter>
-                    <name>commons.jira.id</name>
-                    <property>commons.jira.id</property>
-                    <required>true</required>
-                    <readonly>false</readonly>
-                    <defaultValue>${commons.jira.id}</defaultValue>
-                    <type>java.lang.String</type>
-                    <description>The external JIRA ID for the project (alphabetic, uppercase).</description>
                 </parameter>
                 <parameter>
                     <name>commons.componentid</name>
@@ -443,7 +474,7 @@
                     <defaultValue>${commons.dist.subdir}</defaultValue>
                     <type>java.lang.String</type>
                     <since>1.17.0</since>
-                    <description>The distribution directory under commons. Defaults to the Commons component ID.</description>
+                    <description>The distribution directory under commons. A missing or blank value defaults to the Commons component ID.</description>
                 </parameter>
                 <parameter>
                     <name>commons.jira.componentid</name>
@@ -453,7 +484,7 @@
                     <defaultValue>${commons.jira.componentid}</defaultValue>
                     <type>java.lang.String</type>
                     <since>1.17.0</since>
-                    <description>The numeric component ID in the Sandbox JIRA project.</description>
+                    <description>The numeric component ID in the Sandbox JIRA project. All generated JIRA links and examples use the SANDBOX project key.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.published</name>
@@ -509,7 +540,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.subdir}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The subdirectory to use instead of the source and binaries directories.</description>
+                    <description>The shared distribution subdirectory. A missing or blank value selects separate source and binaries directories.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.hash</name>
@@ -518,7 +549,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.hash}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The hash type (lowercase, for example, sha512).</description>
+                    <description>The lowercase checksum algorithm. A missing or blank value defaults to sha512.</description>
                 </parameter>
                 <!-- commons.release.2.* -->
                 <parameter>
@@ -564,7 +595,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.2.subdir}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The subdirectory to use instead of the source and binaries directories.</description>
+                    <description>The shared distribution subdirectory. A missing or blank value selects separate source and binaries directories.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.2.hash</name>
@@ -573,7 +604,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.2.hash}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The hash type (lowercase, for example, sha512).</description>
+                    <description>The lowercase checksum algorithm. A missing or blank value defaults to sha512.</description>
                 </parameter>
                 <!-- commons.release.3.* -->
                 <parameter>
@@ -619,7 +650,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.3.subdir}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The subdirectory to use instead of the source and binaries directories.</description>
+                    <description>The shared distribution subdirectory. A missing or blank value selects separate source and binaries directories.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.3.hash</name>
@@ -628,7 +659,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.3.hash}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The hash type (lowercase, for example, sha512).</description>
+                    <description>The lowercase checksum algorithm. A missing or blank value defaults to sha512.</description>
                 </parameter>
                 <!-- commons.release.4.* -->
                 <parameter>
@@ -674,7 +705,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.4.subdir}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The subdirectory to use instead of the source and binaries directories.</description>
+                    <description>The shared distribution subdirectory. A missing or blank value selects separate source and binaries directories.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.4.hash</name>
@@ -683,7 +714,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.4.hash}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The hash type (lowercase, for example, sha512).</description>
+                    <description>The lowercase checksum algorithm. A missing or blank value defaults to sha512.</description>
                 </parameter>
             </parameters>
         </mojo>
@@ -815,7 +846,7 @@
                     <defaultValue>${commons.dist.subdir}</defaultValue>
                     <type>java.lang.String</type>
                     <since>1.17.0</since>
-                    <description>The distribution directory under commons. Defaults to the Commons component ID.</description>
+                    <description>The distribution directory under commons. A missing or blank value defaults to the Commons component ID.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.published</name>
@@ -871,7 +902,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.subdir}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The subdirectory to use instead of the source and binaries directories.</description>
+                    <description>The shared distribution subdirectory. A missing or blank value selects separate source and binaries directories.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.hash</name>
@@ -880,7 +911,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.hash}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The hash type (lowercase, for example, sha512).</description>
+                    <description>The lowercase checksum algorithm. A missing or blank value defaults to sha512.</description>
                 </parameter>
                 <!-- commons.release.2.* -->
                 <parameter>
@@ -926,7 +957,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.2.subdir}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The subdirectory to use instead of the source and binaries directories.</description>
+                    <description>The shared distribution subdirectory. A missing or blank value selects separate source and binaries directories.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.2.hash</name>
@@ -935,7 +966,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.2.hash}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The hash type (lowercase, for example, sha512).</description>
+                    <description>The lowercase checksum algorithm. A missing or blank value defaults to sha512.</description>
                 </parameter>
                 <!-- commons.release.3.* -->
                 <parameter>
@@ -981,7 +1012,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.3.subdir}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The subdirectory to use instead of the source and binaries directories.</description>
+                    <description>The shared distribution subdirectory. A missing or blank value selects separate source and binaries directories.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.3.hash</name>
@@ -990,7 +1021,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.3.hash}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The hash type (lowercase, for example, sha512).</description>
+                    <description>The lowercase checksum algorithm. A missing or blank value defaults to sha512.</description>
                 </parameter>
                 <!-- commons.release.4.* -->
                 <parameter>
@@ -1036,7 +1067,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.4.subdir}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The subdirectory to use instead of the source and binaries directories.</description>
+                    <description>The shared distribution subdirectory. A missing or blank value selects separate source and binaries directories.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.4.hash</name>
@@ -1045,7 +1076,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.4.hash}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The hash type (lowercase, for example, sha512).</description>
+                    <description>The lowercase checksum algorithm. A missing or blank value defaults to sha512.</description>
                 </parameter>
             </parameters>
         </mojo>
@@ -1081,6 +1112,26 @@
                     <defaultValue>${project.artifactId}</defaultValue>
                     <type>java.lang.String</type>
                     <description>The artifactId of the project currently being built.</description>
+                </parameter>
+                <parameter>
+                    <name>project.packaging</name>
+                    <property>project.packaging</property>
+                    <required>true</required>
+                    <readonly>true</readonly>
+                    <defaultValue>${project.packaging}</defaultValue>
+                    <type>java.lang.String</type>
+                    <since>1.17.0</since>
+                    <description>The project packaging determines the Maven example and Javadoc links in README.md.</description>
+                </parameter>
+                <parameter>
+                    <name>project.url</name>
+                    <property>project.url</property>
+                    <required>false</required>
+                    <readonly>true</readonly>
+                    <defaultValue>${project.url}</defaultValue>
+                    <type>java.lang.String</type>
+                    <since>1.17.0</since>
+                    <description>The project site URL used for the homepage, Javadoc, and download links in README.md.</description>
                 </parameter>
                 <parameter>
                     <name>project.groupId</name>

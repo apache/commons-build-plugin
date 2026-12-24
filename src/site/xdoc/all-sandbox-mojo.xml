@@ -44,7 +44,9 @@
         <p>
         Configure the required parameters of the individual sandbox goals, including
         <a href="sandbox-jira-page-mojo.html#commons.jira.componentid"><code>commons.jira.componentid</code></a>
-        for the issue tracking page.
+        for the issue tracking page. This goal uses the <code>SANDBOX</code> JIRA project for the issue tracking page,
+        <code>README.md</code>, and <code>CONTRIBUTING.md</code>. It ignores <code>commons.jira.id</code> and
+        <code>commons.jira.pid</code>.
         </p>
       </subsection>
       <subsection name="Optional Parameters">

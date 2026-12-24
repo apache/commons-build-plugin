@@ -39,6 +39,20 @@
                 </p>
 
                 <p>
+                The homepage, Javadoc, and download links use the project's <code>&lt;url&gt;</code> from the POM.
+                The trailing slash is optional. If the URL is missing or blank, the goal uses
+                <code>https://commons.apache.org/proper/commons-{componentid}</code> for Commons Proper or
+                <code>https://commons.apache.org/sandbox/{componentid}</code> for the <code>SANDBOX</code> JIRA project.
+                </p>
+
+                <p>
+                For published libraries, the README includes a Maven dependency example. For projects with
+                <code>maven-plugin</code> packaging, the README shows how to configure the plugin under
+                <code>build/plugins</code> and omits the Javadoc.io badge and the link to the API documentation.
+                The <code>all</code> and <code>all-sandbox</code> goals use the same rules.
+                </p>
+
+                <p>
                 This goal works as follows:
                 </p>
                 <ul>
@@ -65,7 +79,7 @@
 ]]></source>
                 <p>
                 The README shows the release status and directs readers to the build instructions.
-                It omits the Maven Central and Javadoc.io badges, download instructions, and Maven dependency example.
+                It omits the Maven Central and Javadoc.io badges, download instructions, and Maven configuration examples.
                 The <a href="download-page.html">download page</a> uses the same setting.
                 </p>
                 <p>

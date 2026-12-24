@@ -50,9 +50,19 @@
                 <p>
                 Configure the properties of the individual goals in the component's <code>pom.xml</code>.
                 For the <a href="sandbox-jira-page.html">issue tracking page</a>, set <code>commons.jira.componentid</code>
-                to the numeric component ID in the Sandbox JIRA project. The template already supplies the
-                Sandbox project ID, so this goal does not use <code>commons.jira.pid</code>.
+                to the numeric component ID in the Sandbox JIRA project.
                 </p>
+                <p>
+                The issue tracking page, <code>README.md</code>, and <code>CONTRIBUTING.md</code> all link to the
+                <code>SANDBOX</code> JIRA project. Branch and commit examples use the same project key.
+                This goal ignores <code>commons.jira.id</code> and <code>commons.jira.pid</code>.
+                </p>
+                <p>
+                To regenerate just one Markdown file and keep the Sandbox links, pass the project key to the standalone goal.
+                The generated file includes the same command in its header for future updates.
+                </p>
+                <source>mvn commons-build:readme-md -Dcommons.jira.id=SANDBOX
+mvn commons-build:contributing-md -Dcommons.jira.id=SANDBOX</source>
                 <p>
                 The goal checks that the component ID contains only digits and validates the release and branch settings
                 before overwriting any documents.

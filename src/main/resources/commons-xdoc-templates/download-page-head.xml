@@ -107,8 +107,8 @@ limitations under the License.
       <p>
         It is essential that you
         <a href="https://www.apache.org/info/verification.html">verify the integrity</a>
-        of downloaded files. Use the <code>PGP</code> signature (<code>*.asc</code> files) if possible;
-        otherwise, use the <code>@HASHUC@</code> hash (<code>*.@HASHLC@</code> checksum files).
+        of downloaded files. Use the <code>PGP</code> signature (<code>*.asc</code> files) if possible.
+        Otherwise, use the checksum linked next to the file you downloaded.
       </p>
       <p>
         The <a href="https://downloads.apache.org/commons/KEYS">KEYS</a>
