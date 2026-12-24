@@ -50,6 +50,15 @@
             </p>
         </section>
 
+        <section name="Multi-module builds">
+            <p>
+            When invoked from the command line, each document generation goal runs once for the project
+            where you start the build. For example, use <code>mvn -N commons-build:all</code> at the root
+            to generate the component documents without building the modules. To generate documents for
+            one module, run the goal from that module's directory.
+            </p>
+        </section>
+
         <section name="Plugin goals:">
             <p>
             Available Goals:

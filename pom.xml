@@ -145,6 +145,36 @@
     </resources>
     <plugins>
       <plugin>
+        <artifactId>maven-invoker-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>document-generation</id>
+            <goals>
+              <goal>install</goal>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <skipInstallation>${skipITs}</skipInstallation>
+              <skipInvocation>${skipITs}</skipInvocation>
+              <cloneProjectsTo>${project.build.directory}/it</cloneProjectsTo>
+              <localRepositoryPath>${project.build.directory}/it-repo</localRepositoryPath>
+              <!-- Keep the plugin under test isolated while reusing dependencies from the build. -->
+              <properties>
+                <maven.repo.local.tail default-value="${settings.localRepository}">${commons.it.repositories}</maven.repo.local.tail>
+              </properties>
+              <pomIncludes>
+                <pomInclude>*/pom.xml</pomInclude>
+              </pomIncludes>
+              <goals>
+                <goal>org.apache.commons:commons-build-plugin:${project.version}:all</goal>
+                <goal>validate</goal>
+              </goals>
+              <streamLogsOnFailures>true</streamLogsOnFailures>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
         <artifactId>maven-plugin-plugin</artifactId>
         <version>3.16.0</version>
         <!-- Add the Ant plugin tools to the plugin. -->
@@ -239,6 +269,18 @@
     </plugins>
   </reporting>
   <profiles>
+    <profile>
+      <!-- The Invoker build uses its own repository first, then the outer build's primary and additional repositories. -->
+      <id>invoker-additional-local-repositories</id>
+      <activation>
+        <property>
+          <name>maven.repo.local.tail</name>
+        </property>
+      </activation>
+      <properties>
+        <commons.it.repositories>${settings.localRepository},${maven.repo.local.tail}</commons.it.repositories>
+      </properties>
+    </profile>
     <profile>
       <id>setup-checkout</id>
       <activation>

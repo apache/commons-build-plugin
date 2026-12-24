@@ -46,6 +46,9 @@
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Use the project site URL for homepage, Javadoc, and download links in README.md, including Sandbox components.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Apply download directory and checksum defaults to blank properties while preserving explicitly empty binary suffixes.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Refer to each distribution's checksum link on download pages so releases can use different algorithms.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Run document generation goals once when invoked from the command line in a multi-module build.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Use the component site for README links when Maven inherits the Commons Parent site URL.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Validate required document properties before writing files, including JIRA IDs, the component ID, the project description, and the inception year.</action>
       <!-- ADD -->
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.main.branch property when generating CONTRIBUTING.md, defaulting to master.</action>
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.release.published property when generating README.md and download pages for components awaiting their first release.</action>

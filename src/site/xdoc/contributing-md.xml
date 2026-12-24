@@ -58,6 +58,7 @@
                 To generate a CONTRIBUTING.md file, configure the following <a href="contributing-md-mojo.html">properties</a> in the component's <code>pom.xml</code>.
                 </p>
                 <ul>
+                    <li><b>commons.componentid</b> - Commons component ID.</li>
                     <li><b>commons.jira.id</b> - JIRA's external (uppercase) project ID for the component.</li>
                     <li><b>commons.main.branch</b> (optional) - The branch contributors should use as the base for topic branches.
                         If the POM and its parents omit this property, the plugin uses <code>master</code>.
@@ -67,6 +68,7 @@
                 Example configuration for a component that uses <code>main</code>.
 <source><![CDATA[
     <properties>
+        <commons.componentid>units</commons.componentid>
         <commons.jira.id>UNITS</commons.jira.id>
         <commons.main.branch>main</commons.main.branch>
     </properties>

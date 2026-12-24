@@ -39,15 +39,18 @@
  | 2) Set the following properties in the component's POM:              |
  |    - commons.jira.componentid (numeric, required by all-sandbox)     |
 @END_SANDBOX@
+ |    - commons.componentid (required, lowercase, e.g., build-plugin)   |
  |    - commons.main.branch (optional, defaults to "master")            |
  |                                                                      |
  | 3) Example Properties                                                |
  |                                                                      |
  |  <properties>                                                        |
 @BEGIN_STANDARD@
+ |    <commons.componentid>math</commons.componentid>                   |
  |    <commons.jira.id>MATH</commons.jira.id>                           |
 @END_STANDARD@
 @BEGIN_SANDBOX@
+ |    <commons.componentid>sample</commons.componentid>                 |
  |    <commons.jira.componentid>12311182</commons.jira.componentid>     |
 @END_SANDBOX@
  |  </properties>                                                       |

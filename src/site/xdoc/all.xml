@@ -34,6 +34,10 @@
                 Execute the goal using the following command: <source>mvn commons-build:all</source>
                 </p>
                 <p>
+                In a multi-module build, the command generates documents only for the root project.
+                Use <code>mvn -N commons-build:all</code> to skip loading the child modules.
+                </p>
+                <p>
                 This goal works as follows:
                 </p>
                 <ul>
@@ -48,7 +52,10 @@
             <subsection name="Configuration">
                 <p>
                 To generate all pages, configure the combined properties of the other goals in the component's <code>pom.xml</code>.
-                The goal validates the release and branch settings before overwriting any documents.
+                The goal checks all required values before writing any documents. In particular, supply
+                <code>commons.jira.id</code> and <code>commons.jira.pid</code> for the issue tracking page.
+                If the component has no numeric JIRA project ID yet, run the individual goals that do not
+                need it, for example <code>mvn commons-build:readme-md commons-build:download-page</code>.
                 </p>
             </subsection>
 

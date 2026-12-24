@@ -59,24 +59,39 @@
     </sequential>
   </macrodef>
 
-  <target name="-xdoc-project-name">
+  <target name="-validate-project">
+    <require-value name="project.name" />
+  </target>
+
+  <target name="-validate-component" depends="-validate-project">
+    <require-value name="commons.componentid" />
+  </target>
+
+  <target name="-validate-artifact" depends="-validate-component">
+    <require-value name="project.artifactId" />
+  </target>
+
+  <target name="-xdoc-project-name" depends="-validate-project">
     <xdoc-property name="project.name" />
   </target>
 
 	<!-- ========== Generate All Pages ================================ -->
 
-  <!-- Validate the inputs before writing any files. -->
+  <!-- Run the same checks as the individual goals before writing the first document. -->
+  <target name="-validate-all" depends="-validate-branch, -validate-readme, -validate-notice, -validate-download" />
+
   <target name="all" description="Generate all pages."
-          depends="-validate-branch, download-page, contributing-md, jira-page, mail-page, readme-md, notice-txt" />
+          depends="-validate-jira, -validate-all, download-page, contributing-md, jira-page, mail-page, readme-md, notice-txt" />
   <target name="all-sandbox" description="Generate all sandbox pages."
-          depends="-validate-sandbox-jira, -validate-branch, download-page, -sandbox-markdown-jira, contributing-md, sandbox-jira-page, mail-page, readme-md, notice-txt" />
+          depends="-validate-sandbox-jira, -sandbox-markdown-jira, -validate-all, download-page, contributing-md, sandbox-jira-page, mail-page, readme-md, notice-txt" />
 
   <!-- Ant keeps the first value set. Select the shared Sandbox project before the Markdown targets apply their default. -->
   <target name="-sandbox-markdown-jira">
     <property name="markdown.jira.id" value="SANDBOX" />
   </target>
 
-  <target name="-markdown-jira">
+  <target name="-markdown-jira" depends="-validate-artifact" xmlns:unless="ant:unless">
+    <require-value name="commons.jira.id" unless:set="markdown.jira.id" />
     <property name="markdown.jira.id" value="${commons.jira.id}" />
     <!-- Keep the Sandbox override in the instructions even when regenerating a single file. -->
     <condition property="markdown.omit" value="STANDARD" else="SANDBOX">
@@ -93,7 +108,7 @@
 
 	<!-- ========== Generate Mailing List Page ================================ -->
 
-  <target name="mail-page" depends="-xdoc-project-name" description="Generate the mailing list page.">
+  <target name="mail-page" depends="-validate-component, -xdoc-project-name" description="Generate the mailing list page.">
 
 		<echo level="${level}" message="----- commons-build:mailing-list - Parameters - START -----" />
 		<echo level="${level}" message="project.name         : ${project.name}" />
@@ -129,7 +144,12 @@
 
 	<!-- ========== Generate Issue Tracking Page ============================== -->
 
-  <target name="jira-page" depends="-xdoc-project-name" description="Generate the JIRA issue tracking page.">
+  <target name="-validate-jira">
+    <require-value name="commons.jira.id" />
+    <require-value name="commons.jira.pid" />
+  </target>
+
+  <target name="jira-page" depends="-validate-jira, -xdoc-project-name" description="Generate the JIRA issue tracking page.">
 
 		<echo level="${level}" message="----- commons-build:jira-page - Parameters - START -----" />
 		<echo level="${level}" message="project.name         : ${project.name}" />
@@ -256,7 +276,7 @@
     </sequential>
   </macrodef>
 
-  <target name="-validate-download" depends="-release-status" if="release.published" xmlns:if="ant:if">
+  <target name="-validate-download" depends="-validate-artifact, -release-status" if="release.published" xmlns:if="ant:if">
     <require-value name="commons.release.name" message="Published components require commons.release.name." />
     <validate-alternative-release number="2" if:set="commons.release.2.version" />
     <validate-alternative-release number="3" if:set="commons.release.3.version" />
@@ -434,7 +454,13 @@
 
 	<!-- ========== Generate README.md file ================================ -->
 
-  <target name="readme-md" depends="-release-status, -markdown-jira" description="Generate README.md." xmlns:if="ant:if">
+  <target name="-validate-readme" depends="-release-status, -markdown-jira">
+    <require-value name="project.description" />
+    <require-value name="project.groupId" />
+    <require-value name="project.packaging" />
+  </target>
+
+  <target name="readme-md" depends="-validate-readme" description="Generate README.md." xmlns:if="ant:if">
 
 		<echo level="${level}" message="----- commons-build:readme-md - Parameters - START -----" />
 		<echo level="${level}" message="project.name              : ${project.name}" />
@@ -452,8 +478,19 @@
 		<!-- Create a temporary directory for the template files. -->
 		<mkdir dir="${commonsMojoTempDir}" />
 
-    <!-- Use the project site without a trailing slash so relative links have one separator. -->
-    <loadresource property="readme.site" if:set="project.url">
+    <!-- Maven appends the artifact ID to the Commons Parent URL when the component omits its own URL. -->
+    <condition property="readme.useProjectUrl">
+      <and>
+        <isset property="project.url" />
+        <or>
+          <isset property="project.originalModel.url" />
+          <not>
+            <matches string="${project.url}" pattern="\Ahttps?://commons\.apache\.org/proper/commons-parent(/.*)?\z" />
+          </not>
+        </or>
+      </and>
+    </condition>
+    <loadresource property="readme.site" if:set="readme.useProjectUrl">
       <propertyresource name="project.url" />
       <filterchain>
         <tokenfilter>
@@ -522,7 +559,17 @@
 
 	<!-- ========== Generate NOTICE.txt file ================================ -->
 
-	<target name="notice-txt" description="Generate NOTICE.txt.">
+  <target name="-validate-notice" depends="-validate-project">
+    <fail message="Set project.inceptionYear to a four-digit year.">
+      <condition>
+        <not>
+          <matches string="${project.inceptionYear}" pattern="\A[0-9]{4}\z" />
+        </not>
+      </condition>
+    </fail>
+  </target>
+
+  <target name="notice-txt" depends="-validate-notice" description="Generate NOTICE.txt.">
 
 		<echo level="${level}" message="----- commons-build:notice-txt - Parameters - START -----" />
 		<echo level="${level}" message="project.name              : ${project.name}" />

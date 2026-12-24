@@ -40,9 +40,11 @@
 
                 <p>
                 The homepage, Javadoc, and download links use the project's <code>&lt;url&gt;</code> from the POM.
-                The trailing slash is optional. If the URL is missing or blank, the goal uses
+                The trailing slash is optional. If the URL is missing, blank, or inherited from the Commons Parent
+                site, the goal uses
                 <code>https://commons.apache.org/proper/commons-{componentid}</code> for Commons Proper or
                 <code>https://commons.apache.org/sandbox/{componentid}</code> for the <code>SANDBOX</code> JIRA project.
+                A URL declared in the component POM takes precedence.
                 </p>
 
                 <p>
@@ -91,7 +93,8 @@
 
             <subsection name="Configuration">
                 <p>
-                To generate a README.md file, configure the following <a href="readme-md-mojo.html">properties</a> in the component's <code>pom.xml</code>.
+                Supply a non-blank project <code>&lt;description&gt;</code> and configure the following
+                <a href="readme-md-mojo.html">properties</a> in the component's <code>pom.xml</code>.
                 </p>
                 <ul>
                     <li><b>commons.componentid</b> - Commons component ID</li>
@@ -105,6 +108,7 @@
 <source><![CDATA[
     <properties>
         <commons.componentid>text</commons.componentid>
+        <commons.jira.id>TEXT</commons.jira.id>
         <commons.release.version>1.10.0</commons.release.version>
     </properties>
 ]]></source>

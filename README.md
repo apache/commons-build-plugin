@@ -28,7 +28,8 @@
  | 1) Regenerate using: mvn commons-build:readme-md                     |
  |                                                                      |
  | 2) Set the following properties in the component's POM:              |
- |    - commons.componentid (required, alphabetic, lowercase)           |
+ |    - commons.componentid (required, lowercase, e.g., build-plugin)   |
+ |    - commons.jira.id (required, uppercase)                           |
  |    - commons.release.published (optional, defaults to true)          |
  |    - commons.release.version (required for published components)     |
  |                                                                      |
@@ -36,6 +37,7 @@
  |                                                                      |
  |  <properties>                                                        |
  |    <commons.componentid>math</commons.componentid>                   |
+ |    <commons.jira.id>MATH</commons.jira.id>                           |
  |    <commons.release.version>1.2</commons.release.version>            |
  |  </properties>                                                       |
  |                                                                      |

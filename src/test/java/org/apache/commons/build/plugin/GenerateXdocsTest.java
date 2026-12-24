@@ -159,6 +159,29 @@ class GenerateXdocsTest {
 
     @ParameterizedTest
     @CsvSource({
+        "all, commons.componentid",
+        "all, commons.jira.id",
+        "all, commons.jira.pid",
+        "all, project.description",
+        "all, project.inceptionYear",
+        "all, project.name",
+        "all-sandbox, commons.componentid",
+        "all-sandbox, project.description",
+        "all-sandbox, project.inceptionYear",
+        "all-sandbox, project.groupId",
+        "all-sandbox, project.packaging",
+        "contributing-md, commons.componentid",
+        "contributing-md, commons.jira.id",
+        "download-page, commons.componentid",
+        "download-page, project.artifactId",
+        "jira-page, commons.jira.id",
+        "jira-page, commons.jira.pid",
+        "mail-page, commons.componentid",
+        "notice-txt, project.inceptionYear",
+        "readme-md, commons.componentid",
+        "readme-md, commons.jira.id",
+        "readme-md, project.description",
+        "sandbox-jira-page, project.name",
         "all, commons.release.version",
         "all-sandbox, commons.release.name",
         "all, commons.release.2.version",
@@ -167,16 +190,41 @@ class GenerateXdocsTest {
         "all-sandbox, commons.main.branch"
     })
     void testBlankValuesLeaveDocumentsUntouched(final String goal, final String property) throws IOException {
-        final Path contributing = directory.resolve("CONTRIBUTING.md");
-        Files.write(contributing, "original".getBytes(StandardCharsets.UTF_8));
-        if (property.endsWith(".name")) {
+        project.setProperty("commons.jira.id", "SAMPLE");
+        project.setProperty("commons.jira.pid", "456");
+        if (property.startsWith("commons.release.") && property.endsWith(".name")) {
             project.setProperty(property.replace(".name", ".version"), "1.0");
+        }
+        final String[] files = { "README.md", "CONTRIBUTING.md", "NOTICE.txt", "src/site/xdoc/download_sample.xml", "src/site/xdoc/issue-tracking.xml",
+                "src/site/xdoc/mail-lists.xml" };
+        Files.createDirectories(directory.resolve("src/site/xdoc"));
+        for (final String file : files) {
+            Files.write(directory.resolve(file), "original".getBytes(StandardCharsets.UTF_8));
         }
         project.setProperty(property, "  ");
         final BuildException error = assertThrows(BuildException.class, () -> project.executeTarget(goal));
         assertTrue(error.getMessage().contains(property), error::getMessage);
-        assertEquals("original", new String(Files.readAllBytes(contributing), StandardCharsets.UTF_8));
-        assertFalse(Files.exists(directory.resolve("src")));
+        for (final String file : files) {
+            assertEquals("original", read(file), file);
+        }
+        assertFalse(Files.exists(directory.resolve("target")));
+    }
+
+    @Test
+    void testExplicitCommonsParentSite() throws IOException {
+        final String site = "https://commons.apache.org/proper/commons-parent/custom";
+        project.setProperty("project.originalModel.url", site + "/");
+        project.setProperty("project.url", site + "/");
+        assertSiteLinks(generateReadme(), site);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "20", "2025-2026", "202A", "2026\n" })
+    void testInvalidInceptionYear(final String year) {
+        project.setProperty("project.inceptionYear", year);
+        final BuildException error = assertThrows(BuildException.class, () -> project.executeTarget("notice-txt"));
+        assertTrue(error.getMessage().contains("project.inceptionYear"), error::getMessage);
+        assertFalse(Files.exists(directory.resolve("NOTICE.txt")));
     }
 
     @ParameterizedTest
@@ -222,6 +270,17 @@ class GenerateXdocsTest {
         project.executeTarget("mail-page");
         assertTrue(Files.isRegularFile(legacy.resolve("mail-lists.xml")));
         assertFalse(Files.exists(directory.resolve("src")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "all", "jira-page" })
+    void testMissingJiraProjectIdBeforeFirstRelease(final String goal) {
+        project.setProperty("commons.jira.id", "SAMPLE");
+        project.setProperty("commons.release.published", "false");
+        final BuildException error = assertThrows(BuildException.class, () -> project.executeTarget(goal));
+        assertTrue(error.getMessage().contains("commons.jira.pid"), error::getMessage);
+        assertFalse(Files.exists(directory.resolve("src")));
+        assertFalse(Files.exists(directory.resolve("CONTRIBUTING.md")));
     }
 
     @Test
@@ -288,6 +347,10 @@ class GenerateXdocsTest {
         "readme-md, SAMPLE, https://example.org/custom, https://example.org/custom",
         "all, SAMPLE, https://example.org/custom/, https://example.org/custom",
         "all-sandbox, GRAPH, http://commons.apache.org/sandbox/graph///, http://commons.apache.org/sandbox/graph",
+        "all, SAMPLE, https://commons.apache.org/proper/commons-parent/commons-sample/, https://commons.apache.org/proper/commons-sample",
+        "all-sandbox, GRAPH, https://commons.apache.org/proper/commons-parent/commons-sample/, https://commons.apache.org/sandbox/sample",
+        "readme-md, SAMPLE, https://commons.apache.org/proper/commons-parent/commons-sample/, https://commons.apache.org/proper/commons-sample",
+        "readme-md, SAMPLE, https://commons.apache.org/proper/commons-parent-tools/, https://commons.apache.org/proper/commons-parent-tools",
         "readme-md, SANDBOX, http://commons.apache.org/sandbox/graph/, http://commons.apache.org/sandbox/graph",
         "readme-md, SAMPLE, , https://commons.apache.org/proper/commons-sample",
         "readme-md, SAMPLE, '', https://commons.apache.org/proper/commons-sample",

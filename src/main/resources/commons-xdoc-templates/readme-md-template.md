@@ -36,7 +36,10 @@
 @END_SANDBOX@
  |                                                                      |
  | 2) Set the following properties in the component's POM:              |
- |    - commons.componentid (required, alphabetic, lowercase)           |
+ |    - commons.componentid (required, lowercase, e.g., build-plugin)   |
+@BEGIN_STANDARD@
+ |    - commons.jira.id (required, uppercase)                           |
+@END_STANDARD@
  |    - commons.release.published (optional, defaults to true)          |
  |    - commons.release.version (required for published components)     |
  |                                                                      |
@@ -44,6 +47,9 @@
  |                                                                      |
  |  <properties>                                                        |
  |    <commons.componentid>math</commons.componentid>                   |
+@BEGIN_STANDARD@
+ |    <commons.jira.id>MATH</commons.jira.id>                           |
+@END_STANDARD@
  |    <commons.release.version>1.2</commons.release.version>            |
  |  </properties>                                                       |
  |                                                                      |

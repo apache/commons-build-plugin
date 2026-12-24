@@ -30,6 +30,7 @@
             <call>all</call>
             <description>Apache Commons Build Mojo: Generate all pages.</description>
             <requiresProject>true</requiresProject>
+            <aggregator>true</aggregator>
             <parameters>
                 <parameter>
                     <name>project.name</name>
@@ -76,6 +77,16 @@
                     <type>java.lang.String</type>
                     <since>1.17.0</since>
                     <description>The project packaging determines the Maven example and Javadoc links in README.md.</description>
+                </parameter>
+                <parameter>
+                  <name>project.originalModel.url</name>
+                  <property>project.originalModel.url</property>
+                  <required>false</required>
+                  <readonly>true</readonly>
+                  <defaultValue>${project.originalModel.url}</defaultValue>
+                  <type>java.lang.String</type>
+                  <since>1.17.0</since>
+                  <description>The URL declared in the component POM before Maven applies inheritance.</description>
                 </parameter>
                 <parameter>
                     <name>project.url</name>
@@ -380,6 +391,7 @@
             <call>all-sandbox</call>
             <description>Apache Commons Build Mojo: Generate all sandbox pages.</description>
             <requiresProject>true</requiresProject>
+            <aggregator>true</aggregator>
             <parameters>
                 <parameter>
                     <name>project.name</name>
@@ -426,6 +438,16 @@
                     <type>java.lang.String</type>
                     <since>1.17.0</since>
                     <description>The project packaging determines the Maven example and Javadoc links in README.md.</description>
+                </parameter>
+                <parameter>
+                  <name>project.originalModel.url</name>
+                  <property>project.originalModel.url</property>
+                  <required>false</required>
+                  <readonly>true</readonly>
+                  <defaultValue>${project.originalModel.url}</defaultValue>
+                  <type>java.lang.String</type>
+                  <since>1.17.0</since>
+                  <description>The URL declared in the component POM before Maven applies inheritance.</description>
                 </parameter>
                 <parameter>
                     <name>project.url</name>
@@ -723,6 +745,7 @@
             <call>mail-page</call>
             <description>Apache Commons Build Mojo: Generate the mailing list page.</description>
             <requiresProject>true</requiresProject>
+            <aggregator>true</aggregator>
             <parameters>
                 <parameter>
                     <name>project.name</name>
@@ -749,6 +772,7 @@
             <call>jira-page</call>
             <description>Apache Commons Build Mojo: Generate the issue tracking page.</description>
             <requiresProject>true</requiresProject>
+            <aggregator>true</aggregator>
             <parameters>
                 <parameter>
                     <name>project.name</name>
@@ -784,6 +808,7 @@
             <call>sandbox-jira-page</call>
             <description>Apache Commons Build Mojo: Generate the sandbox issue tracking page.</description>
             <requiresProject>true</requiresProject>
+            <aggregator>true</aggregator>
             <parameters>
                 <parameter>
                     <name>project.name</name>
@@ -810,6 +835,7 @@
             <call>download-page</call>
             <description>Apache Commons Build Mojo: Generate the download page.</description>
             <requiresProject>true</requiresProject>
+            <aggregator>true</aggregator>
             <parameters>
                 <parameter>
                     <name>project.name</name>
@@ -1085,6 +1111,7 @@
             <call>readme-md</call>
             <description>Apache Commons Build Mojo: Generate README.md.</description>
             <requiresProject>true</requiresProject>
+            <aggregator>true</aggregator>
             <parameters>
                 <parameter>
                     <name>project.name</name>
@@ -1122,6 +1149,16 @@
                     <type>java.lang.String</type>
                     <since>1.17.0</since>
                     <description>The project packaging determines the Maven example and Javadoc links in README.md.</description>
+                </parameter>
+                <parameter>
+                  <name>project.originalModel.url</name>
+                  <property>project.originalModel.url</property>
+                  <required>false</required>
+                  <readonly>true</readonly>
+                  <defaultValue>${project.originalModel.url}</defaultValue>
+                  <type>java.lang.String</type>
+                  <since>1.17.0</since>
+                  <description>The URL declared in the component POM before Maven applies inheritance.</description>
                 </parameter>
                 <parameter>
                     <name>project.url</name>
@@ -1187,6 +1224,7 @@
             <call>notice-txt</call>
             <description>Apache Commons Build Mojo: Generate NOTICE.txt.</description>
             <requiresProject>true</requiresProject>
+            <aggregator>true</aggregator>
             <parameters>
                 <parameter>
                     <name>project.name</name>
@@ -1213,6 +1251,7 @@
             <call>contributing-md</call>
             <description>Apache Commons Build Mojo: Generate CONTRIBUTING.md.</description>
             <requiresProject>true</requiresProject>
+            <aggregator>true</aggregator>
             <parameters>
                 <parameter>
                     <name>project.name</name>
