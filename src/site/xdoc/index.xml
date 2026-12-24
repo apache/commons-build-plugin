@@ -28,13 +28,34 @@
         <section name="Build Plugin">
 
             <p>
-            This is a <a href="https://maven.apache.org/">Maven 2.x/3.x</a>
-            <a href="https://ant.apache.org/">Ant</a> plugin that is
-            used by <a href="https://commons.apache.org/">Apache Commons</a> builds. See
+            <a href="https://commons.apache.org/">Apache Commons</a> builds use this
+            <a href="https://maven.apache.org/">Maven</a> plugin to run
+            <a href="https://ant.apache.org/">Ant</a> tasks. See
             the <a href="development.html">Development</a> page for information to
             help maintain this plugin.
             </p>
 
+        </section>
+
+        <section name="Java requirements">
+            <p>
+            <strong>Run Maven on JDK 25 or later</strong> for full support in Commons Build Plugin 1.17.0.
+            Use <code>mvn -version</code> to check which JDK runs Maven. Your project can still compile
+            for an earlier Java release.
+            </p>
+            <p>
+            The <a href="plugin-info.html">plugin report</a> may list a lower minimum JDK.
+            Maven uses that value to decide whether it can load the plugin. The value can vary
+            with the JDK used to build the plugin.
+            </p>
+            <p>
+            On JDKs 17 through 24, the plugin does not supply the JavaScript engine it uses
+            to format checksum names on published download pages.
+            This affects <a href="download-page.html"><code>download-page</code></a>,
+            <a href="all.html"><code>all</code></a>, and <a href="all-sandbox.html"><code>all-sandbox</code></a>.
+            When <code>commons.release.published</code> is <code>false</code>, these goals use a
+            separate template that does not need the engine.
+            </p>
         </section>
 
         <section name="Plugin goals:">
@@ -61,14 +82,14 @@
 <plugin>
   <groupId>org.apache.commons</groupId>
   <artifactId>commons-build-plugin</artifactId>
-  <version>1.13</version>
+  <version>1.17.0</version>
 </plugin>
 ]]></source>
             </p>
             <p>
             Configure any properties required by the goal and execute it.
             </p>
-            <source>mvn commons:download-page [-Dcommons.release.version=1.2.3]</source>
+            <source>mvn commons-build:download-page [-Dcommons.release.version=1.2.3]</source>
 
             <p>
             As noted above, you can override POM properties if necessary.
@@ -77,7 +98,7 @@
             <p>
             To use a SNAPSHOT version (for testing and so on):
             </p>
-            <source>mvn org.apache.commons:commons-build-plugin:1.14.0-SNAPSHOT:download-page [-Dcommons.release.version=1.2.3]</source>
+            <source>mvn org.apache.commons:commons-build-plugin:1.17.0-SNAPSHOT:download-page [-Dcommons.release.version=1.2.3]</source>
         </section>
     </body>
 </document>

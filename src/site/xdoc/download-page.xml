@@ -32,6 +32,10 @@
                 The <code>commons-build:download-page</code> goal generates a download page for a component.
                 Execute the goal using the following command: <source>mvn commons-build:download-page</source>
                 </p>
+                <p>
+                For published components, run Maven on <a href="index.html#Java_requirements">JDK 25 or later</a>.
+                This also applies when <code>all</code> or <code>all-sandbox</code> generates the download page.
+                </p>
 
                 <p>
                 The above command generates an <i>xdoc</i> page named download_<i>componentid</i><b>.xml</b> in either the <code>xdocs</code>

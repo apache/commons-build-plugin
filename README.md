@@ -50,12 +50,14 @@ Apache Commons Build Plugin Maven Mojo
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/apache/commons-build-plugin/badge)](https://api.securityscorecards.dev/projects/github.com/apache/commons-build-plugin)
 
 Apache Maven Mojo for Apache Commons Build tasks.
+    To use all goals in version 1.17.0, run Maven on JDK 25 or later.
+    Your project can still target an earlier Java release.
 
     For example:
       mvn commons-build:download-page [-Dcommons.release.version=1.2.3]
 
     To use a SNAPSHOT version (for testing and so on):
-      mvn org.apache.commons:commons-build-plugin:1.14.0-SNAPSHOT:download-page [-Dcommons.release.version=1.2.3]
+      mvn org.apache.commons:commons-build-plugin:1.17.0-SNAPSHOT:download-page [-Dcommons.release.version=1.2.3]
 
 Documentation
 -------------

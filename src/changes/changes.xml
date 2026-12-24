@@ -26,7 +26,7 @@
     <author email="dev@commons.apache.org">Apache Commons Developers</author>
   </properties>
   <body>
-    <release version="1.17.0" date="YYYY-MM-DD" description="This is a feature and maintenance release. Java 8 or later is required.">
+    <release version="1.17.0" date="YYYY-MM-DD" description="This is a feature and maintenance release. Use JDK 25 or later to generate download pages for published components.">
       <!-- FIX -->
       <action type="fix" dev="ggregory" due-to="Alan Graham, Gary Gregory">Update OpenSSF badge link in readme-md-template.md (#425).</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Run Maven verify before site in the generated README's JaCoCo command so reports can use the packaged JAR.</action>
@@ -41,8 +41,7 @@
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.codehaus.mojo:jdepend-maven-plugin from 2.1 to 2.3.0 #420 https://github.com/mojohaus/jdepend-maven-plugin/compare/2.1...jdepend-maven-plugin-2.3.0.</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump commons.maven.version from 3.9.12 to 3.10.3 #418 https://github.com/apache/maven/compare/maven-3.9.12...maven-3.10.3.</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.apache.ant:ant-launcher from 1.10.15 to 1.10.18.</action>
-      <action type="update" dev="ggregory" due-to="Gary Gregory">Bump graalvm.version from 25.0.2 to 25.0.3 on Java 17 and up.</action>
-      <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Bump graalvm.version from 25.0.3 to 25.5.5.0.3 on Java 25 and up (#424, #426).</action>
+      <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Update GraalJS from 25.0.2 to 25.5.5.0.3 and activate its Maven profile on JDK 25 and later (#424, #426).</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.apache.maven.plugin-tools:maven-script-ant from 3.15.2 to 3.16.0.</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.apache.maven.plugin-tools:maven-plugin-tools-ant from 3.15.2 to 3.16.0.</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Bump org.apache.maven.plugins:maven-plugin-plugin from 3.15.2 to 3.16.0 (#427).</action>
