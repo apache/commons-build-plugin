@@ -33,6 +33,7 @@
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Avoid duplicating the copyright year in NOTICE.txt when the inception year and current year are the same.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Pass the project inception year to the all-sandbox goal when generating NOTICE.txt.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Pass the project description to the all-sandbox goal when generating README.md.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Remove the invalid import scope from org.graalvm.polyglot:js to eliminate the Maven warning on JDK 25 and later.</action>
       <!-- ADD -->
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.main.branch property when generating CONTRIBUTING.md, defaulting to master.</action>
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.release.published property when generating README.md and download pages for components awaiting their first release.</action>
