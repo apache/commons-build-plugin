@@ -48,7 +48,14 @@
 
             <subsection name="Configuration">
                 <p>
-                To generate all pages, configure the combined properties of the other goals in the component's <code>pom.xml</code>.
+                Configure the properties of the individual goals in the component's <code>pom.xml</code>.
+                For the <a href="sandbox-jira-page.html">issue tracking page</a>, set <code>commons.jira.componentid</code>
+                to the numeric component ID in the Sandbox JIRA project. The template already supplies the
+                Sandbox project ID, so this goal does not use <code>commons.jira.pid</code>.
+                </p>
+                <p>
+                If the component ID is missing or contains anything other than digits, <code>all-sandbox</code>
+                stops before generating any pages.
                 </p>
             </subsection>
 

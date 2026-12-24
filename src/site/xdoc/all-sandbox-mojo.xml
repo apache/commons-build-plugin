@@ -42,12 +42,13 @@
       </ul>
       <subsection name="Required Parameters">
         <p>
-        This is the union of all parameters for all goals in this plugin.
+        Configure the required parameters of the individual sandbox goals, including
+        <a href="sandbox-jira-page-mojo.html#commons.jira.componentid"><code>commons.jira.componentid</code></a>
+        for the issue tracking page.
         </p>
       </subsection>
       <subsection name="Optional Parameters">
         <p>
-        This is the union of all parameters for all goals in this plugin.
         The <a href="contributing-md-mojo.html#commons.main.branch"><code>commons.main.branch</code></a> property
         sets the branch recommended in <code>CONTRIBUTING.md</code> and defaults to <code>master</code>.
         Set <a href="readme-md-mojo.html#commons.release.published"><code>commons.release.published</code></a>
@@ -57,7 +58,7 @@
       </subsection>
       <subsection name="Parameter Details">
         <p>
-        This is the union of all parameters for all goals in this plugin.
+        See <a href="all-sandbox.html">Generating All Sandbox Pages</a> for configuration details.
         </p>
       </subsection>
     </section>

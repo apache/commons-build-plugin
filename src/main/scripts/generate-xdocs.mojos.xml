@@ -436,13 +436,14 @@
                     <description>The main branch to recommend in CONTRIBUTING.md.</description>
                 </parameter>
                 <parameter>
-                    <name>commons.jira.pid</name>
-                    <property>commons.jira.pid</property>
+                    <name>commons.jira.componentid</name>
+                    <property>commons.jira.componentid</property>
                     <required>true</required>
                     <readonly>false</readonly>
-                    <defaultValue>${commons.jira.pid}</defaultValue>
+                    <defaultValue>${commons.jira.componentid}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The internal JIRA ID for the project (numeric).</description>
+                    <since>1.17.0</since>
+                    <description>The numeric component ID in the Sandbox JIRA project.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.published</name>
