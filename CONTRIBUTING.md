@@ -29,6 +29,7 @@
  |                                                                      |
  | 2) Set the following properties in the component's POM:              |
  |    - commons.jira.id  (required, alphabetic, uppercase)              |
+ |    - commons.main.branch (optional, defaults to "master")            |
  |                                                                      |
  | 3) Example Properties                                                |
  |                                                                      |

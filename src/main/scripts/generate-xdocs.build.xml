@@ -530,12 +530,13 @@
 
 	<target name="contributing-md" description="Generate CONTRIBUTING.md.">
 
-		<echo level="${level}" message="----- commons-build:readme-md - Parameters - START -----" />
+    <echo level="${level}" message="----- commons-build:contributing-md - Parameters - START -----" />
 		<echo level="${level}" message="project.name              : ${project.name}" />
 		<echo level="${level}" message="project.artifactId        : ${project.artifactId}" />
 		<echo level="${level}" message="commons.jira.id           : ${commons.jira.id}" />
 		<echo level="${level}" message="commons.componentid       : ${commons.componentid}" />
-		<echo level="${level}" message="----- commons-build:readme-md - Parameters - END   -----" />
+    <echo level="${level}" message="commons.main.branch       : ${commons.main.branch}" />
+    <echo level="${level}" message="----- commons-build:contributing-md - Parameters - END   -----" />
 
 		<echo level="info" message="*** Generating ${project.name} CONTRIBUTING.md ***" />
 
@@ -567,6 +568,7 @@
 				<filter token="ARTIFACTCOREID" value="${tmp.artifactId}" />
 				<filter token="JIRA_ID" value="${commons.jira.id}" />
 				<filter token="ID" value="${commons.componentid}" />
+        <filter token="MAIN_BRANCH" value="${commons.main.branch}" />
 			</filterset>
 		</copy>
 

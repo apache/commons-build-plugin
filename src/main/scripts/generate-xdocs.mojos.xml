@@ -95,6 +95,17 @@
                     <description>The Commons component ID.</description>
                 </parameter>
                 <parameter>
+                    <name>commons.main.branch</name>
+                    <property>commons.main.branch</property>
+                    <required>false</required>
+                    <readonly>false</readonly>
+                    <expression>${commons.main.branch}</expression>
+                    <defaultValue>master</defaultValue>
+                    <type>java.lang.String</type>
+                    <since>1.16.2</since>
+                    <description>The main branch to recommend in CONTRIBUTING.md.</description>
+                </parameter>
+                <parameter>
                     <name>commons.dist.subdir</name>
                     <property>commons.dist.subdir</property>
                     <required>false</required>
@@ -383,6 +394,17 @@
                     <defaultValue>${commons.componentid}</defaultValue>
                     <type>java.lang.String</type>
                     <description>The Commons component ID.</description>
+                </parameter>
+                <parameter>
+                    <name>commons.main.branch</name>
+                    <property>commons.main.branch</property>
+                    <required>false</required>
+                    <readonly>false</readonly>
+                    <expression>${commons.main.branch}</expression>
+                    <defaultValue>master</defaultValue>
+                    <type>java.lang.String</type>
+                    <since>1.16.2</since>
+                    <description>The main branch to recommend in CONTRIBUTING.md.</description>
                 </parameter>
                 <parameter>
                     <name>commons.jira.pid</name>
@@ -1093,6 +1115,17 @@
                     <defaultValue>${commons.componentid}</defaultValue>
                     <type>java.lang.String</type>
                     <description>The Commons component ID.</description>
+                </parameter>
+                <parameter>
+                    <name>commons.main.branch</name>
+                    <property>commons.main.branch</property>
+                    <required>false</required>
+                    <readonly>false</readonly>
+                    <expression>${commons.main.branch}</expression>
+                    <defaultValue>master</defaultValue>
+                    <type>java.lang.String</type>
+                    <since>1.16.2</since>
+                    <description>The main branch to recommend in CONTRIBUTING.md.</description>
                 </parameter>
             </parameters>
         </mojo>

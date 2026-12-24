@@ -27,7 +27,7 @@
       <strong>Full name</strong>:
       </p>
       <p>
-      org.apache.commons:commons-build-plugin:1.11:all
+      org.apache.commons:commons-build-plugin:1.16.2:all
       </p>
       <p>
       <strong>Description</strong>:
@@ -48,6 +48,8 @@
       <subsection name="Optional Parameters">
         <p>
         This is the union of all parameters for all goals in this plugin.
+        The <a href="contributing-md-mojo.html#commons.main.branch"><code>commons.main.branch</code></a> property
+        sets the branch recommended in <code>CONTRIBUTING.md</code> and defaults to <code>master</code>.
         </p>
       </subsection>
       <subsection name="Parameter Details">

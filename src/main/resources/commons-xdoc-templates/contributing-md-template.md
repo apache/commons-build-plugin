@@ -29,6 +29,7 @@
  |                                                                      |
  | 2) Set the following properties in the component's POM:              |
  |    - commons.jira.id  (required, alphabetic, uppercase)              |
+ |    - commons.main.branch (optional, defaults to "master")            |
  |                                                                      |
  | 3) Example Properties                                                |
  |                                                                      |
@@ -60,7 +61,7 @@ Making Changes
 --------------
 
 + Create a _topic branch_ for your isolated work.
-  * Usually, you should base your branch on the `master` branch.
+  * Usually, you should base your branch on the `@MAIN_BRANCH@` branch.
   * A good topic branch name can be the JIRA bug ID plus a keyword, for example, `@JIRA_ID@-123-InputStream`.
   * If you have submitted multiple JIRA issues, try to maintain separate branches and pull requests.
 + Make commits of logical units.

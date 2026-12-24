@@ -35,7 +35,7 @@
                 </p>
 
                 <p>
-                <strong>Note:</strong> The CONTRIBUTING.md file only needs to be generated initially or when the template changes.
+                Regenerate <code>CONTRIBUTING.md</code> when the template or the project's main branch changes.
                 </p>
 
                 <p>
@@ -58,13 +58,16 @@
                 To generate a CONTRIBUTING.md file, configure the following <a href="contributing-md-mojo.html">properties</a> in the component's <code>pom.xml</code>.
                 </p>
                 <ul>
-                    <li><b>commons.jira.id</b> - JIRA's external (uppercase) project ID for the component</li>
+                    <li><b>commons.jira.id</b> - JIRA's external (uppercase) project ID for the component.</li>
+                    <li><b>commons.main.branch</b> (optional) - The branch contributors should use as the base for topic branches.
+                        If the POM and its parents omit this property, the plugin uses <code>master</code>.</li>
                 </ul>
                 <p>
-                Example configuration for Commons Text:
+                Example configuration for a component that uses <code>main</code>.
 <source><![CDATA[
     <properties>
-        <commons.jira.id>TEXT</commons.jira.id>
+        <commons.jira.id>UNITS</commons.jira.id>
+        <commons.main.branch>main</commons.main.branch>
     </properties>
 ]]></source>
                 </p>
