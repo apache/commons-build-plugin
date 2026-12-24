@@ -102,7 +102,7 @@
                     <expression>${commons.main.branch}</expression>
                     <defaultValue>master</defaultValue>
                     <type>java.lang.String</type>
-                    <since>1.16.2</since>
+                    <since>1.17.0</since>
                     <description>The main branch to recommend in CONTRIBUTING.md.</description>
                 </parameter>
                 <parameter>
@@ -131,7 +131,7 @@
                     <expression>${commons.release.published}</expression>
                     <defaultValue>true</defaultValue>
                     <type>java.lang.Boolean</type>
-                    <since>1.16.2</since>
+                    <since>1.17.0</since>
                     <description>Whether the component has published at least one release.</description>
                 </parameter>
                 <parameter>
@@ -432,7 +432,7 @@
                     <expression>${commons.main.branch}</expression>
                     <defaultValue>master</defaultValue>
                     <type>java.lang.String</type>
-                    <since>1.16.2</since>
+                    <since>1.17.0</since>
                     <description>The main branch to recommend in CONTRIBUTING.md.</description>
                 </parameter>
                 <parameter>
@@ -452,7 +452,7 @@
                     <expression>${commons.release.published}</expression>
                     <defaultValue>true</defaultValue>
                     <type>java.lang.Boolean</type>
-                    <since>1.16.2</since>
+                    <since>1.17.0</since>
                     <description>Whether the component has published at least one release.</description>
                 </parameter>
                 <parameter>
@@ -804,7 +804,7 @@
                     <expression>${commons.release.published}</expression>
                     <defaultValue>true</defaultValue>
                     <type>java.lang.Boolean</type>
-                    <since>1.16.2</since>
+                    <since>1.17.0</since>
                     <description>Whether the component has published at least one release.</description>
                 </parameter>
                 <parameter>
@@ -1087,7 +1087,7 @@
                     <expression>${commons.release.published}</expression>
                     <defaultValue>true</defaultValue>
                     <type>java.lang.Boolean</type>
-                    <since>1.16.2</since>
+                    <since>1.17.0</since>
                     <description>Whether the component has published at least one release.</description>
                 </parameter>
                 <parameter>
@@ -1186,7 +1186,7 @@
                     <expression>${commons.main.branch}</expression>
                     <defaultValue>master</defaultValue>
                     <type>java.lang.String</type>
-                    <since>1.16.2</since>
+                    <since>1.17.0</since>
                     <description>The main branch to recommend in CONTRIBUTING.md.</description>
                 </parameter>
             </parameters>
