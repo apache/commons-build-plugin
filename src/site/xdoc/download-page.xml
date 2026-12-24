@@ -92,16 +92,22 @@
                 </p>
                 <ul>
                     <li><b>commons.componentid</b> - Commons component ID</li>
+                    <li><b>commons.dist.subdir</b> - The distribution directory under <code>commons</code> for all releases.
+                        Defaults to <code>commons.componentid</code>.</li>
                     <li><b>commons.release.published</b> - Whether the component has published at least one release. Defaults to <code>true</code>.</li>
                     <li><b>commons.release.version</b> - The latest release version, required for published components.</li>
                     <li><b>commons.release.name</b> - The distribution name for the latest release. Commons Parent supplies this value for published components.</li>
-                    <li><b>commons.release.desc</b> - (<i>optional</i>) The download links are shown in a section with the component name and release version - if this parameter is specified, then this text is appended</li>
-                    <li><b>commons.binary.suffix</b> - (<i>optional - defaults to <code>-bin</code></i>) The suffix for the binary release
-                        (some components use "-bin", while others have no suffix)</li>
+                    <li><b>commons.release.desc</b> - Optional text to append after the version in the section heading.</li>
+                    <li><b>commons.binary.suffix</b> - The binary archive suffix. Omit this property to use <code>-bin</code>.
+                        Set <code>&lt;commons.binary.suffix/&gt;</code> for archives without a suffix.</li>
                     <li><b>commons.release.subdir</b> - The subdirectory to use. This defaults to using separate source/binaries folders; if set, it will be used as the directory for both.</li>
                 </ul>
                 <p>
-                Example configuration for Commons Text:
+                Use normal XML escaping in the POM. For example, a release description of <code>Java 8 &amp;amp; later</code>
+                appears as <code>Java 8 &amp; later</code> in the heading.
+                </p>
+                <p>
+                The following example configures Commons Text.
 <source><![CDATA[
     <properties>
         <commons.componentid>text</commons.componentid>
@@ -111,14 +117,15 @@
                 </p>
 
                 <p>
-                Sometimes there is a requirement to list two versions on the download page. This can be achieved using the following properties:
+                Each additional release has its own optional description and binary suffix. For example, omit
+                <code>commons.release.2.binary.suffix</code> to use <code>-bin</code> for the second release,
+                or set <code>&lt;commons.release.2.binary.suffix/&gt;</code> for no suffix.
                 </p>
                 <ul>
                     <li><b>commons.release.2.version</b> - The version number of the alternative release of the component</li>
                     <li><b>commons.release.2.name</b> - The distribution name, required when listing <code>commons.release.2.version</code>.</li>
-                    <li><b>commons.release.2.desc</b> - (<i>optional</i>) Additional text to append to the section name of the alternative release</li>
-                    <li><b>commons.release.2.binary.suffix</b> - (<i>optional - defaults to <code>-bin</code></i>) The suffix for the alternative
-                        binary release (some components use "-bin", while others have no suffix)</li>
+                    <li><b>commons.release.2.desc</b> - Optional text to append after the version in the section heading.</li>
+                    <li><b>commons.release.2.binary.suffix</b> - The binary archive suffix. Defaults to <code>-bin</code>.</li>
                     <li><b>commons.release.2.subdir</b> - The subdirectory to use. This defaults to using separate source/binaries folders; if set, it will be used as the directory for both.</li>
                 </ul>
                 <p>
@@ -127,9 +134,8 @@
                 <ul>
                     <li><b>commons.release.3.version</b> - The version number of the alternative release of the component</li>
                     <li><b>commons.release.3.name</b> - The distribution name, required when listing <code>commons.release.3.version</code>.</li>
-                    <li><b>commons.release.3.desc</b> - (<i>optional</i>) Additional text to append to the section name of the alternative release</li>
-                    <li><b>commons.release.3.binary.suffix</b> - (<i>optional - defaults to <code>-bin</code></i>) The suffix for the alternative
-                        binary release (some components use "-bin", while others have no suffix)</li>
+                    <li><b>commons.release.3.desc</b> - Optional text to append after the version in the section heading.</li>
+                    <li><b>commons.release.3.binary.suffix</b> - The binary archive suffix. Defaults to <code>-bin</code>.</li>
                     <li><b>commons.release.3.subdir</b> - The subdirectory to use. This defaults to using separate source/binaries folders; if set, it will be used as the directory for both.</li>
                 </ul>
                 <p>
@@ -138,9 +144,8 @@
                 <ul>
                     <li><b>commons.release.4.version</b> - The version number of the alternative release of the component</li>
                     <li><b>commons.release.4.name</b> - The distribution name, required when listing <code>commons.release.4.version</code>.</li>
-                    <li><b>commons.release.4.desc</b> - (<i>optional</i>) Additional text to append to the section name of the alternative release</li>
-                    <li><b>commons.release.4.binary.suffix</b> - (<i>optional - defaults to <code>-bin</code></i>) The suffix for the alternative
-                        binary release (some components use "-bin", while others have no suffix)</li>
+                    <li><b>commons.release.4.desc</b> - Optional text to append after the version in the section heading.</li>
+                    <li><b>commons.release.4.binary.suffix</b> - The binary archive suffix. Defaults to <code>-bin</code>.</li>
                     <li><b>commons.release.4.subdir</b> - The subdirectory to use. This defaults to using separate source/binaries folders; if set, it will be used as the directory for both.</li>
                 </ul>
                 <p>
@@ -151,7 +156,7 @@
         <commons.release.version>1.4</commons.release.version>
         <commons.release.desc>for JDBC 4 (JDK 1.6)</commons.release.desc>
         <commons.release.2.version>1.3</commons.release.2.version>
-        <commons.release.2.desc> for JDBC 3 (JDK 1.4-1.5)</commons.release.2.desc>
+        <commons.release.2.desc>for JDBC 3 (JDK 1.4-1.5)</commons.release.2.desc>
     </properties>
 ]]></source>
                 </p>

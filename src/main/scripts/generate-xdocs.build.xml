@@ -24,6 +24,34 @@
 	<property name="commonsMojoTempDir" value="target/commons-generated-xdocs" />
 	<property name="level" value="info" />
 
+  <!-- Escape POM values once for XDOC text and double-quoted attributes. Keep the original values for Markdown and NOTICE. -->
+  <macrodef name="xdoc-property" xmlns:unless="ant:unless">
+    <attribute name="name" />
+    <attribute name="default" default="" />
+    <sequential>
+      <!-- Ant properties preserve explicit values, including an empty binary suffix. -->
+      <property name="@{name}" value="@{default}" />
+      <loadresource property="xdoc.@{name}" unless:blank="${@{name}}">
+        <propertyresource name="@{name}" />
+        <filterchain>
+          <tokenfilter>
+            <filetokenizer />
+            <replacestring from="&amp;" to="&amp;amp;" />
+            <replacestring from="&lt;" to="&amp;lt;" />
+            <replacestring from="&gt;" to="&amp;gt;" />
+            <replacestring from="&quot;" to="&amp;quot;" />
+          </tokenfilter>
+        </filterchain>
+      </loadresource>
+      <!-- Keep blank values empty when there is no text to escape. -->
+      <property name="xdoc.@{name}" value="" />
+    </sequential>
+  </macrodef>
+
+  <target name="-xdoc-project-name">
+    <xdoc-property name="project.name" />
+  </target>
+
 	<!-- ========== Generate All Pages ================================ -->
 
 	<target name="all" description="Generate all pages." depends="contributing-md, download-page, jira-page, mail-page, readme-md, notice-txt" />
@@ -32,7 +60,7 @@
 
 	<!-- ========== Generate Mailing List Page ================================ -->
 
-	<target name="mail-page" description="Generate the mailing list page.">
+  <target name="mail-page" depends="-xdoc-project-name" description="Generate the mailing list page.">
 
 		<echo level="${level}" message="----- commons-build:mailing-list - Parameters - START -----" />
 		<echo level="${level}" message="project.name         : ${project.name}" />
@@ -52,12 +80,12 @@
 		<echo message="${mailinglists-xml}" file="${commonsMojoTempDir}/mail-lists-template.xml" append="false" />
 
 		<!-- Copy the mail-lists template, filtering to replace properties. -->
-		<copy file="${commonsMojoTempDir}/mail-lists-template.xml" tofile="${commonsMojoTempDir}/mail-lists.xml" overwrite="true">
-			<filterset>
-				<filter token="NAME" value="${project.name}" />
-				<filter token="ID" value="${commons.componentid}" />
-			</filterset>
-		</copy>
+    <copy file="${commonsMojoTempDir}/mail-lists-template.xml" tofile="${commonsMojoTempDir}/mail-lists.xml" overwrite="true">
+      <filterset recurse="false">
+        <filter token="NAME" value="${xdoc.project.name}" />
+        <filter token="ID" value="${commons.componentid}" />
+      </filterset>
+    </copy>
 
 		<!-- Copy to either the Maven 1 or Maven 2 xdoc directory. -->
 		<antcall target="copy-to-xdoc-dir">
@@ -68,7 +96,7 @@
 
 	<!-- ========== Generate Issue Tracking Page ============================== -->
 
-	<target name="jira-page" description="Generate the JIRA issue tracking page.">
+  <target name="jira-page" depends="-xdoc-project-name" description="Generate the JIRA issue tracking page.">
 
 		<echo level="${level}" message="----- commons-build:jira-page - Parameters - START -----" />
 		<echo level="${level}" message="project.name         : ${project.name}" />
@@ -89,13 +117,13 @@
 		<echo message="${issuetracking-xml}" file="${commonsMojoTempDir}/issue-tracking-template.xml" append="false" />
 
 		<!-- Copy the issue-tracking template, filtering to replace properties. -->
-		<copy file="${commonsMojoTempDir}/issue-tracking-template.xml" tofile="${commonsMojoTempDir}/issue-tracking.xml" overwrite="true">
-			<filterset>
-				<filter token="NAME" value="${project.name}" />
-				<filter token="JIRA_ID" value="${commons.jira.id}" />
-				<filter token="JIRA_PID" value="${commons.jira.pid}" />
-			</filterset>
-		</copy>
+    <copy file="${commonsMojoTempDir}/issue-tracking-template.xml" tofile="${commonsMojoTempDir}/issue-tracking.xml" overwrite="true">
+      <filterset recurse="false">
+        <filter token="NAME" value="${xdoc.project.name}" />
+        <filter token="JIRA_ID" value="${commons.jira.id}" />
+        <filter token="JIRA_PID" value="${commons.jira.pid}" />
+      </filterset>
+    </copy>
 
 		<!-- Copy to either the Maven 1 or Maven 2 xdoc directory. -->
 		<antcall target="copy-to-xdoc-dir">
@@ -117,7 +145,7 @@
     </fail>
   </target>
 
-  <target name="sandbox-jira-page" description="Generate the sandbox JIRA issue tracking page." depends="-validate-sandbox-jira">
+  <target name="sandbox-jira-page" description="Generate the sandbox JIRA issue tracking page." depends="-validate-sandbox-jira, -xdoc-project-name">
 
 		<echo level="${level}" message="----- commons-build:sandbox-jira-page - Parameters - START -----" />
 		<echo level="${level}" message="project.name            : ${project.name}" />
@@ -136,12 +164,12 @@
 		<echo message="${sandbox-issuetracking-xml}" file="${commonsMojoTempDir}/sandbox-issue-tracking-template.xml" append="false" />
 
 		<!-- Copy the issue-tracking template, filtering to replace properties. -->
-		<copy file="${commonsMojoTempDir}/sandbox-issue-tracking-template.xml" tofile="${commonsMojoTempDir}/issue-tracking.xml" overwrite="true">
-			<filterset>
-				<filter token="NAME" value="${project.name}" />
-				<filter token="JIRA_COMPONENTID" value="${commons.jira.componentid}" />
-			</filterset>
-		</copy>
+    <copy file="${commonsMojoTempDir}/sandbox-issue-tracking-template.xml" tofile="${commonsMojoTempDir}/issue-tracking.xml" overwrite="true">
+      <filterset recurse="false">
+        <filter token="NAME" value="${xdoc.project.name}" />
+        <filter token="JIRA_COMPONENTID" value="${commons.jira.componentid}" />
+      </filterset>
+    </copy>
 
 		<!-- Copy to either the Maven 1 or Maven 2 xdoc directory. -->
 		<antcall target="copy-to-xdoc-dir">
@@ -170,7 +198,7 @@
                              attributes.get( "string" ).toUpperCase() );
     </scriptdef>
 
-  <target name="download-page" depends="-release-status" description="Generate the download page.">
+  <target name="download-page" depends="-release-status, -xdoc-project-name" description="Generate the download page.">
 
 		<echo level="${level}" message="----- commons-build:download-page - Parameters - START -----" />
 		<echo level="${level}" message="project.name             : ${project.name}" />
@@ -212,20 +240,6 @@
 		<!-- Create a temporary directory for the template files. -->
 		<mkdir dir="${commonsMojoTempDir}" />
 
-    <!-- The project name appears in both XDOC text and double-quoted attributes. -->
-    <loadresource property="download.project.name">
-      <propertyresource name="project.name" />
-      <filterchain>
-        <tokenfilter>
-          <filetokenizer />
-          <replacestring from="&amp;" to="&amp;amp;" />
-          <replacestring from="&lt;" to="&amp;lt;" />
-          <replacestring from="&gt;" to="&amp;gt;" />
-          <replacestring from="&quot;" to="&amp;quot;" />
-        </tokenfilter>
-      </filterchain>
-    </loadresource>
-
     <antcall target="load-published-download-page" />
     <antcall target="load-no-download-page-template" />
 
@@ -235,223 +249,100 @@
 		</antcall>
 	</target>
 
-  <target name="load-published-download-page" if="release.published">
+  <target name="load-published-download-page" if="release.published" xmlns:if="ant:if">
     <fail unless="commons.release.name" message="Published components require commons.release.name." />
     <fail if="commons.release.2.version" unless="commons.release.2.name" message="Release 2 requires commons.release.2.name." />
     <fail if="commons.release.3.version" unless="commons.release.3.name" message="Release 3 requires commons.release.3.name." />
     <fail if="commons.release.4.version" unless="commons.release.4.name" message="Release 4 requires commons.release.4.name." />
+    <xdoc-property name="commons.dist.subdir" default="${commons.componentid}" />
     <antcall target="load-download-page-head" />
-    <antcall target="load-download-page-body-1" />
-    <antcall target="load-download-page-body-2" />
-    <antcall target="load-download-page-body-3" />
-    <antcall target="load-download-page-body-4" />
+    <append-download-release release="commons.release" suffix="commons.binary.suffix" />
+    <append-download-release release="commons.release.2" if:set="commons.release.2.version" />
+    <append-download-release release="commons.release.3" if:set="commons.release.3.version" />
+    <append-download-release release="commons.release.4" if:set="commons.release.4.version" />
     <antcall target="load-download-page-foot" />
   </target>
 
   <target name="load-download-page-head">
-		<echo level="info" message="*** loading download-page header file ***" />
+    <echo level="info" message="*** loading download-page header file ***" />
+    <xdoc-property name="commons.release.hash" default="sha512" />
+    <upper string="${commons.release.hash}" to="HASHUC" />
+    <xdoc-property name="HASHUC" />
 
-		<condition property="HASHLC" value="${commons.release.hash}" else="sha512">
-			<isset property="commons.release.hash" />
-		</condition>
-		<upper string="${HASHLC}" to="HASHUC" />
+    <!-- Load the header. -->
+    <loadresource property="download-page-head-xml">
+      <javaresource name="${commonsMojoXdocDir}/download-page-head.xml" />
+      <filterchain>
+        <replacetokens>
+          <token key="NAME" value="${xdoc.project.name}" />
+          <token key="HASHUC" value="${xdoc.HASHUC}" />
+          <token key="HASHLC" value="${xdoc.commons.release.hash}" />
+        </replacetokens>
+      </filterchain>
+    </loadresource>
+    <echo message="${download-page-head-xml}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="false" />
+  </target>
 
-		<!-- Load the header. -->
-		<loadresource property="download-page-head-xml">
-			<javaresource name="${commonsMojoXdocDir}/download-page-head.xml" />
-			<filterchain>
-				<replacetokens>
-          <token key="NAME" value="${download.project.name}" />
-					<token key="HASHUC" value="${HASHUC}" />
-					<token key="HASHLC" value="${HASHLC}" />
-				</replacetokens>
-			</filterchain>
-		</loadresource>
-		<echo message="${download-page-head-xml}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="false" />
+  <!-- The primary release uses commons.binary.suffix. Each alternative release has its own suffix. -->
+  <macrodef name="append-download-release" xmlns:if="ant:if">
+    <attribute name="release" />
+    <attribute name="suffix" default="@{release}.binary.suffix" />
+    <sequential>
+      <xdoc-property name="@{release}.version" />
+      <xdoc-property name="@{release}.name" />
+      <xdoc-property name="@{release}.desc" />
+      <xdoc-property name="@{suffix}" default="-bin" />
+      <xdoc-property name="@{release}.hash" default="sha512" />
+      <xdoc-property name="@{release}.subdir" if:set="@{release}.subdir" />
 
-	</target>
+      <local name="description" />
+      <condition property="description" value=" ${xdoc.@{release}.desc}" else="">
+        <length string="${xdoc.@{release}.desc}" trim="true" when="greater" length="0" />
+      </condition>
+      <local name="bindir" />
+      <local name="srcdir" />
+      <condition property="bindir" value="${xdoc.@{release}.subdir}" else="binaries">
+        <isset property="@{release}.subdir" />
+      </condition>
+      <condition property="srcdir" value="${xdoc.@{release}.subdir}" else="source">
+        <isset property="@{release}.subdir" />
+      </condition>
 
-  <target name="load-download-page-body-1">
-		<echo level="info" message="*** loading download-page body(1) file***" />
-
-		<!-- Set up the defaults. -->
-		<condition property="DISTDIR" value="${commons.dist.subdir}" else="${commons.componentid}">
-			<isset property="commons.dist.subdir" />
-		</condition>
-		<condition property="BINDIR" value="${commons.release.subdir}" else="binaries">
-			<isset property="commons.release.subdir" />
-		</condition>
-		<condition property="SRCDIR" value="${commons.release.subdir}" else="source">
-			<isset property="commons.release.subdir" />
-		</condition>
-		<condition property="HASHLC" value="${commons.release.hash}" else="sha512">
-			<isset property="commons.release.hash" />
-		</condition>
-		<upper string="${HASHLC}" to="HASHUC" />
-
-		<!-- Load the body. -->
-		<loadresource property="download-page-body-1-xml">
-			<javaresource name="${commonsMojoXdocDir}/download-page-body.xml" />
-			<filterchain>
-				<replacetokens>
-					<token key="VERSION" value="${commons.release.version}" />
-					<token key="RELDESC" value="${commons.release.desc}" />
-          <token key="NAME" value="${download.project.name}" />
-					<token key="ID" value="${commons.componentid}" />
-					<token key="FINAL_NAME" value="${commons.release.name}" />
-					<token key="BINARY-SUFFIX" value="${commons.binary.suffix}" />
-					<token key="DISTDIR" value="${DISTDIR}" />
-					<token key="BINDIR" value="${BINDIR}" />
-					<token key="SRCDIR" value="${SRCDIR}" />
-					<token key="HASHLC" value="${HASHLC}" />
-				</replacetokens>
-			</filterchain>
-		</loadresource>
-		<echo message="${download-page-body-1-xml}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="true" />
-
-	</target>
-
-	<target name="load-download-page-body-2" if="commons.release.2.version">
-		<echo level="info" message="*** loading download-page body(2) file***" />
-
-		<!-- Set up the defaults. -->
-		<condition property="DISTDIR" value="${commons.dist.subdir}" else="${commons.componentid}">
-			<isset property="commons.dist.subdir" />
-		</condition>
-		<condition property="BINDIR" value="${commons.release.2.subdir}" else="binaries">
-			<isset property="commons.release.2.subdir" />
-		</condition>
-		<condition property="SRCDIR" value="${commons.release.2.subdir}" else="source">
-			<isset property="commons.release.2.subdir" />
-		</condition>
-		<condition property="HASHLC" value="${commons.release.2.hash}" else="sha512">
-			<isset property="commons.release.2.hash" />
-		</condition>
-		<upper string="${HASHLC}" to="HASHUC" />
-
-		<!-- Load the body. -->
-		<loadresource property="download-page-body-2-xml">
-			<javaresource name="${commonsMojoXdocDir}/download-page-body.xml" />
-			<filterchain>
-				<replacetokens>
-					<token key="VERSION" value="${commons.release.2.version}" />
-					<token key="RELDESC" value="${commons.release.2.desc}" />
-          <token key="NAME" value="${download.project.name}" />
-					<token key="ID" value="${commons.componentid}" />
-					<token key="FINAL_NAME" value="${commons.release.2.name}" />
-					<token key="BINARY-SUFFIX" value="${commons.release.2.binary.suffix}" />
-					<token key="DISTDIR" value="${DISTDIR}" />
-					<token key="BINDIR" value="${BINDIR}" />
-					<token key="SRCDIR" value="${SRCDIR}" />
-					<token key="HASHLC" value="${HASHLC}" />
-				</replacetokens>
-			</filterchain>
-		</loadresource>
-		<echo message="${download-page-body-2-xml}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="true" />
-
-	</target>
-
-	<target name="load-download-page-body-3" if="commons.release.3.version">
-		<echo level="info" message="*** loading download-page body(3) file***" />
-
-		<!-- Set up the defaults. -->
-		<condition property="DISTDIR" value="${commons.dist.subdir}" else="${commons.componentid}">
-			<isset property="commons.dist.subdir" />
-		</condition>
-		<condition property="BINDIR" value="${commons.release.3.subdir}" else="binaries">
-			<isset property="commons.release.3.subdir" />
-		</condition>
-		<condition property="SRCDIR" value="${commons.release.3.subdir}" else="source">
-			<isset property="commons.release.3.subdir" />
-		</condition>
-		<condition property="HASHLC" value="${commons.release.3.hash}" else="sha512">
-			<isset property="commons.release.3.hash" />
-		</condition>
-		<upper string="${HASHLC}" to="HASHUC" />
-
-		<!-- Load the body. -->
-		<loadresource property="download-page-body-3-xml">
-			<javaresource name="${commonsMojoXdocDir}/download-page-body.xml" />
-			<filterchain>
-				<replacetokens>
-					<token key="VERSION" value="${commons.release.3.version}" />
-					<token key="RELDESC" value="${commons.release.3.desc}" />
-          <token key="NAME" value="${download.project.name}" />
-					<token key="ID" value="${commons.componentid}" />
-					<token key="FINAL_NAME" value="${commons.release.3.name}" />
-					<token key="BINARY-SUFFIX" value="${commons.release.3.binary.suffix}" />
-					<token key="DISTDIR" value="${DISTDIR}" />
-					<token key="BINDIR" value="${BINDIR}" />
-					<token key="SRCDIR" value="${SRCDIR}" />
-					<token key="HASHLC" value="${HASHLC}" />
-				</replacetokens>
-			</filterchain>
-		</loadresource>
-		<echo message="${download-page-body-3-xml}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="true" />
-
-	</target>
-
-	<target name="load-download-page-body-4" if="commons.release.4.version">
-		<echo level="info" message="*** loading download-page body(4) file***" />
-
-		<!-- Set up the defaults. -->
-		<condition property="DISTDIR" value="${commons.dist.subdir}" else="${commons.componentid}">
-			<isset property="commons.dist.subdir" />
-		</condition>
-		<condition property="BINDIR" value="${commons.release.4.subdir}" else="binaries">
-			<isset property="commons.release.4.subdir" />
-		</condition>
-		<condition property="SRCDIR" value="${commons.release.4.subdir}" else="source">
-			<isset property="commons.release.4.subdir" />
-		</condition>
-		<condition property="HASHLC" value="${commons.release.4.hash}" else="sha512">
-			<isset property="commons.release.4.hash" />
-		</condition>
-		<upper string="${HASHLC}" to="HASHUC" />
-
-		<!-- Load the body. -->
-		<loadresource property="download-page-body-4-xml">
-			<javaresource name="${commonsMojoXdocDir}/download-page-body.xml" />
-			<filterchain>
-				<replacetokens>
-					<token key="VERSION" value="${commons.release.4.version}" />
-					<token key="RELDESC" value="${commons.release.4.desc}" />
-          <token key="NAME" value="${download.project.name}" />
-					<token key="ID" value="${commons.componentid}" />
-					<token key="FINAL_NAME" value="${commons.release.4.name}" />
-					<token key="BINARY-SUFFIX" value="${commons.release.4.binary.suffix}" />
-					<token key="DISTDIR" value="${DISTDIR}" />
-					<token key="BINDIR" value="${BINDIR}" />
-					<token key="SRCDIR" value="${SRCDIR}" />
-					<token key="HASHLC" value="${HASHLC}" />
-				</replacetokens>
-			</filterchain>
-		</loadresource>
-		<echo message="${download-page-body-4-xml}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="true" />
-
-	</target>
+      <local name="download-page-body" />
+      <loadresource property="download-page-body">
+        <javaresource name="${commonsMojoXdocDir}/download-page-body.xml" />
+        <filterchain>
+          <replacetokens>
+            <token key="NAME" value="${xdoc.project.name}" />
+            <token key="VERSION" value="${xdoc.@{release}.version}" />
+            <token key="RELDESC" value="${description}" />
+            <token key="FINAL_NAME" value="${xdoc.@{release}.name}" />
+            <token key="BINARY-SUFFIX" value="${xdoc.@{suffix}}" />
+            <token key="DISTDIR" value="${xdoc.commons.dist.subdir}" />
+            <token key="BINDIR" value="${bindir}" />
+            <token key="SRCDIR" value="${srcdir}" />
+            <token key="HASHLC" value="${xdoc.@{release}.hash}" />
+          </replacetokens>
+        </filterchain>
+      </loadresource>
+      <echo message="${download-page-body}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="true" />
+    </sequential>
+  </macrodef>
 
   <target name="load-download-page-foot">
-		<echo level="info" message="*** loading download-page footer files ***" />
+    <echo level="info" message="*** loading download-page footer files ***" />
 
-		<!-- Set up the defaults. -->
-		<condition property="DISTDIR" value="${commons.dist.subdir}" else="${commons.componentid}">
-			<isset property="commons.dist.subdir" />
-		</condition>
-
-		<!-- Load the footer. -->
-		<loadresource property="download-page-foot-xml">
-			<javaresource name="${commonsMojoXdocDir}/download-page-foot.xml" />
-			<filterchain>
-				<replacetokens>
-					<token key="ID" value="${commons.componentid}" />
-					<token key="DISTDIR" value="${DISTDIR}" />
-				</replacetokens>
-			</filterchain>
-		</loadresource>
-		<echo message="${download-page-foot-xml}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="true" />
-
-	</target>
+    <!-- Load the footer. -->
+    <loadresource property="download-page-foot-xml">
+      <javaresource name="${commonsMojoXdocDir}/download-page-foot.xml" />
+      <filterchain>
+        <replacetokens>
+          <token key="DISTDIR" value="${xdoc.commons.dist.subdir}" />
+        </replacetokens>
+      </filterchain>
+    </loadresource>
+    <echo message="${download-page-foot-xml}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="true" />
+  </target>
 
   <target name="load-no-download-page-template" unless="release.published" xmlns:unless="ant:unless">
     <!-- A new component may have no XDOC directory yet. Preserve the Maven 1 layout when present. -->
@@ -459,8 +350,8 @@
     <mkdir dir="src/site/xdoc" unless:set="m1.xdocs.lib.present" />
     <copy tofile="${commonsMojoTempDir}/download_${commons.componentid}.xml" overwrite="true">
       <javaresource name="${commonsMojoXdocDir}/no-download-page-template.xml" />
-      <filterset>
-        <filter token="NAME" value="${download.project.name}" />
+      <filterset recurse="false">
+        <filter token="NAME" value="${xdoc.project.name}" />
       </filterset>
     </copy>
   </target>

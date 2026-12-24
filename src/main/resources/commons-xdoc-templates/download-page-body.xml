@@ -1,4 +1,4 @@
-    <section name="@NAME@ @VERSION@ @RELDESC@">
+    <section name="@NAME@ @VERSION@@RELDESC@">
       <subsection name="Binaries">
         <table>
           <tr>

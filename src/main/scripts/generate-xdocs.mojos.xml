@@ -112,7 +112,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.dist.subdir}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The folder in commons for this component.</description>
+                    <description>The distribution directory under commons. Defaults to the Commons component ID.</description>
                 </parameter>
                 <parameter>
                     <name>commons.jira.pid</name>
@@ -434,6 +434,16 @@
                     <type>java.lang.String</type>
                     <since>1.17.0</since>
                     <description>The main branch to recommend in CONTRIBUTING.md.</description>
+                </parameter>
+                <parameter>
+                    <name>commons.dist.subdir</name>
+                    <property>commons.dist.subdir</property>
+                    <required>false</required>
+                    <readonly>false</readonly>
+                    <defaultValue>${commons.dist.subdir}</defaultValue>
+                    <type>java.lang.String</type>
+                    <since>1.17.0</since>
+                    <description>The distribution directory under commons. Defaults to the Commons component ID.</description>
                 </parameter>
                 <parameter>
                     <name>commons.jira.componentid</name>
@@ -796,6 +806,16 @@
                     <defaultValue>${commons.componentid}</defaultValue>
                     <type>java.lang.String</type>
                     <description>The Commons component ID.</description>
+                </parameter>
+                <parameter>
+                    <name>commons.dist.subdir</name>
+                    <property>commons.dist.subdir</property>
+                    <required>false</required>
+                    <readonly>false</readonly>
+                    <defaultValue>${commons.dist.subdir}</defaultValue>
+                    <type>java.lang.String</type>
+                    <since>1.17.0</since>
+                    <description>The distribution directory under commons. Defaults to the Commons component ID.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.published</name>
