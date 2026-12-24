@@ -30,6 +30,8 @@
       <!-- FIX -->
       <action type="fix" dev="ggregory" due-to="Alan Graham, Gary Gregory">Update OpenSSF badge link in readme-md-template.md (#425).</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Run Maven verify before site in the generated README's JaCoCo command so reports can use the packaged JAR.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Avoid duplicating the copyright year in NOTICE.txt when the inception year and current year are the same.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Pass the project inception year to the all-sandbox goal when generating NOTICE.txt.</action>
       <!-- ADD -->
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.main.branch property when generating CONTRIBUTING.md, defaulting to master.</action>
       <!-- UPDATE -->

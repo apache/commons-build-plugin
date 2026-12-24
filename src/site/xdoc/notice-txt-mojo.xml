@@ -80,7 +80,7 @@
       </subsection>
       <subsection name="Parameter Details">
         <p>
-        <strong><a name="commons.release.version">project.inceptionYear</a>:</strong>
+        <strong><a name="project.inceptionYear">project.inceptionYear</a>:</strong>
         </p>
         <div>The year of the project's inception, specified as four digits. This value provides project information and is used to generate copyright notices.</div>
         <ul>

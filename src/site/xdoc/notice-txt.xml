@@ -26,7 +26,7 @@
     <body>
 
 
-        <section name="commons-build:readme-md" id="readme-md">
+        <section name="commons-build:notice-txt" id="notice-txt">
 
             <subsection name="Overview">
                 <p>
@@ -35,7 +35,13 @@
                 </p>
 
                 <p>
-                <strong>Note:</strong> Regenerate NOTICE.txt when the project name or copyright years change.
+                If the project's inception year matches the current year, the copyright line shows that year once
+                (for example, <code>Copyright 2026 The Apache Software Foundation</code>).
+                Otherwise, it shows the year range (for example, <code>Copyright 2008-2026 The Apache Software Foundation</code>).
+                </p>
+
+                <p>
+                Regenerate <code>NOTICE.txt</code> when the project name or copyright years change.
                 </p>
 
                 <p>
@@ -55,13 +61,12 @@
 
             <subsection name="Configuration">
                 <p>
-                To generate a NOTICE.txt file, configure the following <a href="notice-txt-mojo.html">properties</a> in the component's <code>pom.xml</code>.
+                The <code>notice-txt</code>, <code>all</code>, and <code>all-sandbox</code> goals read
+                <code id="project.inceptionYear">project.inceptionYear</code> from the POM.
+                Set <code>&lt;inceptionYear&gt;</code> directly under <code>&lt;project&gt;</code> using a four-digit year.
                 </p>
-                <ul>
-                    <li><b>project.inceptionYear</b> - The year of the project's inception, specified as four digits. This value provides project information and is used to generate copyright notices.</li>
-                </ul>
                 <p>
-                Example configuration for Commons Text:
+                Commons Text uses the following configuration.
 <source><![CDATA[
     <project>
         <inceptionYear>2014</inceptionYear>

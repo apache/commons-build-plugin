@@ -498,12 +498,15 @@
 		<echo level="${level}" message="project.inceptionYear     : ${project.inceptionYear}" />
 		<echo level="${level}" message="----- commons-build:notice-txt - Parameters - END   -----" />
 
-		<tstamp>
-		<format property="commons.currentYear"
-			pattern="yyyy"/>
-		</tstamp>
+    <tstamp>
+      <format property="commons.currentYear" pattern="yyyy" />
+    </tstamp>
+    <condition property="commons.copyrightYears" value="${commons.currentYear}" else="${project.inceptionYear}-${commons.currentYear}">
+      <equals arg1="${project.inceptionYear}" arg2="${commons.currentYear}" />
+    </condition>
 
-		<echo level="${level}" message="commons.currentYear       : ${commons.currentYear}" />
+    <echo level="${level}" message="commons.currentYear       : ${commons.currentYear}" />
+    <echo level="${level}" message="commons.copyrightYears    : ${commons.copyrightYears}" />
 		<echo level="info" message="*** Generating ${project.name} NOTICE.txt ***" />
 
 		<!-- Create a temporary directory for the template files. -->
@@ -519,8 +522,7 @@
 		<copy file="${commonsMojoTempDir}/notice-txt-template.txt" tofile="NOTICE.txt" overwrite="true">
 			<filterset>
 				<filter token="NAME" value="${project.name}" />
-				<filter token="INCEPTIONYEAR" value="${project.inceptionYear}" />
-				<filter token="CURRENTYEAR" value="${commons.currentYear}" />
+        <filter token="COPYRIGHTYEARS" value="${commons.copyrightYears}" />
 			</filterset>
 		</copy>
 
