@@ -32,8 +32,10 @@
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Run Maven verify before site in the generated README's JaCoCo command so reports can use the packaged JAR.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Avoid duplicating the copyright year in NOTICE.txt when the inception year and current year are the same.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Pass the project inception year to the all-sandbox goal when generating NOTICE.txt.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Pass the project description to the all-sandbox goal when generating README.md.</action>
       <!-- ADD -->
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.main.branch property when generating CONTRIBUTING.md, defaulting to master.</action>
+      <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.release.published property when generating README.md and download pages for components awaiting their first release.</action>
       <!-- UPDATE -->
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.apache.commons:commons-parent from 96 to 108.</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.codehaus.mojo:jdepend-maven-plugin from 2.1 to 2.3.0 #420 https://github.com/mojohaus/jdepend-maven-plugin/compare/2.1...jdepend-maven-plugin-2.3.0.</action>

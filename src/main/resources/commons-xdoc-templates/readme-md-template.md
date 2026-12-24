@@ -29,7 +29,8 @@
  |                                                                      |
  | 2) Set the following properties in the component's POM:              |
  |    - commons.componentid (required, alphabetic, lowercase)           |
- |    - commons.release.version (required)                              |
+ |    - commons.release.published (optional, defaults to true)          |
+ |    - commons.release.version (required for published components)     |
  |                                                                      |
  | 3) Example Properties                                                |
  |                                                                      |
@@ -44,8 +45,10 @@
 ===================
 
 [![Java CI](https://github.com/apache/commons-@ID@/actions/workflows/maven.yml/badge.svg)](https://github.com/apache/commons-@ID@/actions/workflows/maven.yml)
+@BEGIN_PUBLISHED@
 [![Maven Central](https://img.shields.io/maven-central/v/@GROUPID@/@ARTIFACTCOREID@?label=Maven%20Central)](https://search.maven.org/artifact/@GROUPID@/@ARTIFACTCOREID@)
 [![Javadocs](https://javadoc.io/badge/@GROUPID@/@ARTIFACTCOREID@/@VERSION@.svg)](https://javadoc.io/doc/@GROUPID@/@ARTIFACTCOREID@/@VERSION@)
+@END_PUBLISHED@
 [![CodeQL](https://github.com/apache/commons-@ID@/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/apache/commons-@ID@/actions/workflows/codeql-analysis.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/apache/commons-@ID@/badge)](https://scorecard.dev/viewer/?uri=github.com/apache/commons-@ID@)
 
@@ -58,6 +61,7 @@ More information can be found on the [@NAME@ homepage](https://commons.apache.or
 The [Javadoc](https://commons.apache.org/proper/commons-@ID@/apidocs) can be browsed.
 Questions related to the usage of @NAME@ should be posted to the [user mailing list](https://commons.apache.org/mail-lists.html).
 
+@BEGIN_PUBLISHED@
 Getting the latest release
 --------------------------
 You can download the source and binaries from our [download page](https://commons.apache.org/proper/commons-@ID@/download_@ID@.cgi).
@@ -71,6 +75,15 @@ Alternatively, you can get the latest release from Maven Central:
   <version>@VERSION@</version>
 </dependency>
 ```
+@END_PUBLISHED@
+@BEGIN_UNPUBLISHED@
+Release status
+--------------
+
+@NAME@ has not yet published its first release.
+
+You can build the component from source by following the instructions below.
+@END_UNPUBLISHED@
 
 Building
 --------

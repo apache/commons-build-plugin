@@ -29,7 +29,7 @@
 
             <subsection name="Overview">
                 <p>
-                The <code>commons-build:download-page</code> goal generates a custom Download page for the latest release of a component.
+                The <code>commons-build:download-page</code> goal generates a download page for a component.
                 Execute the goal using the following command: <source>mvn commons-build:download-page</source>
                 </p>
 
@@ -41,8 +41,7 @@
                 </p>
 
                 <p>
-                <strong>Note:</strong> The Download page should only need to be regenerated after a new release of the component
-                or if the download page template changes.
+                Regenerate the download page after each release or when its template changes.
                 </p>
 
                 <p>
@@ -57,10 +56,30 @@
                     <li>It uses either the
                         <a href="https://gitbox.apache.org/repos/asf?p=commons-build-plugin.git;a=blob;f=src/main/resources/commons-xdoc-templates/download-page-body.xml">download-page-body.xml</a> or
                         <a href="https://gitbox.apache.org/repos/asf?p=commons-build-plugin.git;a=blob;f=src/main/resources/commons-xdoc-templates/no-download-page-template.xml">no-download-page-template.xml</a>
-                        template, depending on whether the <code>commons.release.version</code> property is set.
+                        template, depending on the value of <code>commons.release.published</code>.
                         </li>
                     <li>It uses the <a href="download-page-mojo.html">goal's (mojo's) parameters</a> to filter values in the template.</li>
                 </ul>
+            </subsection>
+
+            <subsection name="Before the first release">
+                <p>
+                Set <code>commons.release.published</code> to <code>false</code> in the component's POM.
+                The download page then explains that no release is available. It omits all distribution links,
+                including alternative releases, even when release versions are configured.
+                The file name and the CGI link stay the same. If neither XDOC directory exists,
+                the plugin creates <code>src/site/xdoc</code> for the new page.
+                </p>
+<source><![CDATA[
+    <properties>
+        <commons.release.published>false</commons.release.published>
+    </properties>
+]]></source>
+                <p>
+                After the first release, remove the property or set it to <code>true</code>, check the release version,
+                and regenerate the <a href="readme-md.html">README</a> and download page.
+                </p>
+                <source>mvn commons-build:readme-md commons-build:download-page</source>
             </subsection>
 
             <subsection name="Configuration">
@@ -69,8 +88,9 @@
                 </p>
                 <ul>
                     <li><b>commons.componentid</b> - Commons component ID</li>
-                    <li><b>commons.release.version</b> - The version number of the latest release of the component</li>
-                    <li><b>commons.release.name</b> - (<i>optional - defaults to <code>${commons.release.name}</code></i>) The name of the latest release of the component</li>
+                    <li><b>commons.release.published</b> - Whether the component has published at least one release. Defaults to <code>true</code>.</li>
+                    <li><b>commons.release.version</b> - The latest release version, required for published components.</li>
+                    <li><b>commons.release.name</b> - The distribution name for the latest release. Commons Parent supplies this value for published components.</li>
                     <li><b>commons.release.desc</b> - (<i>optional</i>) The download links are shown in a section with the component name and release version - if this parameter is specified, then this text is appended</li>
                     <li><b>commons.binary.suffix</b> - (<i>optional - defaults to <code>-bin</code></i>) The suffix for the binary release
                         (some components use "-bin", while others have no suffix)</li>
@@ -91,7 +111,7 @@
                 </p>
                 <ul>
                     <li><b>commons.release.2.version</b> - The version number of the alternative release of the component</li>
-                    <li><b>commons.release.2.name</b> - (<i>optional - defaults to <code>${commons.release.2.name}</code></i>) The name of the alternative release of the component</li>
+                    <li><b>commons.release.2.name</b> - The distribution name, required when listing <code>commons.release.2.version</code>.</li>
                     <li><b>commons.release.2.desc</b> - (<i>optional</i>) Additional text to append to the section name of the alternative release</li>
                     <li><b>commons.release.2.binary.suffix</b> - (<i>optional - defaults to <code>-bin</code></i>) The suffix for the alternative
                         binary release (some components use "-bin", while others have no suffix)</li>
@@ -102,7 +122,7 @@
                 </p>
                 <ul>
                     <li><b>commons.release.3.version</b> - The version number of the alternative release of the component</li>
-                    <li><b>commons.release.3.name</b> - (<i>optional - defaults to <code>${commons.release.3.name}</code></i>) The name of the alternative release of the component</li>
+                    <li><b>commons.release.3.name</b> - The distribution name, required when listing <code>commons.release.3.version</code>.</li>
                     <li><b>commons.release.3.desc</b> - (<i>optional</i>) Additional text to append to the section name of the alternative release</li>
                     <li><b>commons.release.3.binary.suffix</b> - (<i>optional - defaults to <code>-bin</code></i>) The suffix for the alternative
                         binary release (some components use "-bin", while others have no suffix)</li>
@@ -113,7 +133,7 @@
                 </p>
                 <ul>
                     <li><b>commons.release.4.version</b> - The version number of the alternative release of the component</li>
-                    <li><b>commons.release.4.name</b> - (<i>optional - defaults to <code>${commons.release.4.name}</code></i>) The name of the alternative release of the component</li>
+                    <li><b>commons.release.4.name</b> - The distribution name, required when listing <code>commons.release.4.version</code>.</li>
                     <li><b>commons.release.4.desc</b> - (<i>optional</i>) Additional text to append to the section name of the alternative release</li>
                     <li><b>commons.release.4.binary.suffix</b> - (<i>optional - defaults to <code>-bin</code></i>) The suffix for the alternative
                         binary release (some components use "-bin", while others have no suffix)</li>

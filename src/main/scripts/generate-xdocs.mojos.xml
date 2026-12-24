@@ -124,22 +124,33 @@
                     <description>The internal JIRA ID for the project (numeric).</description>
                 </parameter>
                 <parameter>
+                    <name>commons.release.published</name>
+                    <property>commons.release.published</property>
+                    <required>false</required>
+                    <readonly>false</readonly>
+                    <expression>${commons.release.published}</expression>
+                    <defaultValue>true</defaultValue>
+                    <type>java.lang.Boolean</type>
+                    <since>1.16.2</since>
+                    <description>Whether the component has published at least one release.</description>
+                </parameter>
+                <parameter>
                     <name>commons.release.version</name>
                     <property>commons.release.version</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.version}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The version of the latest release of the project.</description>
+                    <description>The latest release version, required for published components.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.name</name>
                     <property>commons.release.name</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.name}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The name of the latest release of the project.</description>
+                    <description>The distribution name of the latest release, required for published components.</description>
                 </parameter>
                 <parameter>
                     <name>commons.binary.suffix</name>
@@ -190,11 +201,11 @@
                 <parameter>
                     <name>commons.release.2.name</name>
                     <property>commons.release.2.name</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.2.name}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The name of the alternative release of the project.</description>
+                    <description>The alternative distribution name, required when publishing a download page with commons.release.2.version.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.2.desc</name>
@@ -245,11 +256,11 @@
                 <parameter>
                     <name>commons.release.3.name</name>
                     <property>commons.release.3.name</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.3.name}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The name of the alternative release of the project.</description>
+                    <description>The alternative distribution name, required when publishing a download page with commons.release.3.version.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.3.desc</name>
@@ -300,11 +311,11 @@
                 <parameter>
                     <name>commons.release.4.name</name>
                     <property>commons.release.4.name</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.4.name}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The name of the alternative release of the project.</description>
+                    <description>The alternative distribution name, required when publishing a download page with commons.release.4.version.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.4.desc</name>
@@ -358,6 +369,15 @@
                     <defaultValue>${project.name}</defaultValue>
                     <type>java.lang.String</type>
                     <description>The name of the project currently being built.</description>
+                </parameter>
+                <parameter>
+                    <name>project.description</name>
+                    <property>project.description</property>
+                    <required>true</required>
+                    <readonly>true</readonly>
+                    <defaultValue>${project.description}</defaultValue>
+                    <type>java.lang.String</type>
+                    <description>A description of the project currently being built.</description>
                 </parameter>
                 <parameter>
                     <name>project.groupId</name>
@@ -425,22 +445,33 @@
                     <description>The internal JIRA ID for the project (numeric).</description>
                 </parameter>
                 <parameter>
+                    <name>commons.release.published</name>
+                    <property>commons.release.published</property>
+                    <required>false</required>
+                    <readonly>false</readonly>
+                    <expression>${commons.release.published}</expression>
+                    <defaultValue>true</defaultValue>
+                    <type>java.lang.Boolean</type>
+                    <since>1.16.2</since>
+                    <description>Whether the component has published at least one release.</description>
+                </parameter>
+                <parameter>
                     <name>commons.release.version</name>
                     <property>commons.release.version</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.version}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The version of the latest release of the project.</description>
+                    <description>The latest release version, required for published components.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.name</name>
                     <property>commons.release.name</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.name}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The name of the latest release of the project.</description>
+                    <description>The distribution name of the latest release, required for published components.</description>
                 </parameter>
                 <parameter>
                     <name>commons.binary.suffix</name>
@@ -491,11 +522,11 @@
                 <parameter>
                     <name>commons.release.2.name</name>
                     <property>commons.release.2.name</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.2.name}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The name of the alternative release of the project.</description>
+                    <description>The alternative distribution name, required when publishing a download page with commons.release.2.version.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.2.desc</name>
@@ -546,11 +577,11 @@
                 <parameter>
                     <name>commons.release.3.name</name>
                     <property>commons.release.3.name</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.3.name}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The name of the alternative release of the project.</description>
+                    <description>The alternative distribution name, required when publishing a download page with commons.release.3.version.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.3.desc</name>
@@ -601,11 +632,11 @@
                 <parameter>
                     <name>commons.release.4.name</name>
                     <property>commons.release.4.name</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.4.name}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The name of the alternative release of the project.</description>
+                    <description>The alternative distribution name, required when publishing a download page with commons.release.4.version.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.4.desc</name>
@@ -766,22 +797,33 @@
                     <description>The Commons component ID.</description>
                 </parameter>
                 <parameter>
+                    <name>commons.release.published</name>
+                    <property>commons.release.published</property>
+                    <required>false</required>
+                    <readonly>false</readonly>
+                    <expression>${commons.release.published}</expression>
+                    <defaultValue>true</defaultValue>
+                    <type>java.lang.Boolean</type>
+                    <since>1.16.2</since>
+                    <description>Whether the component has published at least one release.</description>
+                </parameter>
+                <parameter>
                     <name>commons.release.version</name>
                     <property>commons.release.version</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.version}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The version of the latest release of the project.</description>
+                    <description>The latest release version, required for published components.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.name</name>
                     <property>commons.release.name</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.name}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The name of the latest release of the project.</description>
+                    <description>The distribution name of the latest release, required for published components.</description>
                 </parameter>
                 <parameter>
                     <name>commons.binary.suffix</name>
@@ -832,11 +874,11 @@
                 <parameter>
                     <name>commons.release.2.name</name>
                     <property>commons.release.2.name</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.2.name}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The name of the alternative release of the project.</description>
+                    <description>The alternative distribution name, required when publishing a download page with commons.release.2.version.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.2.desc</name>
@@ -887,11 +929,11 @@
                 <parameter>
                     <name>commons.release.3.name</name>
                     <property>commons.release.3.name</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.3.name}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The name of the alternative release of the project.</description>
+                    <description>The alternative distribution name, required when publishing a download page with commons.release.3.version.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.3.desc</name>
@@ -942,11 +984,11 @@
                 <parameter>
                     <name>commons.release.4.name</name>
                     <property>commons.release.4.name</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.4.name}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The name of the alternative release of the project.</description>
+                    <description>The alternative distribution name, required when publishing a download page with commons.release.4.version.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.4.desc</name>
@@ -1038,13 +1080,24 @@
                     <description>The external JIRA ID for the project (alphabetic, uppercase).</description>
                 </parameter>
                 <parameter>
+                    <name>commons.release.published</name>
+                    <property>commons.release.published</property>
+                    <required>false</required>
+                    <readonly>false</readonly>
+                    <expression>${commons.release.published}</expression>
+                    <defaultValue>true</defaultValue>
+                    <type>java.lang.Boolean</type>
+                    <since>1.16.2</since>
+                    <description>Whether the component has published at least one release.</description>
+                </parameter>
+                <parameter>
                     <name>commons.release.version</name>
                     <property>commons.release.version</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.release.version}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The version of the latest release of the project.</description>
+                    <description>The latest release version, required for published components.</description>
                 </parameter>
                 <parameter>
                     <name>commons.componentid</name>

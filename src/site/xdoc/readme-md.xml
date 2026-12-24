@@ -35,8 +35,7 @@
                 </p>
 
                 <p>
-                <strong>Note:</strong> The README.md file should be regenerated after every release of the
-                component since it contains the Maven coordinates of the latest release.
+                Regenerate <code>README.md</code> after each release to update the Maven coordinates.
                 </p>
 
                 <p>
@@ -54,6 +53,28 @@
                 </ul>
             </subsection>
 
+            <subsection name="Before the first release">
+                <p>
+                Set <code>commons.release.published</code> to <code>false</code> in the component's POM until it publishes its first release.
+                You can keep the planned version in <code>commons.release.version</code>.
+                </p>
+<source><![CDATA[
+    <properties>
+        <commons.release.published>false</commons.release.published>
+    </properties>
+]]></source>
+                <p>
+                The README shows the release status and directs readers to the build instructions.
+                It omits the Maven Central and Javadoc.io badges, download instructions, and Maven dependency example.
+                The <a href="download-page.html">download page</a> uses the same setting.
+                </p>
+                <p>
+                After the first release, remove the property or set it to <code>true</code>, check the release version,
+                and regenerate both files.
+                </p>
+                <source>mvn commons-build:readme-md commons-build:download-page</source>
+            </subsection>
+
             <subsection name="Configuration">
                 <p>
                 To generate a README.md file, configure the following <a href="readme-md-mojo.html">properties</a> in the component's <code>pom.xml</code>.
@@ -61,7 +82,8 @@
                 <ul>
                     <li><b>commons.componentid</b> - Commons component ID</li>
                     <li><b>commons.jira.id</b> - Commons JIRA ID</li>
-                    <li><b>commons.release.version</b> - The version number of the latest release of the component</li>
+                    <li><b>commons.release.published</b> - Whether the component has published at least one release. Defaults to <code>true</code>.</li>
+                    <li><b>commons.release.version</b> - The latest release version, required for published components.</li>
                 </ul>
                 <p>
                 Example configuration for Commons Text:

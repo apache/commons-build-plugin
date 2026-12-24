@@ -140,6 +140,15 @@
 	</target>
 
 
+  <!-- Shared by the README and download page, including the aggregate goals. -->
+  <target name="-release-status">
+    <echo level="${level}" message="commons.release.published : ${commons.release.published}" />
+    <condition property="release.published">
+      <istrue value="${commons.release.published}" />
+    </condition>
+    <fail if="release.published" unless="commons.release.version" message="Published components require commons.release.version." />
+  </target>
+
 	<!-- ========== Generate Download Page ==================================== -->
 
 	<scriptdef language="javascript" name="upper">
@@ -150,7 +159,7 @@
                              attributes.get( "string" ).toUpperCase() );
     </scriptdef>
 
-	<target name="download-page" description="Generate the download page.">
+  <target name="download-page" depends="-release-status" description="Generate the download page.">
 
 		<echo level="${level}" message="----- commons-build:download-page - Parameters - START -----" />
 		<echo level="${level}" message="project.name             : ${project.name}" />
@@ -187,19 +196,27 @@
 
 		<echo level="${level}" message="----- commons-build:download-page - Parameters - END   -----" />
 
-		<echo level="info" message="*** Generating ${project.name} ${commons.release.version} Download Page ***" />
+    <echo level="info" message="*** Generating ${project.name} Download Page ***" />
 
 		<!-- Create a temporary directory for the template files. -->
 		<mkdir dir="${commonsMojoTempDir}" />
 
-		<!-- Load the download-page template from the mojo resources into the temporary directory. -->
-		<antcall target="load-no-download-page-template" />
-		<antcall target="load-download-page-head" />
-		<antcall target="load-download-page-body-1" />
-		<antcall target="load-download-page-body-2" />
-		<antcall target="load-download-page-body-3" />
-		<antcall target="load-download-page-body-4" />
-		<antcall target="load-download-page-foot" />
+    <!-- The project name appears in both XDOC text and double-quoted attributes. -->
+    <loadresource property="download.project.name">
+      <propertyresource name="project.name" />
+      <filterchain>
+        <tokenfilter>
+          <filetokenizer />
+          <replacestring from="&amp;" to="&amp;amp;" />
+          <replacestring from="&lt;" to="&amp;lt;" />
+          <replacestring from="&gt;" to="&amp;gt;" />
+          <replacestring from="&quot;" to="&amp;quot;" />
+        </tokenfilter>
+      </filterchain>
+    </loadresource>
+
+    <antcall target="load-published-download-page" />
+    <antcall target="load-no-download-page-template" />
 
 		<!-- Copy to either the Maven 1 or Maven 2 xdoc directory. -->
 		<antcall target="copy-to-xdoc-dir">
@@ -207,7 +224,20 @@
 		</antcall>
 	</target>
 
-	<target name="load-download-page-head" if="commons.release.version">
+  <target name="load-published-download-page" if="release.published">
+    <fail unless="commons.release.name" message="Published components require commons.release.name." />
+    <fail if="commons.release.2.version" unless="commons.release.2.name" message="Release 2 requires commons.release.2.name." />
+    <fail if="commons.release.3.version" unless="commons.release.3.name" message="Release 3 requires commons.release.3.name." />
+    <fail if="commons.release.4.version" unless="commons.release.4.name" message="Release 4 requires commons.release.4.name." />
+    <antcall target="load-download-page-head" />
+    <antcall target="load-download-page-body-1" />
+    <antcall target="load-download-page-body-2" />
+    <antcall target="load-download-page-body-3" />
+    <antcall target="load-download-page-body-4" />
+    <antcall target="load-download-page-foot" />
+  </target>
+
+  <target name="load-download-page-head">
 		<echo level="info" message="*** loading download-page header file ***" />
 
 		<condition property="HASHLC" value="${commons.release.hash}" else="sha512">
@@ -220,7 +250,7 @@
 			<javaresource name="${commonsMojoXdocDir}/download-page-head.xml" />
 			<filterchain>
 				<replacetokens>
-					<token key="NAME" value="${project.name}" />
+          <token key="NAME" value="${download.project.name}" />
 					<token key="HASHUC" value="${HASHUC}" />
 					<token key="HASHLC" value="${HASHLC}" />
 				</replacetokens>
@@ -230,7 +260,7 @@
 
 	</target>
 
-	<target name="load-download-page-body-1" if="commons.release.version">
+  <target name="load-download-page-body-1">
 		<echo level="info" message="*** loading download-page body(1) file***" />
 
 		<!-- Set up the defaults. -->
@@ -255,7 +285,7 @@
 				<replacetokens>
 					<token key="VERSION" value="${commons.release.version}" />
 					<token key="RELDESC" value="${commons.release.desc}" />
-					<token key="NAME" value="${project.name}" />
+          <token key="NAME" value="${download.project.name}" />
 					<token key="ID" value="${commons.componentid}" />
 					<token key="FINAL_NAME" value="${commons.release.name}" />
 					<token key="BINARY-SUFFIX" value="${commons.binary.suffix}" />
@@ -295,7 +325,7 @@
 				<replacetokens>
 					<token key="VERSION" value="${commons.release.2.version}" />
 					<token key="RELDESC" value="${commons.release.2.desc}" />
-					<token key="NAME" value="${project.name}" />
+          <token key="NAME" value="${download.project.name}" />
 					<token key="ID" value="${commons.componentid}" />
 					<token key="FINAL_NAME" value="${commons.release.2.name}" />
 					<token key="BINARY-SUFFIX" value="${commons.release.2.binary.suffix}" />
@@ -335,7 +365,7 @@
 				<replacetokens>
 					<token key="VERSION" value="${commons.release.3.version}" />
 					<token key="RELDESC" value="${commons.release.3.desc}" />
-					<token key="NAME" value="${project.name}" />
+          <token key="NAME" value="${download.project.name}" />
 					<token key="ID" value="${commons.componentid}" />
 					<token key="FINAL_NAME" value="${commons.release.3.name}" />
 					<token key="BINARY-SUFFIX" value="${commons.release.3.binary.suffix}" />
@@ -375,7 +405,7 @@
 				<replacetokens>
 					<token key="VERSION" value="${commons.release.4.version}" />
 					<token key="RELDESC" value="${commons.release.4.desc}" />
-					<token key="NAME" value="${project.name}" />
+          <token key="NAME" value="${download.project.name}" />
 					<token key="ID" value="${commons.componentid}" />
 					<token key="FINAL_NAME" value="${commons.release.4.name}" />
 					<token key="BINARY-SUFFIX" value="${commons.release.4.binary.suffix}" />
@@ -390,7 +420,7 @@
 
 	</target>
 
-	<target name="load-download-page-foot" if="commons.release.version">
+  <target name="load-download-page-foot">
 		<echo level="info" message="*** loading download-page footer files ***" />
 
 		<!-- Set up the defaults. -->
@@ -412,13 +442,17 @@
 
 	</target>
 
-	<target name="load-no-download-page-template" unless="commons.release.version">
-		<echo level="info" message="*** copying no-download-page-template.xml ***" />
-		<loadresource property="no-downloadpage-xml">
-			<javaresource name="${commonsMojoXdocDir}/no-download-page-template.xml" />
-		</loadresource>
-		<echo message="${no-downloadpage-xml}" file="${commonsMojoTempDir}/download-page-template.xml" append="false" />
-	</target>
+  <target name="load-no-download-page-template" unless="release.published" xmlns:unless="ant:unless">
+    <!-- A new component may have no XDOC directory yet. Preserve the Maven 1 layout when present. -->
+    <available file="xdocs" type="dir" property="m1.xdocs.lib.present" />
+    <mkdir dir="src/site/xdoc" unless:set="m1.xdocs.lib.present" />
+    <copy tofile="${commonsMojoTempDir}/download_${commons.componentid}.xml" overwrite="true">
+      <javaresource name="${commonsMojoXdocDir}/no-download-page-template.xml" />
+      <filterset>
+        <filter token="NAME" value="${download.project.name}" />
+      </filterset>
+    </copy>
+  </target>
 
 	<target name="copy-to-xdoc-dir">
 		<available file="xdocs" type="dir" property="m1.xdocs.lib.present" />
@@ -439,7 +473,7 @@
 
 	<!-- ========== Generate README.md file ================================ -->
 
-	<target name="readme-md" description="Generate README.md.">
+  <target name="readme-md" depends="-release-status" description="Generate README.md.">
 
 		<echo level="${level}" message="----- commons-build:readme-md - Parameters - START -----" />
 		<echo level="${level}" message="project.name              : ${project.name}" />
@@ -456,10 +490,20 @@
 		<!-- Create a temporary directory for the template files. -->
 		<mkdir dir="${commonsMojoTempDir}" />
 
-		<!-- Load the readme-md template from the mojo resources into the temporary directory. -->
-		<loadresource property="readme-md">
-			<javaresource name="${commonsMojoXdocDir}/readme-md-template.md" />
-		</loadresource>
+    <!-- Drop the inapplicable blocks and the remaining markers before substituting POM values. -->
+    <condition property="readme.omit" value="UNPUBLISHED" else="PUBLISHED">
+      <isset property="release.published" />
+    </condition>
+    <loadresource property="readme-md">
+      <javaresource name="${commonsMojoXdocDir}/readme-md-template.md" />
+      <filterchain>
+        <tokenfilter>
+          <filetokenizer />
+          <replaceregex pattern="@BEGIN_${readme.omit}@.*?@END_${readme.omit}@\r?\n" replace="" flags="gs" />
+          <replaceregex pattern="@(BEGIN|END)_(UN)?PUBLISHED@\r?\n" replace="" flags="g" />
+        </tokenfilter>
+      </filterchain>
+    </loadresource>
 		<echo message="${readme-md}" file="${commonsMojoTempDir}/readme-md-template.md" append="false" />
 
 		<!-- Remove "-project" from multi-module artifact IDs without using ant-contrib. -->

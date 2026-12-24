@@ -27,7 +27,7 @@
       <strong>Full name</strong>:
       </p>
       <p>
-      org.apache.commons:commons-build-plugin:1.11:download-page
+      org.apache.commons:commons-build-plugin:1.16.2:download-page
       </p>
       <p>
       <strong>Description</strong>:
@@ -49,36 +49,6 @@
             <th>Description</th>
           </tr>
           <tr>
-            <td><strong><a href="#commons.release.version">commons.release.version</a></strong></td>
-            <td><code>String</code></td>
-            <td><code>-</code></td>
-            <td>The version of the latest release of the project.<br/><strong>Default value is</strong>: <code>${commons.release.version}</code>.</td>
-          </tr>
-          <tr>
-            <td><strong><a href="#commons.release.name">commons.release.name</a></strong></td>
-            <td><code>String</code></td>
-            <td><code>-</code></td>
-            <td>The name of the latest release of the project.<br/><strong>Default value is</strong>: <code>${commons.release.name}</code>.</td>
-          </tr>
-          <tr>
-            <td><strong><a href="#commons.release.2.name">commons.release.2.name</a></strong></td>
-            <td><code>String</code></td>
-            <td><code>-</code></td>
-            <td>The name of the alternative release of the project.<br/><strong>Default value is</strong>: <code>${commons.release.2.name}</code>.</td>
-          </tr>
-          <tr>
-            <td><strong><a href="#commons.release.3.name">commons.release.3.name</a></strong></td>
-            <td><code>String</code></td>
-            <td><code>-</code></td>
-            <td>The name of the alternative release of the project.<br/><strong>Default value is</strong>: <code>${commons.release.3.name}</code>.</td>
-          </tr>
-          <tr>
-            <td><strong><a href="#commons.release.4.name">commons.release.4.name</a></strong></td>
-            <td><code>String</code></td>
-            <td><code>-</code></td>
-            <td>The name of the alternative release of the project.<br/><strong>Default value is</strong>: <code>${commons.release.4.name}</code>.</td>
-          </tr>
-          <tr>
             <td><strong><a href="#basedir">basedir</a></strong></td>
             <td><code>File</code></td>
             <td><code>-</code></td>
@@ -93,6 +63,42 @@
             <th>Type</th>
             <th>Since</th>
             <th>Description</th>
+          </tr>
+          <tr>
+            <td><strong><a href="#commons.release.published">commons.release.published</a></strong></td>
+            <td><code>Boolean</code></td>
+            <td><code>1.16.2</code></td>
+            <td>Whether the component has published at least one release.<br/><strong>Default value is</strong>: <code>true</code>.</td>
+          </tr>
+          <tr>
+            <td><strong><a href="#commons.release.version">commons.release.version</a></strong></td>
+            <td><code>String</code></td>
+            <td><code>-</code></td>
+            <td>The latest release version, required for published components.<br/><strong>Default value is</strong>: <code>${commons.release.version}</code>.</td>
+          </tr>
+          <tr>
+            <td><strong><a href="#commons.release.name">commons.release.name</a></strong></td>
+            <td><code>String</code></td>
+            <td><code>-</code></td>
+            <td>The distribution name of the latest release, required for published components.<br/><strong>Default value is</strong>: <code>${commons.release.name}</code>.</td>
+          </tr>
+          <tr>
+            <td><strong><a href="#commons.release.2.name">commons.release.2.name</a></strong></td>
+            <td><code>String</code></td>
+            <td><code>-</code></td>
+            <td>The alternative distribution name, required when publishing a download page with commons.release.2.version.<br/><strong>Default value is</strong>: <code>${commons.release.2.name}</code>.</td>
+          </tr>
+          <tr>
+            <td><strong><a href="#commons.release.3.name">commons.release.3.name</a></strong></td>
+            <td><code>String</code></td>
+            <td><code>-</code></td>
+            <td>The alternative distribution name, required when publishing a download page with commons.release.3.version.<br/><strong>Default value is</strong>: <code>${commons.release.3.name}</code>.</td>
+          </tr>
+          <tr>
+            <td><strong><a href="#commons.release.4.name">commons.release.4.name</a></strong></td>
+            <td><code>String</code></td>
+            <td><code>-</code></td>
+            <td>The alternative distribution name, required when publishing a download page with commons.release.4.version.<br/><strong>Default value is</strong>: <code>${commons.release.4.name}</code>.</td>
           </tr>
           <tr>
             <td><strong><a href="#commons.binary.suffix">commons.binary.suffix</a></strong></td>
@@ -197,23 +203,33 @@
         </table>
       </subsection>
       <subsection name="Parameter Details">
+        <p>
+        <strong><a name="commons.release.published">commons.release.published</a>:</strong>
+        </p>
+        <div>Whether the component has published at least one release.</div>
+        <ul>
+          <li><strong>Type</strong>: <code>java.lang.Boolean</code></li>
+          <li><strong>Required</strong>: <code>No</code></li>
+          <li><strong>Expression</strong>: <code>${commons.release.published}</code></li>
+          <li><strong>Default</strong>: <code>true</code></li>
+        </ul><hr/>
         <!-- Release (current) -->
         <p>
         <strong><a name="commons.release.version">commons.release.version</a>:</strong>
         </p>
-        <div>The version of the latest release of the project.</div>
+        <div>The latest release version, required for published components.</div>
         <ul>
           <li><strong>Type</strong>: <code>java.lang.String</code></li>
-          <li><strong>Required</strong>: <code>Yes</code></li>
+          <li><strong>Required</strong>: <code>No</code></li>
           <li><strong>Default</strong>: <code>${commons.release.version}</code></li>
         </ul><hr/>
         <p>
         <strong><a name="commons.release.name">commons.release.name</a>:</strong>
         </p>
-        <div>The name of the latest release of the project.</div>
+        <div>The distribution name of the latest release, required for published components.</div>
         <ul>
           <li><strong>Type</strong>: <code>java.lang.String</code></li>
-          <li><strong>Required</strong>: <code>Yes</code></li>
+          <li><strong>Required</strong>: <code>No</code></li>
           <li><strong>Default</strong>: <code>${commons.release.name}</code></li>
         </ul><hr/>
         <p>
@@ -247,10 +263,10 @@
         <p>
         <strong><a name="commons.release.2.name">commons.release.2.name</a>:</strong>
         </p>
-        <div>The name of the alternative release of the project.</div>
+        <div>The alternative distribution name, required when publishing a download page with commons.release.2.version.</div>
         <ul>
           <li><strong>Type</strong>: <code>java.lang.String</code></li>
-          <li><strong>Required</strong>: <code>Yes</code></li>
+          <li><strong>Required</strong>: <code>No</code></li>
           <li><strong>Default</strong>: <code>${commons.release.2.name}</code></li>
         </ul><hr/>
         <p>
@@ -284,10 +300,10 @@
         <p>
         <strong><a name="commons.release.3.name">commons.release.3.name</a>:</strong>
         </p>
-        <div>The name of the alternative release of the project.</div>
+        <div>The alternative distribution name, required when publishing a download page with commons.release.3.version.</div>
         <ul>
           <li><strong>Type</strong>: <code>java.lang.String</code></li>
-          <li><strong>Required</strong>: <code>Yes</code></li>
+          <li><strong>Required</strong>: <code>No</code></li>
           <li><strong>Default</strong>: <code>${commons.release.3.name}</code></li>
         </ul><hr/>
         <p>
@@ -308,10 +324,6 @@
           <li><strong>Required</strong>: <code>No</code></li>
           <li><strong>Default</strong>: <code>${commons.release.3.binary.suffix}</code></li>
         </ul><hr/>
-        <p>
-        <strong><a name="basedir">basedir</a>:</strong>
-        </p>
-        <div>The base directory from which to execute the Ant script.</div>
         <!-- Release 4 -->
         <p>
         <strong><a name="commons.release.4.version">commons.release.4.version</a>:</strong>
@@ -325,10 +337,10 @@
         <p>
         <strong><a name="commons.release.4.name">commons.release.4.name</a>:</strong>
         </p>
-        <div>The name of the alternative release of the project.</div>
+        <div>The alternative distribution name, required when publishing a download page with commons.release.4.version.</div>
         <ul>
           <li><strong>Type</strong>: <code>java.lang.String</code></li>
-          <li><strong>Required</strong>: <code>Yes</code></li>
+          <li><strong>Required</strong>: <code>No</code></li>
           <li><strong>Default</strong>: <code>${commons.release.4.name}</code></li>
         </ul><hr/>
         <p>

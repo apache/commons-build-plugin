@@ -30,12 +30,13 @@ limitations under the License.
  |                                                                      |
  | 2) Set the following properties in the component's POM:              |
  |    - commons.componentid (required, alphabetic, lowercase)           |
- |    This template is used if commons.release.version is undefined.    |
+ |    - commons.release.published (set to false before first release)   |
  |                                                                      |
  | 3) Example Properties                                                |
  |                                                                      |
  |  <properties>                                                        |
- |    <commons.componentid>math</commons.componentid>                   |
+ |    <commons.componentid>units</commons.componentid>                  |
+ |    <commons.release.published>false</commons.release.published>      |
  |  </properties>                                                       |
  |                                                                      |
  +======================================================================+
@@ -50,14 +51,10 @@ limitations under the License.
   <body>
     <section name="Download @NAME@">
       <p>
-        There are currently no official releases of this component.
+        @NAME@ has not yet published its first release.
       </p>
-    </section>
-    <section name="Sandbox Policy">
       <p>
-        <strong>NOTE:</strong> For <i>Sandbox</i> components, releases are
-        NOT permitted. <i>Sandbox</i> components need to be promoted to
-        <i>proper</i> components before a release can be made.
+        Source and binary distributions will be available here after the first release.
       </p>
     </section>
   </body>

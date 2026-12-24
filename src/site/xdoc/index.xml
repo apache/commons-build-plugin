@@ -42,9 +42,9 @@
             Available Goals:
             </p>
             <ul>
-                <li><a href="all.html">commons-build:all</a> - Generate all pages for the component's latest release (but not sandbox pages).</li>
-                <li><a href="all-sandbox.html">commons-build:all-sandbox</a> - Generate all pages for the sandbox component's latest release.</li>
-                <li><a href="download-page.html">commons-build:download-page</a> - Generate a Download page for the component's latest release.</li>
+                <li><a href="all.html">commons-build:all</a> - Generate all pages for a Commons Proper component.</li>
+                <li><a href="all-sandbox.html">commons-build:all-sandbox</a> - Generate all pages for a Commons Sandbox component.</li>
+                <li><a href="download-page.html">commons-build:download-page</a> - Generate a download page with release links or a message before the first release.</li>
                 <li><a href="mail-page.html">commons-build:mail-page</a> - Generate a custom <i>Mailing List</i> page for a component.</li>
                 <li><a href="jira-page.html">commons-build:jira-page</a> - Generate a custom <i>JIRA Issue Tracking</i> page for a component.</li>
                 <li><a href="sandbox-jira-page.html">commons-build:sandbox-jira-page</a> - Generate a custom <i>JIRA Issue Tracking page</i> for a Sandbox component.</li>

@@ -22,7 +22,8 @@ limitations under the License.
  |****                    DO NOT EDIT DIRECTLY                      ****|
  |****                                                              ****|
  +======================================================================+
- | TEMPLATE FILE: download-page-template.xml                            |
+ | TEMPLATES: download-page-head.xml, download-page-body.xml,           |
+ |            download-page-foot.xml                                    |
  | commons-build-plugin/trunk/src/main/resources/commons-xdoc-templates |
  +======================================================================+
  |                                                                      |
@@ -30,8 +31,9 @@ limitations under the License.
  |                                                                      |
  | 2) Set the following properties in the component's POM:              |
  |    - commons.componentid     (required, alphabetic, lowercase)       |
- |    - commons.release.version (required)                              |
- |    - commons.release.name    (required)                              |
+ |    - commons.release.published (optional, defaults to true)          |
+ |    - commons.release.version (required for published components)     |
+ |    - commons.release.name (required for published components)        |
  |    - commons.binary.suffix   (optional)                              |
  |      (defaults to "-bin", set to "" for releases before Maven 2)     |
  |    - commons.release.desc    (optional)                              |
