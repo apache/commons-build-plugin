@@ -48,6 +48,7 @@
             <subsection name="Configuration">
                 <p>
                 To generate all pages, configure the combined properties of the other goals in the component's <code>pom.xml</code>.
+                The goal validates the release and branch settings before overwriting any documents.
                 </p>
             </subsection>
 

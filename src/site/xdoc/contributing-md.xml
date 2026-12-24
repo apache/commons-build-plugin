@@ -60,7 +60,8 @@
                 <ul>
                     <li><b>commons.jira.id</b> - JIRA's external (uppercase) project ID for the component.</li>
                     <li><b>commons.main.branch</b> (optional) - The branch contributors should use as the base for topic branches.
-                        If the POM and its parents omit this property, the plugin uses <code>master</code>.</li>
+                        If the POM and its parents omit this property, the plugin uses <code>master</code>.
+                        An explicitly configured branch must not be blank.</li>
                 </ul>
                 <p>
                 Example configuration for a component that uses <code>main</code>.

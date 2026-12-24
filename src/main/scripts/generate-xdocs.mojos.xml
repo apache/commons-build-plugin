@@ -103,7 +103,7 @@
                     <defaultValue>master</defaultValue>
                     <type>java.lang.String</type>
                     <since>1.17.0</since>
-                    <description>The main branch to recommend in CONTRIBUTING.md.</description>
+                    <description>The main branch to recommend in CONTRIBUTING.md. A configured branch must not be blank.</description>
                 </parameter>
                 <parameter>
                     <name>commons.dist.subdir</name>
@@ -121,7 +121,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.jira.pid}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The internal JIRA ID for the project (numeric).</description>
+                    <description>The numeric JIRA project ID, optionally followed by a component query parameter.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.published</name>
@@ -132,7 +132,7 @@
                     <defaultValue>true</defaultValue>
                     <type>java.lang.Boolean</type>
                     <since>1.17.0</since>
-                    <description>Whether the component has published at least one release.</description>
+                    <description>Whether the component has published at least one release. Accepts only true or false, ignoring case.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.version</name>
@@ -433,7 +433,7 @@
                     <defaultValue>master</defaultValue>
                     <type>java.lang.String</type>
                     <since>1.17.0</since>
-                    <description>The main branch to recommend in CONTRIBUTING.md.</description>
+                    <description>The main branch to recommend in CONTRIBUTING.md. A configured branch must not be blank.</description>
                 </parameter>
                 <parameter>
                     <name>commons.dist.subdir</name>
@@ -464,7 +464,7 @@
                     <defaultValue>true</defaultValue>
                     <type>java.lang.Boolean</type>
                     <since>1.17.0</since>
-                    <description>Whether the component has published at least one release.</description>
+                    <description>Whether the component has published at least one release. Accepts only true or false, ignoring case.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.version</name>
@@ -744,7 +744,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.jira.pid}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The internal JIRA ID for the project (numeric).</description>
+                    <description>The numeric JIRA project ID, optionally followed by a component query parameter.</description>
                 </parameter>
             </parameters>
         </mojo>
@@ -826,7 +826,7 @@
                     <defaultValue>true</defaultValue>
                     <type>java.lang.Boolean</type>
                     <since>1.17.0</since>
-                    <description>Whether the component has published at least one release.</description>
+                    <description>Whether the component has published at least one release. Accepts only true or false, ignoring case.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.version</name>
@@ -1109,7 +1109,7 @@
                     <defaultValue>true</defaultValue>
                     <type>java.lang.Boolean</type>
                     <since>1.17.0</since>
-                    <description>Whether the component has published at least one release.</description>
+                    <description>Whether the component has published at least one release. Accepts only true or false, ignoring case.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.version</name>
@@ -1208,7 +1208,7 @@
                     <defaultValue>master</defaultValue>
                     <type>java.lang.String</type>
                     <since>1.17.0</since>
-                    <description>The main branch to recommend in CONTRIBUTING.md.</description>
+                    <description>The main branch to recommend in CONTRIBUTING.md. A configured branch must not be blank.</description>
                 </parameter>
             </parameters>
         </mojo>

@@ -25,9 +25,10 @@
 	<property name="level" value="info" />
 
   <!-- Escape POM values once for XDOC text and double-quoted attributes. Keep the original values for Markdown and NOTICE. -->
-  <macrodef name="xdoc-property" xmlns:unless="ant:unless">
+  <macrodef name="xdoc-property" xmlns:unless="ant:unless" xmlns:if="ant:if">
     <attribute name="name" />
     <attribute name="default" default="" />
+    <attribute name="decodeAmpersands" default="false" />
     <sequential>
       <!-- Ant properties preserve explicit values, including an empty binary suffix. -->
       <property name="@{name}" value="@{default}" />
@@ -36,6 +37,8 @@
         <filterchain>
           <tokenfilter>
             <filetokenizer />
+            <!-- Some older JIRA project IDs include a component query parameter with an already escaped separator. -->
+            <replacestring from="&amp;amp;" to="&amp;" if:true="@{decodeAmpersands}" />
             <replacestring from="&amp;" to="&amp;amp;" />
             <replacestring from="&lt;" to="&amp;lt;" />
             <replacestring from="&gt;" to="&amp;gt;" />
@@ -54,9 +57,11 @@
 
 	<!-- ========== Generate All Pages ================================ -->
 
-	<target name="all" description="Generate all pages." depends="contributing-md, download-page, jira-page, mail-page, readme-md, notice-txt" />
+  <!-- Validate the inputs before writing any files. Run the download goal first because it may need a JavaScript engine. -->
+  <target name="all" description="Generate all pages."
+          depends="-validate-branch, download-page, contributing-md, jira-page, mail-page, readme-md, notice-txt" />
   <target name="all-sandbox" description="Generate all sandbox pages."
-          depends="-validate-sandbox-jira, contributing-md, download-page, sandbox-jira-page, mail-page, readme-md, notice-txt" />
+          depends="-validate-sandbox-jira, -validate-branch, download-page, contributing-md, sandbox-jira-page, mail-page, readme-md, notice-txt" />
 
 	<!-- ========== Generate Mailing List Page ================================ -->
 
@@ -117,11 +122,13 @@
 		<echo message="${issuetracking-xml}" file="${commonsMojoTempDir}/issue-tracking-template.xml" append="false" />
 
 		<!-- Copy the issue-tracking template, filtering to replace properties. -->
+    <xdoc-property name="commons.jira.id" />
+    <xdoc-property name="commons.jira.pid" decodeAmpersands="true" />
     <copy file="${commonsMojoTempDir}/issue-tracking-template.xml" tofile="${commonsMojoTempDir}/issue-tracking.xml" overwrite="true">
       <filterset recurse="false">
         <filter token="NAME" value="${xdoc.project.name}" />
-        <filter token="JIRA_ID" value="${commons.jira.id}" />
-        <filter token="JIRA_PID" value="${commons.jira.pid}" />
+        <filter token="JIRA_ID" value="${xdoc.commons.jira.id}" />
+        <filter token="JIRA_PID" value="${xdoc.commons.jira.pid}" />
       </filterset>
     </copy>
 
@@ -139,7 +146,7 @@
     <fail message="Set commons.jira.componentid to the numeric component ID in the Sandbox JIRA project.">
       <condition>
         <not>
-          <matches string="${commons.jira.componentid}" pattern="^[0-9]+$" />
+          <matches string="${commons.jira.componentid}" pattern="\A[0-9]+\z" />
         </not>
       </condition>
     </fail>
@@ -179,13 +186,53 @@
 	</target>
 
 
+  <!-- Ant distinguishes an unset property from an explicitly empty one. Both are invalid for required values. -->
+  <macrodef name="require-value">
+    <attribute name="name" />
+    <attribute name="message" default="Set @{name} to a non-blank value." />
+    <sequential>
+      <fail message="@{message}">
+        <condition>
+          <or>
+            <not>
+              <isset property="@{name}" />
+            </not>
+            <matches string="${@{name}}" pattern="(?U)\A\s*\z" />
+          </or>
+        </condition>
+      </fail>
+    </sequential>
+  </macrodef>
+
   <!-- Shared by the README and download page, including the aggregate goals. -->
-  <target name="-release-status">
+  <target name="-release-status" xmlns:if="ant:if">
     <echo level="${level}" message="commons.release.published : ${commons.release.published}" />
+    <fail message="Set commons.release.published to true or false.">
+      <condition>
+        <not>
+          <matches string="${commons.release.published}" pattern="\A(true|false)\z" casesensitive="false" />
+        </not>
+      </condition>
+    </fail>
     <condition property="release.published">
       <istrue value="${commons.release.published}" />
     </condition>
-    <fail if="release.published" unless="commons.release.version" message="Published components require commons.release.version." />
+    <require-value name="commons.release.version" if:set="release.published" message="Published components require commons.release.version." />
+  </target>
+
+  <macrodef name="validate-alternative-release">
+    <attribute name="number" />
+    <sequential>
+      <require-value name="commons.release.@{number}.version" />
+      <require-value name="commons.release.@{number}.name" message="Release @{number} requires commons.release.@{number}.name." />
+    </sequential>
+  </macrodef>
+
+  <target name="-validate-download" depends="-release-status" if="release.published" xmlns:if="ant:if">
+    <require-value name="commons.release.name" message="Published components require commons.release.name." />
+    <validate-alternative-release number="2" if:set="commons.release.2.version" />
+    <validate-alternative-release number="3" if:set="commons.release.3.version" />
+    <validate-alternative-release number="4" if:set="commons.release.4.version" />
   </target>
 
 	<!-- ========== Generate Download Page ==================================== -->
@@ -198,7 +245,7 @@
                              attributes.get( "string" ).toUpperCase() );
     </scriptdef>
 
-  <target name="download-page" depends="-release-status, -xdoc-project-name" description="Generate the download page.">
+  <target name="download-page" depends="-validate-download, -xdoc-project-name" description="Generate the download page.">
 
 		<echo level="${level}" message="----- commons-build:download-page - Parameters - START -----" />
 		<echo level="${level}" message="project.name             : ${project.name}" />
@@ -250,10 +297,6 @@
 	</target>
 
   <target name="load-published-download-page" if="release.published" xmlns:if="ant:if">
-    <fail unless="commons.release.name" message="Published components require commons.release.name." />
-    <fail if="commons.release.2.version" unless="commons.release.2.name" message="Release 2 requires commons.release.2.name." />
-    <fail if="commons.release.3.version" unless="commons.release.3.name" message="Release 3 requires commons.release.3.name." />
-    <fail if="commons.release.4.version" unless="commons.release.4.name" message="Release 4 requires commons.release.4.name." />
     <xdoc-property name="commons.dist.subdir" default="${commons.componentid}" />
     <antcall target="load-download-page-head" />
     <append-download-release release="commons.release" suffix="commons.binary.suffix" />
@@ -344,10 +387,7 @@
     <echo message="${download-page-foot-xml}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="true" />
   </target>
 
-  <target name="load-no-download-page-template" unless="release.published" xmlns:unless="ant:unless">
-    <!-- A new component may have no XDOC directory yet. Preserve the Maven 1 layout when present. -->
-    <available file="xdocs" type="dir" property="m1.xdocs.lib.present" />
-    <mkdir dir="src/site/xdoc" unless:set="m1.xdocs.lib.present" />
+  <target name="load-no-download-page-template" unless="release.published">
     <copy tofile="${commonsMojoTempDir}/download_${commons.componentid}.xml" overwrite="true">
       <javaresource name="${commonsMojoXdocDir}/no-download-page-template.xml" />
       <filterset recurse="false">
@@ -356,12 +396,14 @@
     </copy>
   </target>
 
-	<target name="copy-to-xdoc-dir">
-		<available file="xdocs" type="dir" property="m1.xdocs.lib.present" />
-		<available file="src/site/xdoc" type="dir" property="m2.xdocs.lib.present" />
-		<antcall target="copy-to-m1-xdoc-dir" />
-		<antcall target="copy-to-m2-xdoc-dir" />
-	</target>
+  <target name="copy-to-xdoc-dir" xmlns:unless="ant:unless">
+    <!-- Default to the Maven 2 layout while preserving existing Maven 1 and dual layouts. -->
+    <available file="xdocs" type="dir" property="m1.xdocs.lib.present" />
+    <mkdir dir="src/site/xdoc" unless:set="m1.xdocs.lib.present" />
+    <available file="src/site/xdoc" type="dir" property="m2.xdocs.lib.present" />
+    <antcall target="copy-to-m1-xdoc-dir" />
+    <antcall target="copy-to-m2-xdoc-dir" />
+  </target>
 
 	<target name="copy-to-m1-xdoc-dir" if="m1.xdocs.lib.present">
 		<echo level="info" message="*** Copying ${file.name} to m1 xdocs dir ***" />
@@ -476,7 +518,11 @@
 
 	<!-- ========== Generate CONTRIBUTING.md file ================================ -->
 
-	<target name="contributing-md" description="Generate CONTRIBUTING.md.">
+  <target name="-validate-branch">
+    <require-value name="commons.main.branch" />
+  </target>
+
+  <target name="contributing-md" depends="-validate-branch" description="Generate CONTRIBUTING.md.">
 
     <echo level="${level}" message="----- commons-build:contributing-md - Parameters - START -----" />
 		<echo level="${level}" message="project.name              : ${project.name}" />

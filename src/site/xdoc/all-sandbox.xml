@@ -54,8 +54,8 @@
                 Sandbox project ID, so this goal does not use <code>commons.jira.pid</code>.
                 </p>
                 <p>
-                If the component ID is missing or contains anything other than digits, <code>all-sandbox</code>
-                stops before generating any pages.
+                The goal checks that the component ID contains only digits and validates the release and branch settings
+                before overwriting any documents.
                 </p>
             </subsection>
 

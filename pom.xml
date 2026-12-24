@@ -120,6 +120,11 @@
       <artifactId>maven-script-ant</artifactId>
       <version>3.16.0</version>
     </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
   <build>
     <!-- Include the site goal to detect problems previously encountered with maven-plugin-plugin 3.9.0. -->

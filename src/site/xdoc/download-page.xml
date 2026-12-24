@@ -38,8 +38,9 @@
                 </p>
 
                 <p>
-                The above command generates an <i>xdoc</i> page named download_<i>componentid</i><b>.xml</b> in either the <code>xdocs</code>
-                or <code>src/site/xdoc</code> directory (depending on which exists), which should be checked into Git.
+                The plugin writes <code>download_<i>componentid</i>.xml</code> to each existing XDOC directory,
+                <code>xdocs</code> or <code>src/site/xdoc</code>. If neither exists, it creates <code>src/site/xdoc</code>.
+                Check the generated file into Git.
                 This will cause a download_<i>componentid</i><b>.html</b> page to be generated when <code>mvn site</code> is run.
                 Remember to add a <i>Download</i> link to download_<i>componentid</i><b>.cgi</b> to the maven <code>site.xml</code>.
                 </p>
@@ -71,8 +72,7 @@
                 Set <code>commons.release.published</code> to <code>false</code> in the component's POM.
                 The download page then explains that no release is available. It omits all distribution links,
                 including alternative releases, even when release versions are configured.
-                The file name and the CGI link stay the same. If neither XDOC directory exists,
-                the plugin creates <code>src/site/xdoc</code> for the new page.
+                The file name and the CGI link stay the same.
                 </p>
 <source><![CDATA[
     <properties>
@@ -94,8 +94,9 @@
                     <li><b>commons.componentid</b> - Commons component ID</li>
                     <li><b>commons.dist.subdir</b> - The distribution directory under <code>commons</code> for all releases.
                         Defaults to <code>commons.componentid</code>.</li>
-                    <li><b>commons.release.published</b> - Whether the component has published at least one release. Defaults to <code>true</code>.</li>
-                    <li><b>commons.release.version</b> - The latest release version, required for published components.</li>
+                    <li><b>commons.release.published</b> - Whether the component has published at least one release.
+                        Only <code>true</code> and <code>false</code> are accepted, ignoring case. Defaults to <code>true</code>.</li>
+                    <li><b>commons.release.version</b> - The latest release version. Published components must specify a non-blank version.</li>
                     <li><b>commons.release.name</b> - The distribution name for the latest release. Commons Parent supplies this value for published components.</li>
                     <li><b>commons.release.desc</b> - Optional text to append after the version in the section heading.</li>
                     <li><b>commons.binary.suffix</b> - The binary archive suffix. Omit this property to use <code>-bin</code>.
@@ -117,6 +118,8 @@
                 </p>
 
                 <p>
+                Each listed release needs a non-blank version and distribution name. Omit the version property
+                for any additional release you do not want to list.
                 Each additional release has its own optional description and binary suffix. For example, omit
                 <code>commons.release.2.binary.suffix</code> to use <code>-bin</code> for the second release,
                 or set <code>&lt;commons.release.2.binary.suffix/&gt;</code> for no suffix.

@@ -82,8 +82,9 @@
                 <ul>
                     <li><b>commons.componentid</b> - Commons component ID</li>
                     <li><b>commons.jira.id</b> - Commons JIRA ID</li>
-                    <li><b>commons.release.published</b> - Whether the component has published at least one release. Defaults to <code>true</code>.</li>
-                    <li><b>commons.release.version</b> - The latest release version, required for published components.</li>
+                    <li><b>commons.release.published</b> - Whether the component has published at least one release.
+                        Only <code>true</code> and <code>false</code> are accepted, ignoring case. Defaults to <code>true</code>.</li>
+                    <li><b>commons.release.version</b> - The latest release version. Published components must specify a non-blank version.</li>
                 </ul>
                 <p>
                 Example configuration for Commons Text:
