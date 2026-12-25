@@ -69,6 +69,29 @@
                 </ul>
             </subsection>
 
+            <subsection name="Choosing a library in a multi-module project">
+                <p>
+                Set <code>commons.readme.artifactId</code> in the parent POM to recommend a specific library.
+                The Maven Central and Javadoc.io badges and the dependency example use that artifact ID,
+                the project's group ID, and <code>commons.release.version</code>.
+                </p>
+                <source><![CDATA[
+    <properties>
+        <commons.readme.artifactId>commons-email2-core</commons.readme.artifactId>
+    </properties>
+]]></source>
+                <p>
+                Without an explicit library, the plugin strips a trailing <code>-project</code> from the artifact ID.
+                For example, <code>commons-vfs2-project</code> selects <code>commons-vfs2</code>.
+                For other projects with <code>pom</code> packaging, the README omits the dependency example,
+                the artifact badges, and the API documentation link. It keeps the homepage and download links.
+                </p>
+                <p>
+                The <code>readme-md</code>, <code>all</code>, and <code>all-sandbox</code> goals ignore this
+                property for Maven plugins and components awaiting their first release.
+                </p>
+            </subsection>
+
             <subsection name="Before the first release">
                 <p>
                 Set <code>commons.release.published</code> to <code>false</code> in the component's POM until it publishes its first release.
@@ -99,6 +122,7 @@
                 <ul>
                     <li><b>commons.componentid</b> - Commons component ID</li>
                     <li><b>commons.jira.id</b> - Commons JIRA ID</li>
+                    <li><b>commons.readme.artifactId</b> - Optional artifact ID of the library to recommend.</li>
                     <li><b>commons.release.published</b> - Whether the component has published at least one release.
                         Only <code>true</code> and <code>false</code> are accepted, ignoring case. Defaults to <code>true</code>.</li>
                     <li><b>commons.release.version</b> - The latest release version. Published components must specify a non-blank version.</li>

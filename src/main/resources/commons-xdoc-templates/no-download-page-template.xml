@@ -29,7 +29,7 @@ limitations under the License.
  | 1) Regenerate using: mvn commons-build:download-page                 |
  |                                                                      |
  | 2) Set the following properties in the component's POM:              |
- |    - commons.componentid (required, alphabetic, lowercase)           |
+ |    - commons.componentid (required, lowercase, e.g., sample-v2)      |
  |    - commons.release.published (set to false before first release)   |
  |                                                                      |
  | 3) Example Properties                                                |

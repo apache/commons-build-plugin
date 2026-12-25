@@ -28,6 +28,19 @@
             <goal>copy-javadoc-files</goal>
             <call>copy-javadoc-files</call>
             <description>Commons Build: Copy the NOTICE and LICENSE files to the Javadoc JAR.</description>
+            <requiresProject>true</requiresProject>
+            <parameters>
+              <parameter>
+                <name>project.build.directory</name>
+                <property>project.build.directory</property>
+                <required>true</required>
+                <readonly>true</readonly>
+                <defaultValue>${project.build.directory}</defaultValue>
+                <type>java.lang.String</type>
+                <since>1.17.0</since>
+                <description>The build directory containing the Javadoc output.</description>
+              </parameter>
+            </parameters>
         </mojo>
     </mojos>
 </pluginMetadata>

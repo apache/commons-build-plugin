@@ -26,6 +26,7 @@
   </parent>
   <artifactId>commons-sample</artifactId>
   <version>1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
   <name>Apache Commons Sample</name>
   <description>Check the distribution names after plugin configuration overrides the release versions.</description>
   <inceptionYear>2026</inceptionYear>
@@ -33,6 +34,7 @@
     <commons.componentid>sample</commons.componentid>
     <commons.jira.id>SAMPLE</commons.jira.id>
     <commons.jira.pid>1234</commons.jira.pid>
+    <commons.readme.artifactId>commons-sample-core</commons.readme.artifactId>
   </properties>
   <build>
     <plugins>
@@ -59,10 +61,13 @@
             <configuration>
               <target>
                 <loadfile property="page" srcFile="src/site/xdoc/download_sample.xml" encoding="UTF-8"/>
-                <fail message="Expected the configured release versions and the explicit legacy distribution name.">
+                <loadfile property="readme" srcFile="README.md" encoding="UTF-8"/>
+                <fail message="Expected the configured README library, release versions, and legacy distribution name.">
                   <condition>
                     <not>
                       <and>
+                        <contains string="${readme}" substring="&lt;artifactId&gt;commons-sample-core&lt;/artifactId&gt;"/>
+                        <contains string="${readme}" substring="javadoc.io/doc/org.apache.commons/commons-sample-core/2.3.4"/>
                         <contains string="${page}" substring="/binaries/commons-sample-2.3.4-bin.zip"/>
                         <contains string="${page}" substring="/source/commons-sample-1.0-src.tar.gz"/>
                         <contains string="${page}" substring="/binaries/legacy-sample-bin.tar.gz"/>

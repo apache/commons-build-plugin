@@ -26,7 +26,21 @@
     <author email="dev@commons.apache.org">Apache Commons Developers</author>
   </properties>
   <body>
-    <release version="1.17.0" date="YYYY-MM-DD" description="This is a feature and maintenance release. Java 8 or later is required.">
+    <release version="1.17.0" date="YYYY-MM-DD" description="This is a feature and maintenance release. Java 8 or later is required.
+
+  Stricter POM validation is a compatibility change for document generation.
+ Goals that succeeded in 1.16.1 can now fail if required values are missing,
+ blank, or invalid, or if Maven expressions cannot be resolved. Supply your
+ component's own metadata. The plugin rejects values that Commons Parent
+ defines for itself. The all and all-sandbox goals validate their inputs
+ before writing any documents.
+
+  The all and jira-page goals require a JIRA project key (commons.jira.id)
+ and a numeric project ID (commons.jira.pid). Shared projects can still
+ include a numeric component ID in commons.jira.pid. If you have only the
+ project key, you can run readme-md and download-page without the numeric
+ ID. The all-sandbox and sandbox-jira-page goals require a numeric
+ commons.jira.componentid.">
       <!-- FIX -->
       <action type="fix" dev="ggregory" due-to="Alan Graham, Gary Gregory">Update OpenSSF badge link in readme-md-template.md (#425).</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Run Maven verify before site in the generated README's JaCoCo command so reports can use the packaged JAR.</action>
@@ -53,9 +67,14 @@
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Generate Markdown, NOTICE.txt, and XDOC files in UTF-8 regardless of the JVM default charset.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Prevent components from using Commons Parent's own component ID, JIRA key, release version, description, or inception year in generated documents.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Use the configured release versions when generating default distribution names inherited from Commons Parent.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Include LICENSE.txt and NOTICE.txt in the Javadoc JAR and the generated API documentation in binary distributions.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Omit library dependencies and artifact badges from generated READMEs for parent POMs without an identified library.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Validate numeric JIRA project and component IDs in commons.jira.pid before generating issue links.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Validate Commons component IDs before generating documents and escape them in the mailing list page.</action>
       <!-- ADD -->
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.main.branch property when generating CONTRIBUTING.md, defaulting to master.</action>
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.release.published property when generating README.md and download pages for components awaiting their first release.</action>
+      <action type="add" dev="ggregory" due-to="Gary Gregory">Support commons.readme.artifactId to select the published library for README badges and dependency examples.</action>
       <!-- UPDATE -->
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.apache.commons:commons-parent from 96 to 108.</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.codehaus.mojo:jdepend-maven-plugin from 2.1 to 2.3.0 #420 https://github.com/mojohaus/jdepend-maven-plugin/compare/2.1...jdepend-maven-plugin-2.3.0.</action>

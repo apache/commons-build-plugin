@@ -40,6 +40,7 @@
 @BEGIN_STANDARD@
  |    - commons.jira.id (required, uppercase)                           |
 @END_STANDARD@
+ |    - commons.readme.artifactId (optional, published libraries)       |
  |    - commons.release.published (optional, defaults to true)          |
  |    - commons.release.version (required for published components)     |
  |                                                                      |
@@ -60,7 +61,9 @@
 
 [![Java CI](https://github.com/apache/commons-@ID@/actions/workflows/maven.yml/badge.svg)](https://github.com/apache/commons-@ID@/actions/workflows/maven.yml)
 @BEGIN_PUBLISHED@
+@BEGIN_CENTRAL@
 [![Maven Central](https://img.shields.io/maven-central/v/@GROUPID@/@ARTIFACTCOREID@?label=Maven%20Central)](https://search.maven.org/artifact/@GROUPID@/@ARTIFACTCOREID@)
+@END_CENTRAL@
 @BEGIN_LIBRARY@
 [![Javadocs](https://javadoc.io/badge/@GROUPID@/@ARTIFACTCOREID@/@VERSION@.svg)](https://javadoc.io/doc/@GROUPID@/@ARTIFACTCOREID@/@VERSION@)
 @END_LIBRARY@

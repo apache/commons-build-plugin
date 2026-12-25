@@ -60,6 +60,24 @@ class GenerateXdocsTest {
         assertTrue(readme.contains("[download page](" + site + "/download_sample.cgi)"));
     }
 
+    private void assertInvalidInput(final String goal, final String property, final String value) throws IOException {
+        project.setProperty("commons.jira.id", "SAMPLE");
+        project.setProperty("commons.jira.pid", "456");
+        final String[] files = { "README.md", "CONTRIBUTING.md", "NOTICE.txt", "src/site/xdoc/download_sample.xml", "src/site/xdoc/issue-tracking.xml",
+                "src/site/xdoc/mail-lists.xml" };
+        Files.createDirectories(directory.resolve("src/site/xdoc"));
+        for (final String file : files) {
+            Files.write(directory.resolve(file), "original".getBytes(StandardCharsets.UTF_8));
+        }
+        project.setProperty(property, value);
+        final BuildException error = assertThrows(BuildException.class, () -> project.executeTarget(goal));
+        assertTrue(error.getMessage().contains(property), error::getMessage);
+        for (final String file : files) {
+            assertEquals("original", read(file), file);
+        }
+        assertFalse(Files.exists(directory.resolve("target")));
+    }
+
     private String generateReadme() throws IOException {
         project.setProperty("commons.jira.id", "SAMPLE");
         project.executeTarget("readme-md");
@@ -106,7 +124,7 @@ class GenerateXdocsTest {
         if (configured != null) {
             project.setUserProperty("commons.jira.id", configured);
         }
-        project.setProperty("commons.jira.pid", "456");
+        project.setProperty("commons.jira.pid", "all".equals(goal) ? "456" : "????");
         project.setProperty("commons.release.published", "false");
         project.executeTarget(goal);
         final String url = "https://issues.apache.org/jira/browse/" + expected;
@@ -190,24 +208,28 @@ class GenerateXdocsTest {
         "all-sandbox, commons.main.branch"
     })
     void testBlankValuesLeaveDocumentsUntouched(final String goal, final String property) throws IOException {
-        project.setProperty("commons.jira.id", "SAMPLE");
-        project.setProperty("commons.jira.pid", "456");
         if (property.startsWith("commons.release.") && property.endsWith(".name")) {
             project.setProperty(property.replace(".name", ".version"), "1.0");
         }
-        final String[] files = { "README.md", "CONTRIBUTING.md", "NOTICE.txt", "src/site/xdoc/download_sample.xml", "src/site/xdoc/issue-tracking.xml",
-                "src/site/xdoc/mail-lists.xml" };
-        Files.createDirectories(directory.resolve("src/site/xdoc"));
-        for (final String file : files) {
-            Files.write(directory.resolve(file), "original".getBytes(StandardCharsets.UTF_8));
-        }
-        project.setProperty(property, "  ");
-        final BuildException error = assertThrows(BuildException.class, () -> project.executeTarget(goal));
-        assertTrue(error.getMessage().contains(property), error::getMessage);
-        for (final String file : files) {
-            assertEquals("original", read(file), file);
-        }
-        assertFalse(Files.exists(directory.resolve("target")));
+        assertInvalidInput(goal, property, "  ");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "all", "all-sandbox", "readme-md" })
+    void testConfiguredReadmeArtifactId(final String goal) throws IOException {
+        project.setProperty("project.packaging", "pom");
+        project.setProperty("project.artifactId", "commons-sample-parent");
+        project.setProperty("commons.readme.artifactId", "commons-sample-api");
+        project.setProperty("commons.jira.id", "SAMPLE");
+        project.setProperty("commons.jira.pid", "456");
+        project.executeTarget(goal);
+        final String readme = read("README.md");
+        assertTrue(readme.contains("<artifactId>commons-sample-api</artifactId>"));
+        assertTrue(readme.contains("search.maven.org/artifact/org.apache.commons/commons-sample-api"));
+        assertTrue(readme.contains("javadoc.io/doc/org.apache.commons/commons-sample-api/1.0"));
+        assertFalse(readme.contains("commons-sample-parent"));
+        assertFalse(readme.contains("@BEGIN_"));
+        assertFalse(readme.contains("@END_"));
     }
 
     @Test
@@ -216,6 +238,13 @@ class GenerateXdocsTest {
         project.setProperty("project.originalModel.url", site + "/");
         project.setProperty("project.url", site + "/");
         assertSiteLinks(generateReadme(), site);
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "all, alpha&beta", "all-sandbox, alpha/beta", "mail-page, a<b", "readme-md, Upper", "contributing-md, bad id",
+        "download-page, -sample", "download-page, sample-", "mail-page, sample--two", "download-page, ..", "mail-page, a_b" })
+    void testInvalidComponentId(final String goal, final String id) throws IOException {
+        assertInvalidInput(goal, "commons.componentid", id);
     }
 
     @ParameterizedTest
@@ -228,12 +257,30 @@ class GenerateXdocsTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = { "????", "123A", "-123", "123\n", "123&component=", "123&component=abc", "123&amp;component=abc", "123&component=4&component=5",
+        "123&other=456", "123&amp;amp;component=456", "123&component=456\n", "123 &component=456" })
+    void testInvalidJiraProjectId(final String pid) throws IOException {
+        assertInvalidInput("all", "commons.jira.pid", pid);
+    }
+
+    @Test
+    void testInvalidJiraProjectIdStandalone() throws IOException {
+        assertInvalidInput("jira-page", "commons.jira.pid", "????");
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = { "ture", "yes", "0", "", " ", "true\n", "false\n" })
     void testInvalidPublicationFlag(final String value) {
         project.setProperty("commons.release.published", value);
         final BuildException error = assertThrows(BuildException.class, () -> project.executeTarget("readme-md"));
         assertTrue(error.getMessage().contains("commons.release.published"));
         assertFalse(Files.exists(directory.resolve("README.md")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", " ", "wrong id", "org.example:artifact", "bad<id>", "module/path" })
+    void testInvalidReadmeArtifactId(final String id) throws IOException {
+        assertInvalidInput("all", "commons.readme.artifactId", id);
     }
 
     @Test
@@ -273,6 +320,17 @@ class GenerateXdocsTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = { "build-plugin", "sample", "sample2", "sample-v2-core" })
+    void testMailingListComponentId(final String id) throws Exception {
+        project.setProperty("commons.componentid", id);
+        project.executeTarget("mail-page");
+        final Path page = directory.resolve("src/site/xdoc/mail-lists.xml");
+        final Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(page.toFile());
+        assertTrue(document.getDocumentElement().getTextContent().contains("[" + id + "]"));
+        assertTrue(read("src/site/xdoc/mail-lists.xml").contains("mailto:user@commons.apache.org?subject=[" + id + "]"));
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = { "all", "jira-page" })
     void testMissingJiraProjectIdBeforeFirstRelease(final String goal) {
         project.setProperty("commons.jira.id", "SAMPLE");
@@ -283,8 +341,10 @@ class GenerateXdocsTest {
         assertFalse(Files.exists(directory.resolve("CONTRIBUTING.md")));
     }
 
-    @Test
-    void testLibraryReadme() throws IOException {
+    @ParameterizedTest
+    @ValueSource(strings = { "jar", "pom" })
+    void testLibraryReadme(final String packaging) throws IOException {
+        project.setProperty("project.packaging", packaging);
         project.setProperty("project.artifactId", "commons-sample-project");
         final String readme = generateReadme();
         assertTrue(readme.contains("javadoc.io/doc/org.apache.commons/commons-sample/1.0"));
@@ -292,6 +352,20 @@ class GenerateXdocsTest {
         assertTrue(readme.contains("<dependency>"));
         assertTrue(readme.contains("<artifactId>commons-sample</artifactId>"));
         assertFalse(readme.contains("<plugin>"));
+    }
+
+    @Test
+    void testLibraryReadmePreservesInfix() throws IOException {
+        project.setProperty("project.artifactId", "commons-project-tools");
+        assertTrue(generateReadme().contains("<artifactId>commons-project-tools</artifactId>"));
+    }
+
+    @Test
+    void testLibraryReadmeUsesExplicitArtifactInsteadOfSuffix() throws IOException {
+        project.setProperty("project.packaging", "pom");
+        project.setProperty("project.artifactId", "commons-sample-project");
+        project.setProperty("commons.readme.artifactId", "commons-sample-core");
+        assertTrue(generateReadme().contains("<artifactId>commons-sample-core</artifactId>"));
     }
 
     @Test
@@ -314,6 +388,23 @@ class GenerateXdocsTest {
         assertEquals("4", xpath.evaluate("count(//a[contains(@href, '/custom/previous/sample-0.9') and text()='sha256'])", document));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "commons-sample-parent", "commons-sample", "commons-project-tools" })
+    void testPomReadmeWithoutLibrary(final String artifactId) throws IOException {
+        project.setProperty("project.packaging", "pom");
+        project.setProperty("project.artifactId", artifactId);
+        final String readme = generateReadme();
+        assertTrue(readme.contains("download_sample.cgi"));
+        assertTrue(readme.contains("homepage]("));
+        assertFalse(readme.contains("Maven Central"));
+        assertFalse(readme.contains("search.maven.org"));
+        assertFalse(readme.contains("/apidocs"));
+        assertFalse(readme.contains("javadoc.io"));
+        assertFalse(readme.contains("<dependency>"));
+        assertFalse(readme.contains("<plugin>"));
+        assertFalse(readme.contains("Alternatively,"));
+    }
+
     @Test
     void testPublishedDownloadCreatesDirectory() throws IOException {
         project.setProperty("commons.binary.suffix", "");
@@ -327,6 +418,7 @@ class GenerateXdocsTest {
     void testPublishedPluginReadme() throws Exception {
         project.setProperty("project.packaging", "maven-plugin");
         project.setProperty("project.artifactId", "commons-project-plugin");
+        project.setProperty("commons.readme.artifactId", "unused");
         final String readme = generateReadme();
         assertTrue(readme.contains("search.maven.org/artifact/org.apache.commons/commons-project-plugin"));
         assertTrue(readme.contains("download_sample.cgi"));
@@ -426,9 +518,11 @@ class GenerateXdocsTest {
         assertTrue(page.contains("has not yet published"));
     }
 
-    @Test
-    void testUnpublishedPluginReadme() throws IOException {
-        project.setProperty("project.packaging", "maven-plugin");
+    @ParameterizedTest
+    @ValueSource(strings = { "jar", "pom", "maven-plugin" })
+    void testUnpublishedReadme(final String packaging) throws IOException {
+        project.setProperty("project.packaging", packaging);
+        project.setProperty("commons.readme.artifactId", "ignored value");
         project.setProperty("project.url", "https://example.org/plugin/");
         project.setProperty("commons.release.published", "false");
         final String readme = generateReadme();
@@ -437,7 +531,7 @@ class GenerateXdocsTest {
         assertFalse(readme.contains("Maven Central"));
         assertFalse(readme.contains("download_sample.cgi"));
         assertFalse(readme.contains("javadoc.io"));
-        assertFalse(readme.contains("/apidocs"));
+        assertEquals("jar".equals(packaging), readme.contains("/apidocs"));
         assertFalse(readme.contains("<dependency>"));
         assertFalse(readme.contains("<plugin>"));
     }

@@ -68,8 +68,8 @@
                 <source>mvn commons-build:readme-md -Dcommons.jira.id=SANDBOX
 mvn commons-build:contributing-md -Dcommons.jira.id=SANDBOX</source>
                 <p>
-                The goal checks all required values, including the numeric Sandbox component ID,
-                before writing any documents.
+                Since 1.17.0, this goal <a href="index.html#Compatibility_change_in_1.17.0">validates all inputs</a>,
+                including the numeric Sandbox component ID, before writing any documents.
                 </p>
             </subsection>
 

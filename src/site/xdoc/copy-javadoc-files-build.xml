@@ -29,15 +29,16 @@
             <a name="Copy_NOTICE_and_LICENSE_files_to_javadoc_jar"></a>
 
             <p>
-            This <i>mojo</i> (or <i>Ant build script</i>) currently copies
-            the NOTICE and LICENSE files to target/apidocs so that they are included in the
-            generated Javadoc JAR. This is currently done in the commons-parent pom.xml file
-            using the antrun plugin. Doing it here removes the need to have an Ant script in
-            commons-parent.
+            Run <code>copy-javadoc-files</code> before <code>javadoc:jar</code> to include the project's
+            <code>LICENSE.txt</code> and <code>NOTICE.txt</code> in the Javadoc JAR.
+            The goal also recognizes <code>LICENSE</code> and <code>NOTICE</code> without the extension.
             </p>
-
+            <source>mvn commons-build:copy-javadoc-files javadoc:jar</source>
             <p>
-            See:
+            The goal copies the files from the project root to <code>reports/apidocs/META-INF</code>
+            under <code>project.build.directory</code> (normally <code>target</code>).
+            It also copies them to <code>apidocs/META-INF</code> under the same build directory
+            for older versions of the Maven Javadoc Plugin.
             </p>
             <ul>
                 <li><a href="https://gitbox.apache.org/repos/asf?p=commons-build-plugin.git;a=tree;f=src/main/scripts/copy-javadoc-files.build.xml">copy-javadoc-files.build.xml</a> - Ant build script</li>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one or more
+ contributor license agreements.  See the NOTICE file distributed with
+ this work for additional information regarding copyright ownership.
+ The ASF licenses this file to You under the Apache License, Version 2.0
+ (the "License"); you may not use this file except in compliance with
+ the License.  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.apache.commons</groupId>
+    <artifactId>commons-parent</artifactId>
+    <version>@project.parent.version@</version>
+    <relativePath/>
+  </parent>
+  <artifactId>commons-javadoc-sample</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <name>Apache Commons Javadoc Sample</name>
+  <description>Verify the project files in the Javadoc JAR.</description>
+  <build>
+    <directory>${project.basedir}/custom-build</directory>
+    <plugins>
+      <plugin>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <executions>
+          <!-- Supply distinct files and disable the inherited copy so only the goal under test can include them. -->
+          <execution>
+            <id>javadoc.resources</id>
+            <configuration>
+              <target combine.self="override">
+                <echo file="LICENSE.txt">Sample license</echo>
+                <echo file="NOTICE.txt">Sample notice</echo>
+                <!-- A previous build can leave newer copies with stale content in either directory. -->
+                <echo file="${project.build.directory}/reports/apidocs/META-INF/LICENSE.txt">Stale license</echo>
+                <echo file="${project.build.directory}/apidocs/META-INF/NOTICE.txt">Stale notice</echo>
+              </target>
+            </configuration>
+          </execution>
+          <execution>
+            <id>check-javadoc-jar</id>
+            <configuration>
+              <target>
+                <property name="jar" location="${project.build.directory}/${project.build.finalName}-javadoc.jar"/>
+                <fail message="The Javadoc JAR and legacy output directory must contain the project's LICENSE.txt and NOTICE.txt.">
+                  <condition>
+                    <not>
+                      <and>
+                        <filesmatch file1="LICENSE.txt" file2="${project.build.directory}/apidocs/META-INF/LICENSE.txt"/>
+                        <filesmatch file1="NOTICE.txt" file2="${project.build.directory}/apidocs/META-INF/NOTICE.txt"/>
+                        <resourcesmatch>
+                          <file file="LICENSE.txt"/>
+                          <zipentry zipfile="${jar}" name="META-INF/LICENSE.txt"/>
+                        </resourcesmatch>
+                        <resourcesmatch>
+                          <file file="NOTICE.txt"/>
+                          <zipentry zipfile="${jar}" name="META-INF/NOTICE.txt"/>
+                        </resourcesmatch>
+                      </and>
+                    </not>
+                  </condition>
+                </fail>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <configuration>
+          <detectJavaApiLink>false</detectJavaApiLink>
+          <links combine.self="override"/>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

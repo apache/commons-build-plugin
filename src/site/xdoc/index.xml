@@ -52,19 +52,51 @@
 
         <section name="Document generation">
             <p>
-            The plugin writes Markdown, NOTICE.txt, and XDOC files in UTF-8. Each goal checks its inputs before
-            writing any documents. If you use a Maven expression in a setting, supply a value for it.
-            For example, omitting <code>commons.release.published</code> selects the default of <code>true</code>.
-            Setting it to <code>${release.flag}</code> requires you to define <code>release.flag</code>.
+            The plugin writes Markdown, <code>NOTICE.txt</code>, and XDOC files in UTF-8.
             </p>
-            <p>
-            For goals that use them, supply the component's own <code>commons.componentid</code>,
-            <code>commons.jira.id</code>, <code>commons.release.version</code>, description, and inception year.
-            Modules can inherit these values from their component's parent POM. The plugin rejects values
-            that Maven inherited from <code>org.apache.commons:commons-parent</code> for Commons Parent itself.
-            Components awaiting a first release can omit the release version when
-            <code>commons.release.published</code> is <code>false</code>.
-            </p>
+            <subsection name="Compatibility change in 1.17.0">
+              <p>
+                Document generation goals that succeeded in 1.16.1 can now fail if a required value is missing,
+                blank, or invalid, or if a Maven expression cannot be resolved. Each goal checks the inputs it uses.
+                The <a href="all.html"><code>all</code></a> and <a href="all-sandbox.html"><code>all-sandbox</code></a>
+                goals check all their inputs before writing the first document. A validation failure leaves existing documents unchanged.
+              </p>
+              <p>
+                When upgrading, check the settings used by your goals. Modules can inherit the component's settings
+                from its own parent POM. The plugin rejects the component ID, JIRA key, release version, description,
+                and inception year that <code>org.apache.commons:commons-parent</code> supplies for itself.
+              </p>
+              <ul>
+                <li>Use lowercase ASCII letters and digits in <code>commons.componentid</code>.
+                  Separate words with a single hyphen, as in <code>build-plugin</code>.</li>
+                <li>For <code>all</code> and <a href="jira-page.html"><code>jira-page</code></a>, set
+                  <code>commons.jira.id</code> to the project key and <code>commons.jira.pid</code> to the numeric
+                  project ID. Replace placeholders such as <code>????</code>. For a shared JIRA project, you can include
+                  a numeric component ID in the POM, for example <code>12310466&amp;amp;component=12312401</code>.</li>
+                <li>For <code>all-sandbox</code> and <a href="sandbox-jira-page.html"><code>sandbox-jira-page</code></a>,
+                  set <code>commons.jira.componentid</code> to the numeric component ID in the Sandbox JIRA project.</li>
+                <li>Supply a non-blank <code>&lt;description&gt;</code> for <a href="readme-md.html"><code>readme-md</code></a>
+                  and a four-digit <code>&lt;inceptionYear&gt;</code> for <a href="notice-txt.html"><code>notice-txt</code></a>.</li>
+                <li>For <code>readme-md</code> and <a href="contributing-md.html"><code>contributing-md</code></a>,
+                  supply the project key in <code>commons.jira.id</code>. If you set <code>commons.main.branch</code>
+                  for <code>contributing-md</code>, give it a non-blank value.</li>
+                <li>For published components, <code>readme-md</code> and <a href="download-page.html"><code>download-page</code></a>
+                  require <code>commons.release.version</code>. The download page also requires <code>commons.release.name</code>,
+                  which Commons Parent supplies by default. Before the first release, set <code>commons.release.published</code>
+                  to <code>false</code> to omit the release details.</li>
+              </ul>
+              <p>
+                Omit optional settings to use their defaults. For example, <code>commons.release.published</code> defaults
+                to <code>true</code>. If you set it to <code>${release.flag}</code>, define <code>release.flag</code>.
+              </p>
+              <p>
+                The <code>all</code> goal requires a numeric JIRA project ID even before the first release.
+                If you have only a project key, you can still generate the README and download page.
+                Commons Parent 108 selects plugin version 1.16.1 by default. The following command selects 1.17.0
+                for this invocation so the plugin honors <code>commons.release.published</code>.
+              </p>
+              <source>mvn -Dcommons.build-plugin.version=1.17.0 commons-build:readme-md commons-build:download-page</source>
+            </subsection>
         </section>
 
         <section name="Multi-module builds">

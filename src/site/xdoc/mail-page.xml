@@ -59,7 +59,8 @@
                 To generate a Mailing List page, configure the following <a href="mail-page-mojo.html">properties</a> in the component's <code>pom.xml</code>.
                 </p>
                 <ul>
-                    <li><b>commons.componentid</b> - Commons component ID</li>
+                    <li><b>commons.componentid</b> - Commons component ID, using lowercase ASCII letters and digits
+                        with optional hyphens between words, for example <code>build-plugin</code>.</li>
                 </ul>
                 <p>
                 Example configuration for Commons Text:

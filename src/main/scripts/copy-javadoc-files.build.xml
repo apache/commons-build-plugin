@@ -19,20 +19,16 @@
  -->
 <project name="Commons Build: Copy NOTICE and LICENSE files to -javadoc.jar" default="copy-javadoc-files" basedir=".">
 
-    <property name="commonsMojoId"      value="Commons:javadoc-nl-copy" />
-
-    <target name="copy-javadoc-files" description="Copy the NOTICE and LICENSE files for the Javadoc JAR.">
-
-        <echo level="info" message="**** commons-build:copy-javadoc-files - Copying NOTICE and LICENSE files ****" />
-
-        <!-- Copy the NOTICE and LICENSE files. -->
-        <copy todir="target/apidocs/META-INF">
-            <fileset dir=".">
-                 <include name="NOTICE.txt"/>
-                 <include name="LICENSE.txt"/>
-            </fileset>
-        </copy>
-
-    </target>
+  <target name="copy-javadoc-files" description="Copy the NOTICE and LICENSE files for the Javadoc JAR.">
+    <property name="project.build.directory" location="target"/>
+    <fileset id="javadoc.resources" dir="." includes="LICENSE.txt,NOTICE.txt,LICENSE,NOTICE"/>
+    <copy todir="${project.build.directory}/reports/apidocs/META-INF" overwrite="true">
+      <fileset refid="javadoc.resources"/>
+    </copy>
+    <!-- Older Maven Javadoc Plugin versions package files from this directory. -->
+    <copy todir="${project.build.directory}/apidocs/META-INF" overwrite="true">
+      <fileset refid="javadoc.resources"/>
+    </copy>
+  </target>
 
 </project>

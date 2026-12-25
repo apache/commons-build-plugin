@@ -30,6 +30,7 @@
  | 2) Set the following properties in the component's POM:              |
  |    - commons.componentid (required, lowercase, e.g., build-plugin)   |
  |    - commons.jira.id (required, uppercase)                           |
+ |    - commons.readme.artifactId (optional, published libraries)       |
  |    - commons.release.published (optional, defaults to true)          |
  |    - commons.release.version (required for published components)     |
  |                                                                      |

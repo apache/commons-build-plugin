@@ -63,9 +63,10 @@
                     <li><b>commons.jira.pid</b> - JIRA's internal (numeric) project ID for the component</li>
                 </ul>
                 <p>
-                For a component in a shared JIRA project, you can include the component ID in <code>commons.jira.pid</code>.
+                For a shared JIRA project, you can append a single numeric component ID to the numeric project ID.
                 Use normal XML escaping in the POM, for example <code>12310466&amp;amp;component=12312401</code>.
                 The plugin also accepts older POMs that escape the query separator twice.
+                The <code>jira-page</code> and <code>all</code> goals reject other values before writing any documents.
                 </p>
                 <p>
                 The following example configures Commons Text.

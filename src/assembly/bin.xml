@@ -41,7 +41,7 @@
             </includes>
         </fileSet>
         <fileSet>
-            <directory>target/site/apidocs</directory>
+            <directory>${project.build.directory}/reports/apidocs</directory>
             <outputDirectory>apidocs</outputDirectory>
         </fileSet>
     </fileSets>

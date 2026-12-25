@@ -52,10 +52,12 @@
             <subsection name="Configuration">
                 <p>
                 To generate all pages, configure the combined properties of the other goals in the component's <code>pom.xml</code>.
-                The goal checks all required values before writing any documents. In particular, supply
-                <code>commons.jira.id</code> and <code>commons.jira.pid</code> for the issue tracking page.
+                Since 1.17.0, this goal validates all inputs before writing any documents.
+                The issue tracking page requires a project key (<code>commons.jira.id</code>) and a numeric project ID
+                (<code>commons.jira.pid</code>), even before the first release.
                 If the component has no numeric JIRA project ID yet, run the individual goals that do not
-                need it, for example <code>mvn commons-build:readme-md commons-build:download-page</code>.
+                need it. See the <a href="index.html#Compatibility_change_in_1.17.0">1.17.0 upgrade example</a>
+                for <code>readme-md</code> and <code>download-page</code>.
                 </p>
             </subsection>
 

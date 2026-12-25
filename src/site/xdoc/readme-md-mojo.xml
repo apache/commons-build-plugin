@@ -71,6 +71,12 @@
             <th>Description</th>
           </tr>
           <tr>
+            <td><strong><a href="#commons.readme.artifactId">commons.readme.artifactId</a></strong></td>
+            <td><code>String</code></td>
+            <td><code>1.17.0</code></td>
+            <td>The published library to recommend in the README.</td>
+          </tr>
+          <tr>
             <td><strong><a href="#commons.release.published">commons.release.published</a></strong></td>
             <td><code>Boolean</code></td>
             <td><code>1.17.0</code></td>
@@ -91,6 +97,14 @@
         </table>
       </subsection>
       <subsection name="Parameter Details">
+        <p><strong><a name="commons.readme.artifactId">commons.readme.artifactId</a></strong></p>
+        <div>The library artifact ID for the badges and dependency example.
+          See <a href="readme-md.html">Generating README.md</a> for the defaults for multi-module projects.</div>
+        <ul>
+          <li><strong>Type</strong>: <code>java.lang.String</code></li>
+          <li><strong>Required</strong>: <code>No</code></li>
+          <li><strong>Expression</strong>: <code>${commons.readme.artifactId}</code></li>
+        </ul><hr/>
         <p>
         <strong><a name="commons.release.published">commons.release.published</a>:</strong>
         </p>

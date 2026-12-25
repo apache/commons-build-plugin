@@ -145,6 +145,20 @@
     </resources>
     <plugins>
       <plugin>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <executions>
+          <!-- Commons Parent 108 copies these files only to the legacy Javadoc directory. -->
+          <execution>
+            <id>javadoc.resources</id>
+            <configuration>
+              <target combine.self="override">
+                <ant dir="${project.basedir}" antfile="src/main/scripts/copy-javadoc-files.build.xml"/>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
         <artifactId>maven-invoker-plugin</artifactId>
         <executions>
           <execution>

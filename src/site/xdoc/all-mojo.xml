@@ -50,6 +50,8 @@
         This is the union of all parameters for all goals in this plugin.
         The <a href="contributing-md-mojo.html#commons.main.branch"><code>commons.main.branch</code></a> property
         sets the branch recommended in <code>CONTRIBUTING.md</code> and defaults to <code>master</code>.
+        Set <a href="readme-md-mojo.html#commons.readme.artifactId"><code>commons.readme.artifactId</code></a>
+        to select a published library for the README badges and dependency example.
         Set <a href="readme-md-mojo.html#commons.release.published"><code>commons.release.published</code></a>
         to <code>false</code> before the first release to omit release links from the README and download page.
         The default is <code>true</code>.

@@ -68,6 +68,13 @@
 
   <target name="-validate-component" depends="-validate-project">
     <require-value name="commons.componentid" />
+    <fail message="Set commons.componentid to lowercase letters and digits, optionally separated by hyphens, for example build-plugin.">
+      <condition>
+        <not>
+          <matches string="${commons.componentid}" pattern="\A[a-z0-9]+(?:-[a-z0-9]+)*\z" />
+        </not>
+      </condition>
+    </fail>
   </target>
 
   <target name="-validate-artifact" depends="-validate-component">
@@ -131,10 +138,11 @@
     <echo encoding="UTF-8" message="${mailinglists-xml}" file="${commonsMojoTempDir}/mail-lists-template.xml" append="false" />
 
 		<!-- Copy the mail-lists template, filtering to replace properties. -->
+    <xdoc-property name="commons.componentid" />
     <copy encoding="UTF-8" file="${commonsMojoTempDir}/mail-lists-template.xml" tofile="${commonsMojoTempDir}/mail-lists.xml" overwrite="true">
       <filterset recurse="false">
         <filter token="NAME" value="${xdoc.project.name}" />
-        <filter token="ID" value="${commons.componentid}" />
+        <filter token="ID" value="${xdoc.commons.componentid}" />
       </filterset>
     </copy>
 
@@ -150,6 +158,14 @@
   <target name="-validate-jira">
     <require-value name="commons.jira.id" />
     <require-value name="commons.jira.pid" />
+    <!-- Accept both the decoded separator and the literal entity used by older POMs. -->
+    <fail message="Set commons.jira.pid to a numeric JIRA project ID, optionally followed by &amp;component= and a numeric component ID.">
+      <condition>
+        <not>
+          <matches string="${commons.jira.pid}" pattern="\A[0-9]+(?:&amp;(?:amp;)?component=[0-9]+)?\z" />
+        </not>
+      </condition>
+    </fail>
   </target>
 
   <target name="jira-page" depends="-validate-jira, -xdoc-project-name" description="Generate the JIRA issue tracking page.">
@@ -478,11 +494,27 @@
 
 	<!-- ========== Generate README.md file ================================ -->
 
-  <target name="-validate-readme" depends="-release-status, -markdown-jira">
+  <target name="-validate-readme" depends="-release-status, -markdown-jira" xmlns:if="ant:if" xmlns:unless="ant:unless">
     <validate-input name="project.url" />
     <require-value name="project.description" />
     <require-value name="project.groupId" />
     <require-value name="project.packaging" />
+    <condition property="readme.plugin">
+      <equals arg1="${project.packaging}" arg2="maven-plugin" />
+    </condition>
+    <sequential if:set="release.published" unless:set="readme.plugin">
+      <validate-input name="commons.readme.artifactId" />
+      <sequential if:set="commons.readme.artifactId">
+        <fail message="Set commons.readme.artifactId to the Maven artifact ID of the published library.">
+          <condition>
+            <not>
+              <matches string="${commons.readme.artifactId}" pattern="\A[A-Za-z0-9_][A-Za-z0-9_.-]*\z" />
+            </not>
+          </condition>
+        </fail>
+        <property name="readme.artifactId" value="${commons.readme.artifactId}" />
+      </sequential>
+    </sequential>
   </target>
 
   <target name="readme-md" depends="-validate-readme" description="Generate README.md." xmlns:if="ant:if">
@@ -534,8 +566,13 @@
     <condition property="readme.omit" value="UNPUBLISHED" else="PUBLISHED">
       <isset property="release.published" />
     </condition>
-    <condition property="readme.plugin">
-      <equals arg1="${project.packaging}" arg2="maven-plugin" />
+    <!-- A parent POM has no library JAR. Keep the existing -project convention for components such as VFS. -->
+    <condition property="readme.omit.packaging" value="LIBRARY|PLUGIN|CENTRAL">
+      <and>
+        <equals arg1="${project.packaging}" arg2="pom" />
+        <not><isset property="readme.artifactId" /></not>
+        <not><matches string="${project.artifactId}" pattern="\A.+-project\z" /></not>
+      </and>
     </condition>
     <condition property="readme.omit.packaging" value="LIBRARY" else="PLUGIN">
       <isset property="readme.plugin" />
@@ -547,20 +584,20 @@
         <tokenfilter>
           <filetokenizer />
           <replaceregex pattern="@BEGIN_${readme.omit}@.*?@END_${readme.omit}@\r?\n" replace="" flags="gs" />
-          <replaceregex pattern="@BEGIN_${readme.omit.packaging}@.*?@END_${readme.omit.packaging}@\r?\n" replace="" flags="gs" />
-          <replaceregex pattern="@(BEGIN|END)_((UN)?PUBLISHED|LIBRARY|PLUGIN)@\r?\n" replace="" flags="g" />
+          <replaceregex pattern="@BEGIN_(${readme.omit.packaging})@.*?@END_\1@\r?\n" replace="" flags="gs" />
+          <replaceregex pattern="@(BEGIN|END)_((UN)?PUBLISHED|LIBRARY|PLUGIN|CENTRAL)@\r?\n" replace="" flags="g" />
         </tokenfilter>
       </filterchain>
     </loadresource>
     <echo encoding="UTF-8" message="${readme-md}" file="${commonsMojoTempDir}/readme-md-template.md" append="false" />
 
-    <!-- Use the published library's artifact ID for multi-module builds. Plugins use their full artifact ID. -->
-    <loadresource encoding="UTF-8" property="readme.artifactId" xmlns:unless="ant:unless">
+    <!-- An explicit library ID takes precedence. Plugins use the full project artifact ID. -->
+    <loadresource encoding="UTF-8" property="readme.artifactId" xmlns:unless="ant:unless" unless:set="readme.artifactId">
       <string value="${project.artifactId}" encoding="UTF-8" />
       <filterchain>
         <tokenfilter>
           <filetokenizer />
-          <replacestring from="-project" to="" unless:set="readme.plugin" />
+          <replaceregex pattern="-project\z" replace="" unless:set="readme.plugin" />
         </tokenfilter>
       </filterchain>
     </loadresource>
