@@ -77,8 +77,13 @@
                   a numeric component ID in the POM, for example <code>12310466&amp;amp;component=12312401</code>.</li>
                 <li>For <code>all-sandbox</code> and <a href="sandbox-jira-page.html"><code>sandbox-jira-page</code></a>,
                   set <code>commons.jira.componentid</code> to the numeric component ID in the Sandbox JIRA project.</li>
-                <li>Supply a non-blank <code>&lt;description&gt;</code> for <a href="readme-md.html"><code>readme-md</code></a>
-                  and a four-digit <code>&lt;inceptionYear&gt;</code> for <a href="notice-txt.html"><code>notice-txt</code></a>.</li>
+                <li>Supply a non-blank <code>&lt;description&gt;</code> for <a href="readme-md.html"><code>readme-md</code></a>.</li>
+                <li>For <a href="notice-txt.html"><code>notice-txt</code></a>, supply a four-digit
+                  <code>&lt;inceptionYear&gt;</code> from <code>0001</code> through the current year.
+                  The plugin preserves attribution after the standard Apache header in <code>NOTICE.txt</code> or
+                  <code>NOTICE</code>. Unrecognized headers or conflicting attributions stop generation.
+                  See <a href="notice-txt.html#Preserving_attribution">Preserving attribution</a> before using
+                  <code>commons.notice.overwrite</code>.</li>
                 <li>For <code>readme-md</code> and <a href="contributing-md.html"><code>contributing-md</code></a>,
                   supply the project key in <code>commons.jira.id</code>. If you set <code>commons.main.branch</code>
                   for <code>contributing-md</code>, give it a non-blank value.</li>

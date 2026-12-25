@@ -35,6 +35,8 @@
             the corresponding <code>LICENSE</code> or <code>NOTICE</code> file without renaming it.
             For example, a project with <code>LICENSE.txt</code>, <code>LICENSE</code>, and <code>NOTICE</code>
             contributes <code>LICENSE.txt</code> and <code>NOTICE</code> to the JAR.
+            If you run <a href="notice-txt.html#Preserving_attribution"><code>notice-txt</code></a> first,
+            it carries attribution from a standard <code>NOTICE</code> into the generated <code>NOTICE.txt</code>.
             </p>
             <source>mvn commons-build:copy-javadoc-files javadoc:jar</source>
             <p>

@@ -20,10 +20,11 @@
 <project name="Commons Build: Standard XDOC Pages Generation" basedir=".">
 
 	<property name="commonsMojoId" value="Commons:xdoc-generate" />
-	<property name="commonsMojoXdocDir" value="resources/commons-xdoc-templates" />
-	<property name="commonsMojoTempDir" value="target/commons-generated-xdocs" />
-	<property name="level" value="info" />
+  <!-- Keep the plugin's template and working directories independent of Maven properties. -->
+  <string id="templates" value="resources/commons-xdoc-templates" />
+  <string id="work.dir" value="target/commons-generated-xdocs" />
 
+  <taskdef name="prepare-notice" classname="org.apache.commons.build.plugin.PrepareNotice" />
   <taskdef name="validate-input" classname="org.apache.commons.build.plugin.ValidateDocumentInput" />
 
   <!-- Escape POM values once for XDOC text and double-quoted attributes. Keep the original values for Markdown and NOTICE. -->
@@ -43,7 +44,8 @@
         </or>
       </condition>
       <!-- A propertyresource encodes its value using the JVM default charset. -->
-      <loadresource encoding="UTF-8" property="xdoc.@{name}" unless:blank="${xdoc.value}">
+      <local name="xdoc.escaped" />
+      <loadresource encoding="UTF-8" property="xdoc.escaped" unless:blank="${xdoc.value}">
         <string value="${xdoc.value}" encoding="UTF-8" />
         <filterchain>
           <tokenfilter>
@@ -58,7 +60,9 @@
         </filterchain>
       </loadresource>
       <!-- Keep blank values empty when there is no text to escape. -->
-      <property name="xdoc.@{name}" value="" />
+      <property name="xdoc.escaped" value="" />
+      <!-- A Maven property with the same name must not replace the escaped value. -->
+      <string id="xdoc.@{name}" value="${xdoc.escaped}" encoding="UTF-8" />
     </sequential>
   </macrodef>
 
@@ -88,7 +92,7 @@
 	<!-- ========== Generate All Pages ================================ -->
 
   <!-- Run the same checks as the individual goals before writing the first document. -->
-  <target name="-validate-all" depends="-validate-branch, -validate-readme, -validate-notice, -validate-download" />
+  <target name="-validate-all" depends="-validate-branch, -validate-readme, -validate-download, -validate-notice" />
 
   <target name="all" description="Generate all pages."
           depends="-validate-jira, -validate-all, download-page, contributing-md, jira-page, mail-page, readme-md, notice-txt" />
@@ -135,36 +139,35 @@
 
   <target name="mail-page" depends="-validate-component, -xdoc-project-name" description="Generate the mailing list page.">
 
-		<echo level="${level}" message="----- commons-build:mailing-list - Parameters - START -----" />
-		<echo level="${level}" message="project.name         : ${project.name}" />
-		<echo level="${level}" message="commons.componentid  : ${commons.componentid}" />
-		<echo level="${level}" message="commons.xdoc.dir     : ${commons.xdoc.dir}" />
-		<echo level="${level}" message="----- commons-build:mailing-list - Parameters - END   -----" />
+    <!-- Log parameters at info. The Maven Ant adapter filters messages according to antMessageLevel. -->
+    <echo level="info" message="----- commons-build:mailing-list - Parameters - START -----" />
+    <echo level="info" message="project.name         : ${project.name}" />
+    <echo level="info" message="commons.componentid  : ${commons.componentid}" />
+    <echo level="info" message="commons.xdoc.dir     : ${commons.xdoc.dir}" />
+    <echo level="info" message="----- commons-build:mailing-list - Parameters - END   -----" />
 
 		<echo level="info" message="*** Generating ${project.name} Mailing List Page ***" />
 
 		<!-- Create a temporary directory for the template files. -->
-		<mkdir dir="${commonsMojoTempDir}" />
+    <mkdir dir="${toString:work.dir}" />
 
 		<!-- Load the mail-lists template from the mojo resources into the temporary directory. -->
+    <local name="mailinglists-xml" />
     <loadresource encoding="UTF-8" property="mailinglists-xml">
-			<javaresource name="${commonsMojoXdocDir}/mail-lists-template.xml" />
+      <javaresource name="${toString:templates}/mail-lists-template.xml" />
 		</loadresource>
-    <echo encoding="UTF-8" message="${mailinglists-xml}" file="${commonsMojoTempDir}/mail-lists-template.xml" append="false" />
+    <echo encoding="UTF-8" message="${mailinglists-xml}" file="${toString:work.dir}/mail-lists-template.xml" append="false" />
 
 		<!-- Copy the mail-lists template, filtering to replace properties. -->
     <xdoc-property name="commons.componentid" />
-    <copy encoding="UTF-8" file="${commonsMojoTempDir}/mail-lists-template.xml" tofile="${commonsMojoTempDir}/mail-lists.xml" overwrite="true">
+    <copy encoding="UTF-8" file="${toString:work.dir}/mail-lists-template.xml" tofile="${toString:work.dir}/mail-lists.xml" overwrite="true">
       <filterset recurse="false">
-        <filter token="NAME" value="${xdoc.project.name}" />
-        <filter token="ID" value="${xdoc.commons.componentid}" />
+        <filter token="NAME" value="${toString:xdoc.project.name}" />
+        <filter token="ID" value="${toString:xdoc.commons.componentid}" />
       </filterset>
     </copy>
 
-		<!-- Copy to either the Maven 1 or Maven 2 xdoc directory. -->
-		<antcall target="copy-to-xdoc-dir">
-			<param name="file.name" value="mail-lists.xml" />
-		</antcall>
+    <copy-to-xdoc-dir file="mail-lists.xml" />
 
 	</target>
 
@@ -184,38 +187,36 @@
 
   <target name="jira-page" depends="-validate-jira, -xdoc-project-name" description="Generate the JIRA issue tracking page.">
 
-		<echo level="${level}" message="----- commons-build:jira-page - Parameters - START -----" />
-		<echo level="${level}" message="project.name         : ${project.name}" />
-		<echo level="${level}" message="commons.xdoc.dir     : ${commons.xdoc.dir}" />
-		<echo level="${level}" message="commons.jira.id      : ${commons.jira.id}" />
-		<echo level="${level}" message="commons.jira.pid     : ${commons.jira.pid}" />
-		<echo level="${level}" message="----- commons-build:jira-page - Parameters - END   -----" />
+    <echo level="info" message="----- commons-build:jira-page - Parameters - START -----" />
+    <echo level="info" message="project.name         : ${project.name}" />
+    <echo level="info" message="commons.xdoc.dir     : ${commons.xdoc.dir}" />
+    <echo level="info" message="commons.jira.id      : ${commons.jira.id}" />
+    <echo level="info" message="commons.jira.pid     : ${commons.jira.pid}" />
+    <echo level="info" message="----- commons-build:jira-page - Parameters - END   -----" />
 
 		<echo level="info" message="*** Generating ${project.name} Issue Tracking Page ***" />
 
 		<!-- Create a temporary directory for the template files. -->
-		<mkdir dir="${commonsMojoTempDir}" />
+    <mkdir dir="${toString:work.dir}" />
 
 		<!-- Load the issue-tracking template from the mojo resources into the temporary directory. -->
+    <local name="issuetracking-xml" />
     <loadresource encoding="UTF-8" property="issuetracking-xml">
-			<javaresource name="${commonsMojoXdocDir}/issue-tracking-template.xml" />
+      <javaresource name="${toString:templates}/issue-tracking-template.xml" />
 		</loadresource>
-    <echo encoding="UTF-8" message="${issuetracking-xml}" file="${commonsMojoTempDir}/issue-tracking-template.xml" append="false" />
+    <echo encoding="UTF-8" message="${issuetracking-xml}" file="${toString:work.dir}/issue-tracking-template.xml" append="false" />
 
 		<!-- Copy the issue-tracking template, filtering to replace properties. -->
     <xdoc-property name="commons.jira.pid" decodeAmpersands="true" />
-    <copy encoding="UTF-8" file="${commonsMojoTempDir}/issue-tracking-template.xml" tofile="${commonsMojoTempDir}/issue-tracking.xml" overwrite="true">
+    <copy encoding="UTF-8" file="${toString:work.dir}/issue-tracking-template.xml" tofile="${toString:work.dir}/issue-tracking.xml" overwrite="true">
       <filterset recurse="false">
-        <filter token="NAME" value="${xdoc.project.name}" />
+        <filter token="NAME" value="${toString:xdoc.project.name}" />
         <filter token="JIRA_ID" value="${toString:jira.key}" />
-        <filter token="JIRA_PID" value="${xdoc.commons.jira.pid}" />
+        <filter token="JIRA_PID" value="${toString:xdoc.commons.jira.pid}" />
       </filterset>
     </copy>
 
-		<!-- Copy to either the Maven 1 or Maven 2 xdoc directory. -->
-		<antcall target="copy-to-xdoc-dir">
-			<param name="file.name" value="issue-tracking.xml" />
-		</antcall>
+    <copy-to-xdoc-dir file="issue-tracking.xml" />
 
 	</target>
 
@@ -235,34 +236,32 @@
 
   <target name="sandbox-jira-page" description="Generate the sandbox JIRA issue tracking page." depends="-validate-sandbox-jira, -xdoc-project-name">
 
-		<echo level="${level}" message="----- commons-build:sandbox-jira-page - Parameters - START -----" />
-		<echo level="${level}" message="project.name            : ${project.name}" />
-		<echo level="${level}" message="commons.jira.componentid: ${commons.jira.componentid}" />
-		<echo level="${level}" message="----- commons-build:sandbox-jira-page - Parameters - END   -----" />
+    <echo level="info" message="----- commons-build:sandbox-jira-page - Parameters - START -----" />
+    <echo level="info" message="project.name            : ${project.name}" />
+    <echo level="info" message="commons.jira.componentid: ${commons.jira.componentid}" />
+    <echo level="info" message="----- commons-build:sandbox-jira-page - Parameters - END   -----" />
 
 		<echo level="info" message="*** Generating ${project.name} Sandbox Issue Tracking Page ***" />
 
 		<!-- Create a temporary directory for the template files. -->
-		<mkdir dir="${commonsMojoTempDir}" />
+    <mkdir dir="${toString:work.dir}" />
 
 		<!-- Load the issue-tracking template from the mojo resources into the temporary directory. -->
+    <local name="sandbox-issuetracking-xml" />
     <loadresource encoding="UTF-8" property="sandbox-issuetracking-xml">
-			<javaresource name="${commonsMojoXdocDir}/sandbox-issue-tracking-template.xml" />
+      <javaresource name="${toString:templates}/sandbox-issue-tracking-template.xml" />
 		</loadresource>
-    <echo encoding="UTF-8" message="${sandbox-issuetracking-xml}" file="${commonsMojoTempDir}/sandbox-issue-tracking-template.xml" append="false" />
+    <echo encoding="UTF-8" message="${sandbox-issuetracking-xml}" file="${toString:work.dir}/sandbox-issue-tracking-template.xml" append="false" />
 
 		<!-- Copy the issue-tracking template, filtering to replace properties. -->
-    <copy encoding="UTF-8" file="${commonsMojoTempDir}/sandbox-issue-tracking-template.xml" tofile="${commonsMojoTempDir}/issue-tracking.xml" overwrite="true">
+    <copy encoding="UTF-8" file="${toString:work.dir}/sandbox-issue-tracking-template.xml" tofile="${toString:work.dir}/issue-tracking.xml" overwrite="true">
       <filterset recurse="false">
-        <filter token="NAME" value="${xdoc.project.name}" />
+        <filter token="NAME" value="${toString:xdoc.project.name}" />
         <filter token="JIRA_COMPONENTID" value="${commons.jira.componentid}" />
       </filterset>
     </copy>
 
-		<!-- Copy to either the Maven 1 or Maven 2 xdoc directory. -->
-		<antcall target="copy-to-xdoc-dir">
-			<param name="file.name" value="issue-tracking.xml" />
-		</antcall>
+    <copy-to-xdoc-dir file="issue-tracking.xml" />
 
 	</target>
 
@@ -289,7 +288,7 @@
   <!-- Shared by the README and download page, including the aggregate goals. -->
   <target name="-release-status" xmlns:if="ant:if">
     <validate-input name="commons.release.published" />
-    <echo level="${level}" message="commons.release.published : ${commons.release.published}" />
+    <echo level="info" message="commons.release.published : ${commons.release.published}" />
     <fail message="Set commons.release.published to true or false.">
       <condition>
         <not>
@@ -297,10 +296,7 @@
         </not>
       </condition>
     </fail>
-    <condition property="release.published">
-      <istrue value="${commons.release.published}" />
-    </condition>
-    <require-value name="commons.release.version" if:set="release.published" message="Published components require commons.release.version." />
+    <require-value name="commons.release.version" if:true="${commons.release.published}" message="Published components require commons.release.version." />
   </target>
 
   <macrodef name="validate-release-options">
@@ -327,7 +323,7 @@
     </sequential>
   </macrodef>
 
-  <target name="-validate-download" depends="-validate-artifact, -release-status" if="release.published">
+  <target name="-validate-download" depends="-validate-artifact, -release-status" if="${commons.release.published}">
     <require-value name="commons.release.name" message="Published components require commons.release.name." />
     <validate-input name="commons.dist.subdir" />
     <validate-release-options release="commons.release" suffix="commons.binary.suffix" />
@@ -338,80 +334,94 @@
 
 	<!-- ========== Generate Download Page ==================================== -->
 
-  <target name="download-page" depends="-validate-download, -xdoc-project-name" description="Generate the download page.">
+  <target name="download-page" depends="-validate-download, -xdoc-project-name" description="Generate the download page."
+          xmlns:if="ant:if" xmlns:unless="ant:unless">
 
-		<echo level="${level}" message="----- commons-build:download-page - Parameters - START -----" />
-		<echo level="${level}" message="project.name             : ${project.name}" />
-		<echo level="${level}" message="commons.componentid      : ${commons.componentid}" />
-		<echo level="${level}" message="commons.dist.subdir      : ${commons.dist.subdir}" />
+    <echo level="info" message="----- commons-build:download-page - Parameters - START -----" />
+    <echo level="info" message="project.name             : ${project.name}" />
+    <echo level="info" message="commons.componentid      : ${commons.componentid}" />
+    <echo level="info" message="commons.dist.subdir      : ${commons.dist.subdir}" />
 		<!-- Current release -->
-		<echo level="${level}" message="commons.release.version  : ${commons.release.version}" />
-		<echo level="${level}" message="commons.release.name     : ${commons.release.name}" />
-		<echo level="${level}" message="commons.release.desc     : ${commons.release.desc}" />
-		<echo level="${level}" message="commons.binary.suffix    : ${commons.binary.suffix}" />
-		<echo level="${level}" message="commons.release.subdir   : ${commons.release.subdir}" />
-		<echo level="${level}" message="commons.release.hash     : ${commons.release.hash}" />
+    <echo level="info" message="commons.release.version  : ${commons.release.version}" />
+    <echo level="info" message="commons.release.name     : ${commons.release.name}" />
+    <echo level="info" message="commons.release.desc     : ${commons.release.desc}" />
+    <echo level="info" message="commons.binary.suffix    : ${commons.binary.suffix}" />
+    <echo level="info" message="commons.release.subdir   : ${commons.release.subdir}" />
+    <echo level="info" message="commons.release.hash     : ${commons.release.hash}" />
 		<!-- Release #2 -->
-		<echo level="${level}" message="commons.release.2.version: ${commons.release.2.version}" />
-		<echo level="${level}" message="commons.release.2.name   : ${commons.release.2.name}" />
-		<echo level="${level}" message="commons.release.2.desc   : ${commons.release.2.desc}" />
-		<echo level="${level}" message="commons.release.2.binary.suffix: ${commons.release.2.binary.suffix}" />
-		<echo level="${level}" message="commons.release.2.subdir : ${commons.release.2.subdir}" />
-		<echo level="${level}" message="commons.release.2.hash   : ${commons.release.2.hash}" />
+    <echo level="info" message="commons.release.2.version: ${commons.release.2.version}" />
+    <echo level="info" message="commons.release.2.name   : ${commons.release.2.name}" />
+    <echo level="info" message="commons.release.2.desc   : ${commons.release.2.desc}" />
+    <echo level="info" message="commons.release.2.binary.suffix: ${commons.release.2.binary.suffix}" />
+    <echo level="info" message="commons.release.2.subdir : ${commons.release.2.subdir}" />
+    <echo level="info" message="commons.release.2.hash   : ${commons.release.2.hash}" />
 		<!-- Release #3 -->
-		<echo level="${level}" message="commons.release.3.version: ${commons.release.3.version}" />
-		<echo level="${level}" message="commons.release.3.name   : ${commons.release.3.name}" />
-		<echo level="${level}" message="commons.release.3.desc   : ${commons.release.3.desc}" />
-		<echo level="${level}" message="commons.release.3.binary.suffix: ${commons.release.3.binary.suffix}" />
-		<echo level="${level}" message="commons.release.3.subdir : ${commons.release.3.subdir}" />
-		<echo level="${level}" message="commons.release.3.hash   : ${commons.release.3.hash}" />
+    <echo level="info" message="commons.release.3.version: ${commons.release.3.version}" />
+    <echo level="info" message="commons.release.3.name   : ${commons.release.3.name}" />
+    <echo level="info" message="commons.release.3.desc   : ${commons.release.3.desc}" />
+    <echo level="info" message="commons.release.3.binary.suffix: ${commons.release.3.binary.suffix}" />
+    <echo level="info" message="commons.release.3.subdir : ${commons.release.3.subdir}" />
+    <echo level="info" message="commons.release.3.hash   : ${commons.release.3.hash}" />
 		<!-- Release #4 -->
-		<echo level="${level}" message="commons.release.4.version: ${commons.release.4.version}" />
-		<echo level="${level}" message="commons.release.4.name   : ${commons.release.4.name}" />
-		<echo level="${level}" message="commons.release.4.desc   : ${commons.release.4.desc}" />
-		<echo level="${level}" message="commons.release.4.binary.suffix: ${commons.release.4.binary.suffix}" />
-		<echo level="${level}" message="commons.release.4.subdir : ${commons.release.4.subdir}" />
-		<echo level="${level}" message="commons.release.4.hash   : ${commons.release.4.hash}" />
+    <echo level="info" message="commons.release.4.version: ${commons.release.4.version}" />
+    <echo level="info" message="commons.release.4.name   : ${commons.release.4.name}" />
+    <echo level="info" message="commons.release.4.desc   : ${commons.release.4.desc}" />
+    <echo level="info" message="commons.release.4.binary.suffix: ${commons.release.4.binary.suffix}" />
+    <echo level="info" message="commons.release.4.subdir : ${commons.release.4.subdir}" />
+    <echo level="info" message="commons.release.4.hash   : ${commons.release.4.hash}" />
 
-		<echo level="${level}" message="----- commons-build:download-page - Parameters - END   -----" />
+    <echo level="info" message="----- commons-build:download-page - Parameters - END   -----" />
 
     <echo level="info" message="*** Generating ${project.name} Download Page ***" />
 
 		<!-- Create a temporary directory for the template files. -->
-		<mkdir dir="${commonsMojoTempDir}" />
+    <mkdir dir="${toString:work.dir}" />
 
-    <antcall target="load-published-download-page" />
-    <antcall target="load-no-download-page-template" />
+    <!-- Assemble the page in this project so the escaped values stay in Ant references. -->
+    <sequential if:true="${commons.release.published}">
+      <xdoc-property name="commons.dist.subdir" default="${commons.componentid}" />
+      <local name="download-page-head-xml" />
+      <local name="download-page-foot-xml" />
+      <echo level="info" message="*** loading download-page header file ***" />
 
-		<!-- Copy to either the Maven 1 or Maven 2 xdoc directory. -->
-		<antcall target="copy-to-xdoc-dir">
-			<param name="file.name" value="download_${commons.componentid}.xml" />
-		</antcall>
-	</target>
+      <!-- Load the header. -->
+      <loadresource encoding="UTF-8" property="download-page-head-xml">
+        <javaresource name="${toString:templates}/download-page-head.xml" />
+        <filterchain>
+          <replacetokens>
+            <token key="NAME" value="${toString:xdoc.project.name}" />
+          </replacetokens>
+        </filterchain>
+      </loadresource>
+      <echo encoding="UTF-8" message="${download-page-head-xml}" file="${toString:work.dir}/download_${commons.componentid}.xml" append="false" />
 
-  <target name="load-published-download-page" if="release.published" xmlns:if="ant:if">
-    <xdoc-property name="commons.dist.subdir" default="${commons.componentid}" />
-    <antcall target="load-download-page-head" />
-    <append-download-release release="commons.release" suffix="commons.binary.suffix" />
-    <append-download-release release="commons.release.2" if:set="commons.release.2.version" />
-    <append-download-release release="commons.release.3" if:set="commons.release.3.version" />
-    <append-download-release release="commons.release.4" if:set="commons.release.4.version" />
-    <antcall target="load-download-page-foot" />
-  </target>
+      <append-download-release release="commons.release" suffix="commons.binary.suffix" />
+      <append-download-release release="commons.release.2" if:set="commons.release.2.version" />
+      <append-download-release release="commons.release.3" if:set="commons.release.3.version" />
+      <append-download-release release="commons.release.4" if:set="commons.release.4.version" />
 
-  <target name="load-download-page-head">
-    <echo level="info" message="*** loading download-page header file ***" />
+      <echo level="info" message="*** loading download-page footer files ***" />
 
-    <!-- Load the header. -->
-    <loadresource encoding="UTF-8" property="download-page-head-xml">
-      <javaresource name="${commonsMojoXdocDir}/download-page-head.xml" />
-      <filterchain>
-        <replacetokens>
-          <token key="NAME" value="${xdoc.project.name}" />
-        </replacetokens>
-      </filterchain>
-    </loadresource>
-    <echo encoding="UTF-8" message="${download-page-head-xml}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="false" />
+      <!-- Load the footer. -->
+      <loadresource encoding="UTF-8" property="download-page-foot-xml">
+        <javaresource name="${toString:templates}/download-page-foot.xml" />
+        <filterchain>
+          <replacetokens>
+            <token key="DISTDIR" value="${toString:xdoc.commons.dist.subdir}" />
+          </replacetokens>
+        </filterchain>
+      </loadresource>
+      <echo encoding="UTF-8" message="${download-page-foot-xml}" file="${toString:work.dir}/download_${commons.componentid}.xml" append="true" />
+    </sequential>
+    <sequential unless:true="${commons.release.published}">
+      <copy encoding="UTF-8" tofile="${toString:work.dir}/download_${commons.componentid}.xml" overwrite="true">
+        <javaresource name="${toString:templates}/no-download-page-template.xml" />
+        <filterset recurse="false">
+          <filter token="NAME" value="${toString:xdoc.project.name}" />
+        </filterset>
+      </copy>
+    </sequential>
+    <copy-to-xdoc-dir file="download_${commons.componentid}.xml" />
   </target>
 
   <!-- The primary release uses commons.binary.suffix. Each alternative release has its own suffix. -->
@@ -429,81 +439,52 @@
       <xdoc-property name="@{release}.subdir" />
 
       <local name="description" />
-      <condition property="description" value=" ${xdoc.@{release}.desc}" else="">
-        <length string="${xdoc.@{release}.desc}" trim="true" when="greater" length="0" />
+      <condition property="description" value=" ${toString:xdoc.@{release}.desc}" else="">
+        <length string="${toString:xdoc.@{release}.desc}" trim="true" when="greater" length="0" />
       </condition>
       <local name="bindir" />
       <local name="srcdir" />
-      <condition property="bindir" value="binaries" else="${xdoc.@{release}.subdir}">
-        <equals arg1="${xdoc.@{release}.subdir}" arg2="" />
+      <condition property="bindir" value="binaries" else="${toString:xdoc.@{release}.subdir}">
+        <equals arg1="${toString:xdoc.@{release}.subdir}" arg2="" />
       </condition>
-      <condition property="srcdir" value="source" else="${xdoc.@{release}.subdir}">
-        <equals arg1="${xdoc.@{release}.subdir}" arg2="" />
+      <condition property="srcdir" value="source" else="${toString:xdoc.@{release}.subdir}">
+        <equals arg1="${toString:xdoc.@{release}.subdir}" arg2="" />
       </condition>
 
       <local name="download-page-body" />
       <loadresource encoding="UTF-8" property="download-page-body">
-        <javaresource name="${commonsMojoXdocDir}/download-page-body.xml" />
+        <javaresource name="${toString:templates}/download-page-body.xml" />
         <filterchain>
           <replacetokens>
-            <token key="NAME" value="${xdoc.project.name}" />
-            <token key="VERSION" value="${xdoc.@{release}.version}" />
+            <token key="NAME" value="${toString:xdoc.project.name}" />
+            <token key="VERSION" value="${toString:xdoc.@{release}.version}" />
             <token key="RELDESC" value="${description}" />
-            <token key="FINAL_NAME" value="${xdoc.@{release}.name}" />
-            <token key="BINARY-SUFFIX" value="${xdoc.@{suffix}}" />
-            <token key="DISTDIR" value="${xdoc.commons.dist.subdir}" />
+            <token key="FINAL_NAME" value="${toString:xdoc.@{release}.name}" />
+            <token key="BINARY-SUFFIX" value="${toString:xdoc.@{suffix}}" />
+            <token key="DISTDIR" value="${toString:xdoc.commons.dist.subdir}" />
             <token key="BINDIR" value="${bindir}" />
             <token key="SRCDIR" value="${srcdir}" />
-            <token key="HASHLC" value="${xdoc.@{release}.hash}" />
+            <token key="HASHLC" value="${toString:xdoc.@{release}.hash}" />
           </replacetokens>
         </filterchain>
       </loadresource>
-      <echo encoding="UTF-8" message="${download-page-body}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="true" />
+      <echo encoding="UTF-8" message="${download-page-body}" file="${toString:work.dir}/download_${commons.componentid}.xml" append="true" />
     </sequential>
   </macrodef>
 
-  <target name="load-download-page-foot">
-    <echo level="info" message="*** loading download-page footer files ***" />
-
-    <!-- Load the footer. -->
-    <loadresource encoding="UTF-8" property="download-page-foot-xml">
-      <javaresource name="${commonsMojoXdocDir}/download-page-foot.xml" />
-      <filterchain>
-        <replacetokens>
-          <token key="DISTDIR" value="${xdoc.commons.dist.subdir}" />
-        </replacetokens>
-      </filterchain>
-    </loadresource>
-    <echo encoding="UTF-8" message="${download-page-foot-xml}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="true" />
-  </target>
-
-  <target name="load-no-download-page-template" unless="release.published">
-    <copy encoding="UTF-8" tofile="${commonsMojoTempDir}/download_${commons.componentid}.xml" overwrite="true">
-      <javaresource name="${commonsMojoXdocDir}/no-download-page-template.xml" />
-      <filterset recurse="false">
-        <filter token="NAME" value="${xdoc.project.name}" />
-      </filterset>
-    </copy>
-  </target>
-
-  <target name="copy-to-xdoc-dir" xmlns:unless="ant:unless">
-    <!-- Default to the Maven 2 layout while preserving existing Maven 1 and dual layouts. -->
-    <available file="xdocs" type="dir" property="m1.xdocs.lib.present" />
-    <mkdir dir="src/site/xdoc" unless:set="m1.xdocs.lib.present" />
-    <available file="src/site/xdoc" type="dir" property="m2.xdocs.lib.present" />
-    <antcall target="copy-to-m1-xdoc-dir" />
-    <antcall target="copy-to-m2-xdoc-dir" />
-  </target>
-
-	<target name="copy-to-m1-xdoc-dir" if="m1.xdocs.lib.present">
-		<echo level="info" message="*** Copying ${file.name} to m1 xdocs dir ***" />
-    <copy encoding="UTF-8" file="${commonsMojoTempDir}/${file.name}" tofile="xdocs/${file.name}" overwrite="true" filtering="true" />
-	</target>
-
-	<target name="copy-to-m2-xdoc-dir" if="m2.xdocs.lib.present">
-		<echo level="info" message="*** Copying ${file.name} to m2 src/site/xdoc dir ***" />
-    <copy encoding="UTF-8" file="${commonsMojoTempDir}/${file.name}" tofile="src/site/xdoc/${file.name}" overwrite="true" filtering="true" />
-	</target>
+  <!-- Default to the Maven 2 layout while preserving existing Maven 1 and dual layouts. -->
+  <macrodef name="copy-to-xdoc-dir" xmlns:if="ant:if" xmlns:unless="ant:unless">
+    <attribute name="file" />
+    <sequential>
+      <local name="m1.xdocs.lib.present" />
+      <local name="m2.xdocs.lib.present" />
+      <available file="xdocs" type="dir" property="m1.xdocs.lib.present" />
+      <mkdir dir="src/site/xdoc" unless:set="m1.xdocs.lib.present" />
+      <available file="src/site/xdoc" type="dir" property="m2.xdocs.lib.present" />
+      <copy file="${toString:work.dir}/@{file}" todir="xdocs" overwrite="true" if:set="m1.xdocs.lib.present" />
+      <copy file="${toString:work.dir}/@{file}" todir="src/site/xdoc" overwrite="true" if:set="m2.xdocs.lib.present" />
+    </sequential>
+  </macrodef>
 
 	<!-- ========== Generate README.md file ================================ -->
 
@@ -512,10 +493,11 @@
     <require-value name="project.description" />
     <require-value name="project.groupId" />
     <require-value name="project.packaging" />
+    <local name="readme.plugin" />
     <condition property="readme.plugin">
       <equals arg1="${project.packaging}" arg2="maven-plugin" />
     </condition>
-    <sequential if:set="release.published" unless:set="readme.plugin">
+    <sequential if:true="${commons.release.published}" unless:set="readme.plugin">
       <validate-input name="commons.readme.artifactId" />
       <sequential if:set="commons.readme.artifactId">
         <fail message="Set commons.readme.artifactId to the Maven artifact ID of the published library.">
@@ -525,35 +507,49 @@
             </not>
           </condition>
         </fail>
-        <property name="readme.artifactId" value="${commons.readme.artifactId}" />
       </sequential>
     </sequential>
   </target>
 
   <target name="readme-md" depends="-validate-readme" description="Generate README.md." xmlns:if="ant:if">
 
-		<echo level="${level}" message="----- commons-build:readme-md - Parameters - START -----" />
-		<echo level="${level}" message="project.name              : ${project.name}" />
-		<echo level="${level}" message="project.artifactId        : ${project.artifactId}" />
-    <echo level="${level}" message="project.packaging         : ${project.packaging}" />
-		<echo level="${level}" message="project.groupId           : ${project.groupId}" />
-		<echo level="${level}" message="project.description       : ${project.description}" />
-    <echo level="${level}" message="JIRA project              : ${toString:jira.key}" />
-		<echo level="${level}" message="commons.release.version   : ${commons.release.version}" />
-		<echo level="${level}" message="commons.componentid       : ${commons.componentid}" />
-		<echo level="${level}" message="----- commons-build:readme-md - Parameters - END   -----" />
+    <echo level="info" message="----- commons-build:readme-md - Parameters - START -----" />
+    <echo level="info" message="project.name              : ${project.name}" />
+    <echo level="info" message="project.artifactId        : ${project.artifactId}" />
+    <echo level="info" message="project.packaging         : ${project.packaging}" />
+    <echo level="info" message="project.groupId           : ${project.groupId}" />
+    <echo level="info" message="project.description       : ${project.description}" />
+    <echo level="info" message="JIRA project              : ${toString:jira.key}" />
+    <echo level="info" message="commons.release.version   : ${commons.release.version}" />
+    <echo level="info" message="commons.componentid       : ${commons.componentid}" />
+    <echo level="info" message="----- commons-build:readme-md - Parameters - END   -----" />
 
 		<echo level="info" message="*** Generating ${project.name} README.md ***" />
 
 		<!-- Create a temporary directory for the template files. -->
-		<mkdir dir="${commonsMojoTempDir}" />
+    <mkdir dir="${toString:work.dir}" />
+
+    <!-- Keep derived settings local even when Maven passes command-line properties with the same names. -->
+    <local name="readme.plugin" />
+    <local name="readme.artifactId" />
+    <local name="readme.useProjectUrl" />
+    <local name="readme.site" />
+    <local name="readme.omit" />
+    <local name="readme.omit.packaging" />
+    <local name="readme-md" />
+    <condition property="readme.plugin">
+      <equals arg1="${project.packaging}" arg2="maven-plugin" />
+    </condition>
+    <sequential xmlns:unless="ant:unless" if:true="${commons.release.published}" unless:set="readme.plugin">
+      <property name="readme.artifactId" value="${commons.readme.artifactId}" if:set="commons.readme.artifactId" />
+    </sequential>
 
     <!-- Maven appends the artifact ID to the Commons Parent URL when the component omits its own URL. -->
     <condition property="readme.useProjectUrl">
       <and>
         <isset property="project.url" />
         <or>
-          <isset property="project.originalModel.url" />
+          <isreference refid="project.originalModel.url" />
           <not>
             <matches string="${project.url}" pattern="\Ahttps?://commons\.apache\.org/proper/commons-parent(/.*)?\z" />
           </not>
@@ -577,7 +573,7 @@
 
     <!-- Drop the inapplicable blocks and the remaining markers before substituting POM values. -->
     <condition property="readme.omit" value="UNPUBLISHED" else="PUBLISHED">
-      <isset property="release.published" />
+      <istrue value="${commons.release.published}" />
     </condition>
     <!-- A parent POM has no library JAR. Keep the existing -project convention for components such as VFS. -->
     <condition property="readme.omit.packaging" value="LIBRARY|PLUGIN|CENTRAL">
@@ -591,7 +587,7 @@
       <isset property="readme.plugin" />
     </condition>
     <loadresource encoding="UTF-8" property="readme-md">
-      <javaresource name="${commonsMojoXdocDir}/readme-md-template.md" />
+      <javaresource name="${toString:templates}/readme-md-template.md" />
       <filterchain refid="markdown.instructions" />
       <filterchain>
         <tokenfilter>
@@ -602,7 +598,7 @@
         </tokenfilter>
       </filterchain>
     </loadresource>
-    <echo encoding="UTF-8" message="${readme-md}" file="${commonsMojoTempDir}/readme-md-template.md" append="false" />
+    <echo encoding="UTF-8" message="${readme-md}" file="${toString:work.dir}/readme-md-template.md" append="false" />
 
     <!-- An explicit library ID takes precedence. Plugins use the full project artifact ID. -->
     <loadresource encoding="UTF-8" property="readme.artifactId" xmlns:unless="ant:unless" unless:set="readme.artifactId">
@@ -616,7 +612,7 @@
     </loadresource>
 
 		<!-- Copy the readme-md template, filtering to replace properties. -->
-    <copy encoding="UTF-8" file="${commonsMojoTempDir}/readme-md-template.md" tofile="README.md" overwrite="true">
+    <copy encoding="UTF-8" file="${toString:work.dir}/readme-md-template.md" tofile="README.md" overwrite="true">
       <filterset recurse="false">
         <filter token="NAME" value="${project.name}" />
         <filter token="ARTIFACTID" value="${project.artifactId}" />
@@ -636,51 +632,20 @@
 
   <target name="-validate-notice" depends="-validate-project">
     <validate-input name="project.inceptionYear" />
-    <fail message="Set project.inceptionYear to a four-digit year.">
-      <condition>
-        <not>
-          <matches string="${project.inceptionYear}" pattern="\A[0-9]{4}\z" />
-        </not>
-      </condition>
-    </fail>
+    <validate-input name="commons.notice.overwrite" />
+    <local name="notice.template" />
+    <loadresource encoding="UTF-8" property="notice.template">
+      <javaresource name="${toString:templates}/notice-txt-template.txt" />
+    </loadresource>
+    <prepare-notice template="${notice.template}" />
   </target>
 
   <target name="notice-txt" depends="-validate-notice" description="Generate NOTICE.txt.">
-
-		<echo level="${level}" message="----- commons-build:notice-txt - Parameters - START -----" />
-		<echo level="${level}" message="project.name              : ${project.name}" />
-		<echo level="${level}" message="project.inceptionYear     : ${project.inceptionYear}" />
-		<echo level="${level}" message="----- commons-build:notice-txt - Parameters - END   -----" />
-
-    <tstamp>
-      <format property="commons.currentYear" pattern="yyyy" />
-    </tstamp>
-    <condition property="commons.copyrightYears" value="${commons.currentYear}" else="${project.inceptionYear}-${commons.currentYear}">
-      <equals arg1="${project.inceptionYear}" arg2="${commons.currentYear}" />
-    </condition>
-
-    <echo level="${level}" message="commons.currentYear       : ${commons.currentYear}" />
-    <echo level="${level}" message="commons.copyrightYears    : ${commons.copyrightYears}" />
-		<echo level="info" message="*** Generating ${project.name} NOTICE.txt ***" />
-
-		<!-- Create a temporary directory for the template files. -->
-		<mkdir dir="${commonsMojoTempDir}" />
-
-		<!-- Load the notice-txt template from the mojo resources into the temporary directory. -->
-    <loadresource encoding="UTF-8" property="notice-txt">
-			<javaresource name="${commonsMojoXdocDir}/notice-txt-template.txt" />
-		</loadresource>
-    <echo encoding="UTF-8" message="${notice-txt}" file="${commonsMojoTempDir}/notice-txt-template.txt" append="false" />
-
-		<!-- Copy the notice-txt template, filtering to replace properties. -->
-    <copy encoding="UTF-8" file="${commonsMojoTempDir}/notice-txt-template.txt" tofile="NOTICE.txt" overwrite="true">
-      <filterset recurse="false">
-        <filter token="NAME" value="${project.name}" />
-        <filter token="COPYRIGHTYEARS" value="${commons.copyrightYears}" />
-      </filterset>
-		</copy>
-
-	</target>
+    <echo level="info" message="*** Generating ${project.name} NOTICE.txt ***" />
+    <!-- Replace the directory entry so updating NOTICE.txt also preserves a hard-linked NOTICE. -->
+    <echo encoding="UTF-8" message="${toString:notice.text}" file="${toString:work.dir}/NOTICE.txt" />
+    <move file="${toString:work.dir}/NOTICE.txt" tofile="NOTICE.txt" overwrite="true" />
+  </target>
 
 	<!-- ========== Generate CONTRIBUTING.md file ================================ -->
 
@@ -690,27 +655,29 @@
 
   <target name="contributing-md" depends="-validate-branch, -markdown-jira" description="Generate CONTRIBUTING.md.">
 
-    <echo level="${level}" message="----- commons-build:contributing-md - Parameters - START -----" />
-		<echo level="${level}" message="project.name              : ${project.name}" />
-		<echo level="${level}" message="project.artifactId        : ${project.artifactId}" />
-    <echo level="${level}" message="JIRA project              : ${toString:jira.key}" />
-		<echo level="${level}" message="commons.componentid       : ${commons.componentid}" />
-    <echo level="${level}" message="commons.main.branch       : ${commons.main.branch}" />
-    <echo level="${level}" message="----- commons-build:contributing-md - Parameters - END   -----" />
+    <echo level="info" message="----- commons-build:contributing-md - Parameters - START -----" />
+    <echo level="info" message="project.name              : ${project.name}" />
+    <echo level="info" message="project.artifactId        : ${project.artifactId}" />
+    <echo level="info" message="JIRA project              : ${toString:jira.key}" />
+    <echo level="info" message="commons.componentid       : ${commons.componentid}" />
+    <echo level="info" message="commons.main.branch       : ${commons.main.branch}" />
+    <echo level="info" message="----- commons-build:contributing-md - Parameters - END   -----" />
 
 		<echo level="info" message="*** Generating ${project.name} CONTRIBUTING.md ***" />
 
 		<!-- Create a temporary directory for the template files. -->
-		<mkdir dir="${commonsMojoTempDir}" />
+    <mkdir dir="${toString:work.dir}" />
 
 		<!-- Load the contributing-md template from the mojo resources into the temporary directory. -->
+    <local name="contributing-md" />
     <loadresource encoding="UTF-8" property="contributing-md">
-			<javaresource name="${commonsMojoXdocDir}/contributing-md-template.md" />
+      <javaresource name="${toString:templates}/contributing-md-template.md" />
       <filterchain refid="markdown.instructions" />
 		</loadresource>
-    <echo encoding="UTF-8" message="${contributing-md}" file="${commonsMojoTempDir}/contributing-md-template.md" append="false" />
+    <echo encoding="UTF-8" message="${contributing-md}" file="${toString:work.dir}/contributing-md-template.md" append="false" />
 
 		<!-- Remove "-project" from multi-module artifact IDs without using ant-contrib. -->
+    <local name="tmp.artifactId" />
     <loadresource encoding="UTF-8" property="tmp.artifactId">
       <string value="${project.artifactId}" encoding="UTF-8" />
 			<filterchain>
@@ -722,7 +689,7 @@
 		</loadresource>
 
 		<!-- Copy the contributing-md template, filtering to replace properties. -->
-    <copy encoding="UTF-8" file="${commonsMojoTempDir}/contributing-md-template.md" tofile="CONTRIBUTING.md" overwrite="true">
+    <copy encoding="UTF-8" file="${toString:work.dir}/contributing-md-template.md" tofile="CONTRIBUTING.md" overwrite="true">
       <filterset recurse="false">
         <filter token="NAME" value="${project.name}" />
         <filter token="ARTIFACTID" value="${project.artifactId}" />

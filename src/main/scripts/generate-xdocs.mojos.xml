@@ -89,16 +89,6 @@
                   <description>The published library artifact ID for the README badges and dependency example. Ignored for Maven plugins and unpublished components.</description>
                 </parameter>
                 <parameter>
-                  <name>project.originalModel.url</name>
-                  <property>project.originalModel.url</property>
-                  <required>false</required>
-                  <readonly>true</readonly>
-                  <defaultValue>${project.originalModel.url}</defaultValue>
-                  <type>java.lang.String</type>
-                  <since>1.17.0</since>
-                  <description>The URL declared in the component POM before Maven applies inheritance.</description>
-                </parameter>
-                <parameter>
                     <name>project.url</name>
                     <property>project.url</property>
                     <required>false</required>
@@ -115,7 +105,18 @@
                     <readonly>true</readonly>
                     <expression>${project.inceptionYear}</expression>
                     <type>java.lang.String</type>
-                    <description>The inception year of the project currently being built.</description>
+                    <description>The four-digit project inception year, from 0001 through the current year.</description>
+                </parameter>
+                <parameter>
+                    <name>commons.notice.overwrite</name>
+                    <property>commons.notice.overwrite</property>
+                    <required>false</required>
+                    <readonly>false</readonly>
+                    <expression>${commons.notice.overwrite}</expression>
+                    <defaultValue>false</defaultValue>
+                    <type>java.lang.Boolean</type>
+                    <since>1.17.0</since>
+                    <description>Allow replacing an unrecognized notice or preferring NOTICE.txt when attributions conflict.</description>
                 </parameter>
                 <parameter>
                     <name>commons.jira.id</name>
@@ -460,16 +461,6 @@
                   <description>The published library artifact ID for the README badges and dependency example. Ignored for Maven plugins and unpublished components.</description>
                 </parameter>
                 <parameter>
-                  <name>project.originalModel.url</name>
-                  <property>project.originalModel.url</property>
-                  <required>false</required>
-                  <readonly>true</readonly>
-                  <defaultValue>${project.originalModel.url}</defaultValue>
-                  <type>java.lang.String</type>
-                  <since>1.17.0</since>
-                  <description>The URL declared in the component POM before Maven applies inheritance.</description>
-                </parameter>
-                <parameter>
                     <name>project.url</name>
                     <property>project.url</property>
                     <required>false</required>
@@ -486,7 +477,18 @@
                     <readonly>true</readonly>
                     <expression>${project.inceptionYear}</expression>
                     <type>java.lang.String</type>
-                    <description>The inception year of the project currently being built.</description>
+                    <description>The four-digit project inception year, from 0001 through the current year.</description>
+                </parameter>
+                <parameter>
+                    <name>commons.notice.overwrite</name>
+                    <property>commons.notice.overwrite</property>
+                    <required>false</required>
+                    <readonly>false</readonly>
+                    <expression>${commons.notice.overwrite}</expression>
+                    <defaultValue>false</defaultValue>
+                    <type>java.lang.Boolean</type>
+                    <since>1.17.0</since>
+                    <description>Allow replacing an unrecognized notice or preferring NOTICE.txt when attributions conflict.</description>
                 </parameter>
                 <parameter>
                     <name>commons.componentid</name>
@@ -1181,16 +1183,6 @@
                   <description>The published library artifact ID for the README badges and dependency example. Ignored for Maven plugins and unpublished components.</description>
                 </parameter>
                 <parameter>
-                  <name>project.originalModel.url</name>
-                  <property>project.originalModel.url</property>
-                  <required>false</required>
-                  <readonly>true</readonly>
-                  <defaultValue>${project.originalModel.url}</defaultValue>
-                  <type>java.lang.String</type>
-                  <since>1.17.0</since>
-                  <description>The URL declared in the component POM before Maven applies inheritance.</description>
-                </parameter>
-                <parameter>
                     <name>project.url</name>
                     <property>project.url</property>
                     <required>false</required>
@@ -1272,7 +1264,18 @@
                     <readonly>true</readonly>
                     <expression>${project.inceptionYear}</expression>
                     <type>java.lang.String</type>
-                    <description>The inception year of the project currently being built.</description>
+                    <description>The four-digit project inception year, from 0001 through the current year.</description>
+                </parameter>
+                <parameter>
+                    <name>commons.notice.overwrite</name>
+                    <property>commons.notice.overwrite</property>
+                    <required>false</required>
+                    <readonly>false</readonly>
+                    <expression>${commons.notice.overwrite}</expression>
+                    <defaultValue>false</defaultValue>
+                    <type>java.lang.Boolean</type>
+                    <since>1.17.0</since>
+                    <description>Allow replacing an unrecognized notice or preferring NOTICE.txt when attributions conflict.</description>
                 </parameter>
             </parameters>
         </mojo>

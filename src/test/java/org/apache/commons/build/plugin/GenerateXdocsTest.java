@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.abort;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -27,6 +28,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Year;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.xpath.XPath;
@@ -49,10 +51,18 @@ import org.w3c.dom.NodeList;
  */
 class GenerateXdocsTest {
 
+    private static final String[] DOCUMENTS = { "README.md", "CONTRIBUTING.md", "NOTICE.txt", "src/site/xdoc/download_sample.xml",
+            "src/site/xdoc/issue-tracking.xml", "src/site/xdoc/mail-lists.xml" };
+
+    private static final String OLD_NOTICE = "Old Project\r\nCopyright 2001-2025 The Apache Software Foundation.\r\n\r\n"
+            + "This product includes software developed at\r\nThe Apache Software Foundation (http://www.apache.org/).\r\n";
+
+    private static final String ATTRIBUTION = "\r\nCafé © Ω\r\nKeep @NAME@, @COPYRIGHTYEARS@ and ${project.name} unchanged.";
+
     @TempDir
     Path directory;
 
-    private final Project project = new Project();
+    private Project project;
 
     private static void assertSiteLinks(final String readme, final String site) {
         assertTrue(readme.contains("homepage](" + site + ")"));
@@ -63,19 +73,41 @@ class GenerateXdocsTest {
     private void assertInvalidInput(final String goal, final String property, final String value) throws IOException {
         project.setProperty("commons.jira.id", "SAMPLE");
         project.setProperty("commons.jira.pid", "456");
-        final String[] files = { "README.md", "CONTRIBUTING.md", "NOTICE.txt", "src/site/xdoc/download_sample.xml", "src/site/xdoc/issue-tracking.xml",
-                "src/site/xdoc/mail-lists.xml" };
+        project.setProperty(property, value);
+        assertNoDocumentsChanged(goal, property);
+    }
+
+    private void assertNoDocumentsChanged(final String goal, final String expectedMessage) throws IOException {
         Files.createDirectories(directory.resolve("src/site/xdoc"));
-        for (final String file : files) {
+        for (final String file : DOCUMENTS) {
             Files.write(directory.resolve(file), "original".getBytes(StandardCharsets.UTF_8));
         }
-        project.setProperty(property, value);
         final BuildException error = assertThrows(BuildException.class, () -> project.executeTarget(goal));
-        assertTrue(error.getMessage().contains(property), error::getMessage);
-        for (final String file : files) {
+        assertTrue(error.getMessage().contains(expectedMessage), error::getMessage);
+        for (final String file : DOCUMENTS) {
             assertEquals("original", read(file), file);
         }
         assertFalse(Files.exists(directory.resolve("target")));
+    }
+
+    private Project createProject() {
+        final Project ant = new Project();
+        ant.init();
+        ant.setUserProperty("basedir", directory.toString());
+        ProjectHelper.configureProject(ant, directory.resolve("build.xml").toFile());
+        ant.setProperty("project.name", "Sample & Co");
+        ant.setProperty("project.artifactId", "commons-sample");
+        ant.setProperty("project.groupId", "org.apache.commons");
+        ant.setProperty("project.packaging", "jar");
+        ant.setProperty("project.description", "Sample project");
+        ant.setProperty("project.inceptionYear", "2000");
+        ant.setProperty("commons.componentid", "sample");
+        ant.setProperty("commons.jira.componentid", "123");
+        ant.setProperty("commons.main.branch", "master");
+        ant.setProperty("commons.release.published", "TrUe");
+        ant.setProperty("commons.release.version", "1.0");
+        ant.setProperty("commons.release.name", "sample-1.0");
+        return ant;
     }
 
     private String generateReadme() throws IOException {
@@ -97,21 +129,7 @@ class GenerateXdocsTest {
         try (InputStream input = getClass().getResourceAsStream("/generate-xdocs.build.xml")) {
             Files.copy(input, script);
         }
-        project.init();
-        project.setUserProperty("basedir", directory.toString());
-        ProjectHelper.configureProject(project, script.toFile());
-        project.setProperty("project.name", "Sample & Co");
-        project.setProperty("project.artifactId", "commons-sample");
-        project.setProperty("project.groupId", "org.apache.commons");
-        project.setProperty("project.packaging", "jar");
-        project.setProperty("project.description", "Sample project");
-        project.setProperty("project.inceptionYear", "2000");
-        project.setProperty("commons.componentid", "sample");
-        project.setProperty("commons.jira.componentid", "123");
-        project.setProperty("commons.main.branch", "master");
-        project.setProperty("commons.release.published", "TrUe");
-        project.setProperty("commons.release.version", "1.0");
-        project.setProperty("commons.release.name", "sample-1.0");
+        project = createProject();
     }
 
     @ParameterizedTest
@@ -241,9 +259,58 @@ class GenerateXdocsTest {
     @Test
     void testExplicitCommonsParentSite() throws IOException {
         final String site = "https://commons.apache.org/proper/commons-parent/custom";
-        project.setProperty("project.originalModel.url", site + "/");
+        project.addReference("project.originalModel.url", site + "/");
         project.setProperty("project.url", site + "/");
         assertSiteLinks(generateReadme(), site);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "notice-txt", "all", "all-sandbox" })
+    void testFutureInceptionYear(final String goal) throws IOException {
+        assertInvalidInput(goal, "project.inceptionYear", Year.now().plusYears(1).toString());
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "all, true, jar", "all, true, maven-plugin", "all, false, pom", "all-sandbox, true, pom", "all-sandbox, false, jar" })
+    void testInternalPropertiesCannotChangeDocuments(final String goal, final String published, final String packaging) throws Exception {
+        final Project baseline = createProject();
+        for (final Project ant : new Project[] { baseline, project }) {
+            ant.setProperty("commons.jira.id", "SAMPLE");
+            ant.setProperty("commons.jira.pid", "456");
+            ant.setProperty("commons.release.published", published);
+            ant.setProperty("commons.release.2.version", "0.9");
+            ant.setProperty("commons.release.2.name", "sample-0.9");
+            ant.setProperty("project.packaging", packaging);
+            ant.setProperty("project.url", "https://commons.apache.org/proper/commons-parent/commons-sample/");
+        }
+        baseline.executeTarget(goal);
+        final String[] expected = new String[DOCUMENTS.length];
+        for (int i = 0; i < DOCUMENTS.length; i++) {
+            expected[i] = read(DOCUMENTS[i]);
+            Files.delete(directory.resolve(DOCUMENTS[i]));
+        }
+        project.setUserProperty("release.published", "false");
+        project.setUserProperty("readme.plugin", "false");
+        project.setUserProperty("project.originalModel.url", "https://example.org");
+        project.setUserProperty("level", "2");
+        project.setUserProperty("commonsMojoXdocDir", "other-templates");
+        project.setUserProperty("commonsMojoTempDir", "other-directory");
+        for (final String name : new String[] { "readme.artifactId", "readme.site", "readme.useProjectUrl", "readme.omit", "readme.omit.packaging",
+                "readme-md", "contributing-md", "xdoc.project.name", "xdoc.value", "xdoc.escaped", "xdoc.commons.componentid", "xdoc.commons.jira.pid",
+                "xdoc.commons.jira.componentid", "xdoc.commons.release.version", "xdoc.commons.release.2.name", "xdoc.commons.release.2.desc",
+                "xdoc.commons.dist.subdir", "download-page-head-xml", "download-page-body", "download-page-foot-xml", "mailinglists-xml", "issuetracking-xml",
+                "sandbox-issuetracking-xml", "notice.template", "notice.text", "commons.currentYear", "commons.copyrightYears", "file.name" }) {
+            project.setUserProperty(name, "A & B");
+        }
+        project.executeTarget(goal);
+        assertFalse(Files.exists(directory.resolve("other-directory")));
+        for (int i = 0; i < DOCUMENTS.length; i++) {
+            final String file = DOCUMENTS[i];
+            assertEquals(expected[i], read(file), file);
+            if (file.endsWith(".xml")) {
+                DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(directory.resolve(file).toFile());
+            }
+        }
     }
 
     @ParameterizedTest
@@ -254,7 +321,7 @@ class GenerateXdocsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "20", "2025-2026", "202A", "2026\n" })
+    @ValueSource(strings = { "0000", "20", "2025-2026", "202A", "2026\n" })
     void testInvalidInceptionYear(final String year) {
         project.setProperty("project.inceptionYear", year);
         final BuildException error = assertThrows(BuildException.class, () -> project.executeTarget("notice-txt"));
@@ -291,6 +358,11 @@ class GenerateXdocsTest {
     @Test
     void testInvalidJiraProjectIdStandalone() throws IOException {
         assertInvalidInput("jira-page", "commons.jira.pid", "????");
+    }
+
+    @Test
+    void testInvalidNoticeOverwrite() throws IOException {
+        assertInvalidInput("all", "commons.notice.overwrite", "yes");
     }
 
     @ParameterizedTest
@@ -364,6 +436,149 @@ class GenerateXdocsTest {
         assertTrue(error.getMessage().contains("commons.jira.pid"), error::getMessage);
         assertFalse(Files.exists(directory.resolve("src")));
         assertFalse(Files.exists(directory.resolve("CONTRIBUTING.md")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "NOTICE.txt", "NOTICE" })
+    void testNoticeAttribution(final String file) throws IOException {
+        final String old = OLD_NOTICE + ATTRIBUTION;
+        Files.write(directory.resolve(file), old.getBytes(StandardCharsets.UTF_8));
+        project.executeTarget("notice-txt");
+        final String updated = read("NOTICE.txt");
+        assertTrue(updated.replace("\r\n", "\n").startsWith("Sample & Co\nCopyright 2000-" + Year.now() + " The Apache Software Foundation"));
+        assertTrue(updated.endsWith(ATTRIBUTION));
+        createProject().executeTarget("notice-txt");
+        assertEquals(updated, read("NOTICE.txt"));
+        if ("NOTICE".equals(file)) {
+            assertEquals(old, read(file));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "NOTICE", "NOTICE.txt" })
+    void testNoticeBlankAttribution(final String file) throws IOException {
+        createProject().executeTarget("notice-txt");
+        final String expected = read("NOTICE.txt");
+        final String old = OLD_NOTICE + "\r\n";
+        Files.write(directory.resolve(file), old.getBytes(StandardCharsets.UTF_8));
+        project.executeTarget("notice-txt");
+        assertEquals(expected, read("NOTICE.txt"));
+        if ("NOTICE".equals(file)) {
+            assertEquals(old, read(file));
+        }
+    }
+
+    @Test
+    void testNoticeConflictingAttributions() throws IOException {
+        final String preferred = OLD_NOTICE + ATTRIBUTION;
+        final String legacy = OLD_NOTICE + "\nOther credit";
+        Files.write(directory.resolve("NOTICE.txt"), preferred.getBytes(StandardCharsets.UTF_8));
+        Files.write(directory.resolve("NOTICE"), legacy.getBytes(StandardCharsets.UTF_8));
+        final BuildException failure = assertThrows(BuildException.class, () -> project.executeTarget("notice-txt"));
+        assertTrue(failure.getMessage().contains("commons.notice.overwrite"), failure::getMessage);
+        assertEquals(preferred, read("NOTICE.txt"));
+        final Project overwrite = createProject();
+        overwrite.setUserProperty("commons.notice.overwrite", "true");
+        overwrite.executeTarget("notice-txt");
+        assertTrue(read("NOTICE.txt").endsWith(ATTRIBUTION));
+        assertEquals(legacy, read("NOTICE"));
+    }
+
+    @Test
+    void testNoticeCurrentYear() throws IOException {
+        final String year = Year.now().toString();
+        project.setProperty("project.inceptionYear", year);
+        project.executeTarget("notice-txt");
+        assertTrue(read("NOTICE.txt").contains("Copyright " + year + " The Apache Software Foundation"));
+    }
+
+    @Test
+    void testNoticeFirstYear() throws IOException {
+        project.setProperty("project.inceptionYear", "0001");
+        project.executeTarget("notice-txt");
+        assertTrue(read("NOTICE.txt").contains("Copyright 0001-" + Year.now() + " The Apache Software Foundation"));
+    }
+
+    @Test
+    void testNoticeHardLink() throws IOException {
+        final String old = OLD_NOTICE + ATTRIBUTION;
+        final Path legacy = Files.write(directory.resolve("NOTICE"), old.getBytes(StandardCharsets.UTF_8));
+        try {
+            Files.createLink(directory.resolve("NOTICE.txt"), legacy);
+        } catch (final UnsupportedOperationException ex) {
+            abort("This file system does not support hard links.");
+        }
+        project.executeTarget("notice-txt");
+        assertEquals(old, read("NOTICE"));
+        assertTrue(read("NOTICE.txt").startsWith("Sample & Co"));
+        assertTrue(read("NOTICE.txt").endsWith(ATTRIBUTION));
+    }
+
+    @Test
+    void testNoticeInvalidEncoding() throws IOException {
+        final Path file = directory.resolve("NOTICE");
+        Files.write(file, new byte[] { (byte) 0xFF });
+        final BuildException failure = assertThrows(BuildException.class, () -> project.executeTarget("notice-txt"));
+        assertTrue(failure.getMessage().contains("UTF-8"), failure::getMessage);
+        assertFalse(Files.exists(directory.resolve("NOTICE.txt")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", "\t\u00a0\u2003\r\n" })
+    void testNoticeLegacyAttributionWithStandardTextFile(final String blank) throws IOException {
+        Files.write(directory.resolve("NOTICE.txt"), (OLD_NOTICE + blank).getBytes(StandardCharsets.UTF_8));
+        Files.write(directory.resolve("NOTICE"), (OLD_NOTICE + ATTRIBUTION).getBytes(StandardCharsets.UTF_8));
+        project.executeTarget("notice-txt");
+        assertTrue(read("NOTICE.txt").endsWith(ATTRIBUTION));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "Sample\n Company", "Sample  \r\n\tCompany", "Sample\rCompany" })
+    void testNoticeMultilineName(final String name) throws IOException {
+        Files.write(directory.resolve("NOTICE.txt"), (OLD_NOTICE + ATTRIBUTION).getBytes(StandardCharsets.UTF_8));
+        project.setProperty("project.name", name);
+        project.executeTarget("notice-txt");
+        final String notice = read("NOTICE.txt");
+        assertTrue(notice.replace("\r\n", "\n").startsWith("Sample Company\nCopyright "));
+        assertTrue(notice.endsWith(ATTRIBUTION));
+        final Project rerun = createProject();
+        rerun.setProperty("project.name", name);
+        rerun.executeTarget("notice-txt");
+        assertEquals(notice, read("NOTICE.txt"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "NOTICE", "NOTICE.txt" })
+    void testNoticeOverwrite(final String file) throws IOException {
+        Files.write(directory.resolve(file), "Custom notice".getBytes(StandardCharsets.UTF_8));
+        project.setUserProperty("commons.notice.overwrite", "TrUe");
+        project.executeTarget("notice-txt");
+        assertTrue(read("NOTICE.txt").startsWith("Sample & Co"));
+        if ("NOTICE".equals(file)) {
+            assertEquals("Custom notice", read(file));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "notice-txt", "all", "all-sandbox" })
+    void testNoticeUnrecognizedHeader(final String goal) throws IOException {
+        project.setProperty("commons.jira.id", "SAMPLE");
+        project.setProperty("commons.jira.pid", "456");
+        assertNoDocumentsChanged(goal, "commons.notice.overwrite");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "notice-txt", "all", "all-sandbox" })
+    void testNoticeUnrecognizedLegacyHeader(final String goal) throws IOException {
+        Files.write(directory.resolve("NOTICE"), "Custom notice".getBytes(StandardCharsets.UTF_8));
+        project.setProperty("commons.jira.id", "SAMPLE");
+        project.setProperty("commons.jira.pid", "456");
+        assertThrows(BuildException.class, () -> project.executeTarget(goal));
+        assertEquals("Custom notice", read("NOTICE"));
+        for (final String file : DOCUMENTS) {
+            assertFalse(Files.exists(directory.resolve(file)), file);
+        }
+        assertFalse(Files.exists(directory.resolve("target")));
     }
 
     @ParameterizedTest

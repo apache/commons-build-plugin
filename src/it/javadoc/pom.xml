@@ -28,6 +28,7 @@
   <version>1.0-SNAPSHOT</version>
   <name>Apache Commons Javadoc Sample</name>
   <description>Verify the project files in the Javadoc JAR.</description>
+  <inceptionYear>2001</inceptionYear>
   <properties>
     <notice.file>NOTICE.txt</notice.file>
   </properties>
@@ -45,7 +46,13 @@
                 <echo file="LICENSE.txt">Sample license</echo>
                 <echo file="NOTICE.txt">Sample notice</echo>
                 <echo file="LICENSE">Alternate license</echo>
-                <echo file="NOTICE">Alternate notice</echo>
+                <echo file="NOTICE" encoding="UTF-8">Previous name
+Copyright 2001 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (https://www.apache.org/).
+
+Additional attribution</echo>
                 <!-- A previous build can leave newer copies with stale content in either directory. -->
                 <echo file="${project.build.directory}/reports/apidocs/META-INF/LICENSE.txt">Stale license</echo>
                 <echo file="${project.build.directory}/apidocs/META-INF/NOTICE.txt">Stale notice</echo>
@@ -56,7 +63,31 @@
             <id>remove-notice-txt</id>
             <configuration>
               <target>
+                <loadfile property="custom.notice" srcFile="NOTICE.txt" encoding="UTF-8"/>
+                <fail message="The failed notice-txt invocation changed NOTICE.txt.">
+                  <condition>
+                    <not><equals arg1="${custom.notice}" arg2="Sample notice"/></not>
+                  </condition>
+                </fail>
                 <delete file="NOTICE.txt"/>
+              </target>
+            </configuration>
+          </execution>
+          <execution>
+            <id>check-attribution</id>
+            <configuration>
+              <target>
+                <loadfile property="generated.notice" srcFile="NOTICE.txt" encoding="UTF-8"/>
+                <fail message="Expected an updated header and the original attribution from NOTICE.">
+                  <condition>
+                    <not>
+                      <and>
+                        <contains string="${generated.notice}" substring="${project.name}"/>
+                        <contains string="${generated.notice}" substring="Additional attribution"/>
+                      </and>
+                    </not>
+                  </condition>
+                </fail>
               </target>
             </configuration>
           </execution>

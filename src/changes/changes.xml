@@ -42,7 +42,13 @@
  component ID in commons.jira.pid. If you have only the project key,
  you can run readme-md and download-page without the numeric ID.
  The all-sandbox and sandbox-jira-page goals require a numeric
- commons.jira.componentid.">
+ commons.jira.componentid.
+
+  The notice-txt, all, and all-sandbox goals require a four-digit
+ inception year from 0001 through the current year. They preserve
+ attribution after the standard Apache header in NOTICE.txt or NOTICE.
+ Generation stops for unrecognized headers or conflicting attributions.
+ Review both files before using -Dcommons.notice.overwrite=true.">
       <!-- FIX -->
       <action type="fix" dev="ggregory" due-to="Alan Graham, Gary Gregory">Update OpenSSF badge link in readme-md-template.md (#425).</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Run Maven verify before site in the generated README's JaCoCo command so reports can use the packaged JAR.</action>
@@ -76,6 +82,11 @@
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Prefer LICENSE.txt and NOTICE.txt independently over LICENSE and NOTICE and remove stale copies from both Javadoc output directories.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Reject malformed JIRA project keys before generating issue tracking pages or Markdown files.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Preserve literal template tokens in project values when generating README.md, CONTRIBUTING.md, and NOTICE.txt.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Preserve third-party attribution from NOTICE.txt or NOTICE when generating NOTICE.txt, including for Javadoc packaging. Ignore whitespace-only text after the header.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Prevent unrelated Maven properties from changing the publication status, packaging, artifact ID, or site in generated documents.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Keep Maven properties from replacing validated and XML-escaped values in generated XDOC pages.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Reject inception year 0000 and future years before generating documents.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Prevent an unrelated level property from causing document generation to fail during Ant logging.</action>
       <!-- ADD -->
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.main.branch property when generating CONTRIBUTING.md, defaulting to master.</action>
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.release.published property when generating README.md and download pages for components awaiting their first release.</action>

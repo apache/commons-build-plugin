@@ -29,12 +29,19 @@
   <packaging>pom</packaging>
   <name>Apache Commons Sample</name>
   <description>Check the distribution names after plugin configuration overrides the release versions.</description>
+  <!-- An explicitly declared URL can have the same prefix as the default inherited from Commons Parent. -->
+  <url>https://commons.apache.org/proper/commons-parent/${project.artifactId}/</url>
   <inceptionYear>2026</inceptionYear>
   <properties>
     <commons.componentid>sample</commons.componentid>
     <commons.jira.id>SAMPLE</commons.jira.id>
     <commons.jira.pid>1234</commons.jira.pid>
     <commons.readme.artifactId>commons-sample-core</commons.readme.artifactId>
+    <!-- Internal Ant names in the POM must not override the validated document inputs. -->
+    <readme.plugin>false</readme.plugin>
+    <readme.artifactId>other</readme.artifactId>
+    <xdoc.commons.release.name>incorrect</xdoc.commons.release.name>
+    <xdoc.commons.release.2.name>incorrect</xdoc.commons.release.2.name>
   </properties>
   <build>
     <plugins>
@@ -62,11 +69,12 @@
               <target>
                 <loadfile property="page" srcFile="src/site/xdoc/download_sample.xml" encoding="UTF-8"/>
                 <loadfile property="readme" srcFile="README.md" encoding="UTF-8"/>
-                <fail message="Expected the configured README library, release versions, and legacy distribution name.">
+                <fail message="Expected the declared site URL, configured README library, release versions, and legacy distribution name.">
                   <condition>
                     <not>
                       <and>
                         <contains string="${readme}" substring="&lt;artifactId&gt;commons-sample-core&lt;/artifactId&gt;"/>
+                        <contains string="${readme}" substring="homepage](https://commons.apache.org/proper/commons-parent/commons-sample)"/>
                         <contains string="${readme}" substring="javadoc.io/doc/org.apache.commons/commons-sample-core/2.3.4"/>
                         <contains string="${page}" substring="/binaries/commons-sample-2.3.4-bin.zip"/>
                         <contains string="${page}" substring="/source/commons-sample-1.0-src.tar.gz"/>

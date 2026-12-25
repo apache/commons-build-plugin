@@ -161,6 +161,14 @@ public final class ValidateDocumentInput extends Task {
         final Model model = project.getModel();
         if (name.startsWith("project.")) {
             checkReference(getProjectValue(model), session, execution);
+            // A Maven property named project.originalModel.url can resolve even when the component omits <url>.
+            // Only a declaration in the original POM distinguishes a component URL from the inherited Commons Parent site.
+            if ("project.url".equals(name)) {
+                final Model original = project.getOriginalModel();
+                if (original != null && original.getUrl() != null) {
+                    getProject().addReference("project.originalModel.url", original.getUrl());
+                }
+            }
         } else {
             validateProperty(model, session, execution);
         }

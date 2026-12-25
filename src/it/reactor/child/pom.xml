@@ -37,6 +37,17 @@
             <configuration>
               <target>
                 <loadfile property="readme" srcFile="../README.md" encoding="UTF-8"/>
+                <loadfile property="page" srcFile="../src/site/xdoc/download_sample.xml" encoding="UTF-8"/>
+                <fail message="The README and download page must agree that there is no release.">
+                  <condition>
+                    <not>
+                      <and>
+                        <contains string="${readme}" substring="has not yet published"/>
+                        <contains string="${page}" substring="has not yet published"/>
+                      </and>
+                    </not>
+                  </condition>
+                </fail>
                 <fail message="Expected the UTF-8 project name in all six documents.">
                   <condition>
                     <not>

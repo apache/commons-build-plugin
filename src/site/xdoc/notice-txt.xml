@@ -30,9 +30,9 @@
 
             <subsection name="Overview">
                 <p>
-                The <code>commons-build:notice-txt</code> goal generates a NOTICE.txt file for a component.
-                Execute the goal using the following command: <source>mvn commons-build:notice-txt</source>
+                Run <code>commons-build:notice-txt</code> to generate the component's <code>NOTICE.txt</code> in UTF-8.
                 </p>
+                <source>mvn commons-build:notice-txt</source>
 
                 <p>
                 If the project's inception year matches the current year, the copyright line shows that year once
@@ -42,11 +42,9 @@
 
                 <p>
                 Regenerate <code>NOTICE.txt</code> when the project name or copyright years change.
+                The plugin joins the lines of a multiline project name with spaces in the notice header.
                 </p>
 
-                <p>
-                This goal works as follows:
-                </p>
                 <ul>
                     <li>The goal is mapped to the Ant target using the <code>notice-txt</code> mojo definition in the
                         <a href="https://gitbox.apache.org/repos/asf?p=commons-build-plugin.git;a=tree;f=src/main/scripts/generate-xdocs.mojos.xml">generate-xdocs.mojos.xml</a> mapping document.</li>
@@ -59,11 +57,39 @@
                 </ul>
             </subsection>
 
+            <subsection name="Preserving attribution">
+                <p>
+                Since 1.17.0, <code>notice-txt</code>, <code>all</code>, and <code>all-sandbox</code> check both
+                <code>NOTICE.txt</code> and <code>NOTICE</code> before writing any documents. The plugin updates the
+                standard Apache header and keeps the text after the Apache Software Foundation URL line, including
+                third-party attribution. It accepts both HTTP and HTTPS versions of that URL.
+                Whitespace alone does not count as attribution. The plugin preserves the original spacing
+                and line endings of any attribution it carries over.
+                </p>
+                <p>
+                If only <code>NOTICE</code> contains attribution, the plugin carries it into <code>NOTICE.txt</code>
+                even when <code>NOTICE.txt</code> already contains a standard header. The original <code>NOTICE</code>
+                stays unchanged. The <a href="copy-javadoc-files-build.html"><code>copy-javadoc-files</code></a> goal
+                prefers the resulting <code>NOTICE.txt</code>.
+                </p>
+                <p>
+                Generation stops if either header is unrecognized or both files contain different attributions.
+                Check both files and reconcile the text before regenerating. Both files must use UTF-8.
+                </p>
+                <p>
+                The optional <code id="commons.notice.overwrite">commons.notice.overwrite</code> property defaults to
+                <code>false</code>. Use <code>-Dcommons.notice.overwrite=true</code> only after reviewing the existing files.
+                It discards text from unrecognized notices when generating <code>NOTICE.txt</code> and prefers
+                <code>NOTICE.txt</code> when two recognized notices have conflicting attributions.
+                </p>
+            </subsection>
+
             <subsection name="Configuration">
                 <p>
                 The <code>notice-txt</code>, <code>all</code>, and <code>all-sandbox</code> goals read
                 <code id="project.inceptionYear">project.inceptionYear</code> from the POM.
-                Set <code>&lt;inceptionYear&gt;</code> directly under <code>&lt;project&gt;</code> using a four-digit year.
+                Set <code>&lt;inceptionYear&gt;</code> directly under <code>&lt;project&gt;</code> using a four-digit year
+                from <code>0001</code> through the current year.
                 </p>
                 <p>
                 Commons Text uses the following configuration.
