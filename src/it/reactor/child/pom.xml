@@ -36,7 +36,18 @@
             </goals>
             <configuration>
               <target>
-                <loadfile property="readme" srcFile="../README.md"/>
+                <loadfile property="readme" srcFile="../README.md" encoding="UTF-8"/>
+                <fail message="Expected the UTF-8 project name in all six documents.">
+                  <condition>
+                    <not>
+                      <resourcecount count="6">
+                        <fileset dir=".." includes="README.md,CONTRIBUTING.md,NOTICE.txt,src/site/xdoc/*.xml">
+                          <contains text="Caf&#xe9; &#x3a9;" encoding="UTF-8"/>
+                        </fileset>
+                      </resourcecount>
+                    </not>
+                  </condition>
+                </fail>
                 <fail message="Expected the component site in the root README.">
                   <condition>
                     <not>

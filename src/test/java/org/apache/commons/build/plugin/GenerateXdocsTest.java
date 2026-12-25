@@ -381,6 +381,33 @@ class GenerateXdocsTest {
         assertFalse(markdown.contains("@END_"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "all", "all-sandbox" })
+    void testUnicodeDocuments(final String goal) throws Exception {
+        final String name = "Café Ω 日本語";
+        final String description = "Résumé Ελληνικά";
+        project.setProperty("project.name", name);
+        project.setProperty("project.description", description);
+        project.setProperty("project.url", "https://example.org/café/");
+        project.setProperty("commons.release.desc", description + " & more");
+        project.setProperty("commons.jira.id", "SAMPLE");
+        project.setProperty("commons.jira.pid", "456");
+        project.setProperty("commons.main.branch", "développement");
+        project.executeTarget(goal);
+        for (final String file : new String[] { "README.md", "CONTRIBUTING.md", "NOTICE.txt" }) {
+            assertTrue(read(file).contains(name), file);
+        }
+        assertTrue(read("README.md").contains(description));
+        assertTrue(read("README.md").contains("https://example.org/café/apidocs"));
+        assertTrue(read("CONTRIBUTING.md").contains("`développement`"));
+        for (final String file : new String[] { "download_sample.xml", "issue-tracking.xml", "mail-lists.xml" }) {
+            final Path page = directory.resolve("src/site/xdoc").resolve(file);
+            final Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(page.toFile());
+            assertTrue(document.getElementsByTagName("title").item(0).getTextContent().contains(name), file);
+        }
+        assertTrue(read("src/site/xdoc/download_sample.xml").contains(description + " &amp; more"));
+    }
+
     @Test
     void testUnicodeWhitespaceIsBlank() {
         project.setProperty("commons.main.branch", "\u00a0\u2003");

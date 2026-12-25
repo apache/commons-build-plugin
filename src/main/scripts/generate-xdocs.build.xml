@@ -24,6 +24,8 @@
 	<property name="commonsMojoTempDir" value="target/commons-generated-xdocs" />
 	<property name="level" value="info" />
 
+  <taskdef name="validate-input" classname="org.apache.commons.build.plugin.ValidateDocumentInput" />
+
   <!-- Escape POM values once for XDOC text and double-quoted attributes. Keep the original values for Markdown and NOTICE. -->
   <macrodef name="xdoc-property" xmlns:unless="ant:unless" xmlns:if="ant:if">
     <attribute name="name" />
@@ -40,8 +42,9 @@
           <matches string="${@{name}}" pattern="(?U)\A\s*\z" />
         </or>
       </condition>
-      <loadresource property="xdoc.@{name}" unless:blank="${xdoc.value}">
-        <propertyresource name="xdoc.value" />
+      <!-- A propertyresource encodes its value using the JVM default charset. -->
+      <loadresource encoding="UTF-8" property="xdoc.@{name}" unless:blank="${xdoc.value}">
+        <string value="${xdoc.value}" encoding="UTF-8" />
         <filterchain>
           <tokenfilter>
             <filetokenizer />
@@ -122,13 +125,13 @@
 		<mkdir dir="${commonsMojoTempDir}" />
 
 		<!-- Load the mail-lists template from the mojo resources into the temporary directory. -->
-		<loadresource property="mailinglists-xml">
+    <loadresource encoding="UTF-8" property="mailinglists-xml">
 			<javaresource name="${commonsMojoXdocDir}/mail-lists-template.xml" />
 		</loadresource>
-		<echo message="${mailinglists-xml}" file="${commonsMojoTempDir}/mail-lists-template.xml" append="false" />
+    <echo encoding="UTF-8" message="${mailinglists-xml}" file="${commonsMojoTempDir}/mail-lists-template.xml" append="false" />
 
 		<!-- Copy the mail-lists template, filtering to replace properties. -->
-    <copy file="${commonsMojoTempDir}/mail-lists-template.xml" tofile="${commonsMojoTempDir}/mail-lists.xml" overwrite="true">
+    <copy encoding="UTF-8" file="${commonsMojoTempDir}/mail-lists-template.xml" tofile="${commonsMojoTempDir}/mail-lists.xml" overwrite="true">
       <filterset recurse="false">
         <filter token="NAME" value="${xdoc.project.name}" />
         <filter token="ID" value="${commons.componentid}" />
@@ -164,15 +167,15 @@
 		<mkdir dir="${commonsMojoTempDir}" />
 
 		<!-- Load the issue-tracking template from the mojo resources into the temporary directory. -->
-		<loadresource property="issuetracking-xml">
+    <loadresource encoding="UTF-8" property="issuetracking-xml">
 			<javaresource name="${commonsMojoXdocDir}/issue-tracking-template.xml" />
 		</loadresource>
-		<echo message="${issuetracking-xml}" file="${commonsMojoTempDir}/issue-tracking-template.xml" append="false" />
+    <echo encoding="UTF-8" message="${issuetracking-xml}" file="${commonsMojoTempDir}/issue-tracking-template.xml" append="false" />
 
 		<!-- Copy the issue-tracking template, filtering to replace properties. -->
     <xdoc-property name="commons.jira.id" />
     <xdoc-property name="commons.jira.pid" decodeAmpersands="true" />
-    <copy file="${commonsMojoTempDir}/issue-tracking-template.xml" tofile="${commonsMojoTempDir}/issue-tracking.xml" overwrite="true">
+    <copy encoding="UTF-8" file="${commonsMojoTempDir}/issue-tracking-template.xml" tofile="${commonsMojoTempDir}/issue-tracking.xml" overwrite="true">
       <filterset recurse="false">
         <filter token="NAME" value="${xdoc.project.name}" />
         <filter token="JIRA_ID" value="${xdoc.commons.jira.id}" />
@@ -191,6 +194,7 @@
 	<!-- ========== Generate Sandbox Issue Tracking Page ====================== -->
 
   <target name="-validate-sandbox-jira">
+    <validate-input name="commons.jira.componentid" />
     <fail message="Set commons.jira.componentid to the numeric component ID in the Sandbox JIRA project.">
       <condition>
         <not>
@@ -213,13 +217,13 @@
 		<mkdir dir="${commonsMojoTempDir}" />
 
 		<!-- Load the issue-tracking template from the mojo resources into the temporary directory. -->
-		<loadresource property="sandbox-issuetracking-xml">
+    <loadresource encoding="UTF-8" property="sandbox-issuetracking-xml">
 			<javaresource name="${commonsMojoXdocDir}/sandbox-issue-tracking-template.xml" />
 		</loadresource>
-		<echo message="${sandbox-issuetracking-xml}" file="${commonsMojoTempDir}/sandbox-issue-tracking-template.xml" append="false" />
+    <echo encoding="UTF-8" message="${sandbox-issuetracking-xml}" file="${commonsMojoTempDir}/sandbox-issue-tracking-template.xml" append="false" />
 
 		<!-- Copy the issue-tracking template, filtering to replace properties. -->
-    <copy file="${commonsMojoTempDir}/sandbox-issue-tracking-template.xml" tofile="${commonsMojoTempDir}/issue-tracking.xml" overwrite="true">
+    <copy encoding="UTF-8" file="${commonsMojoTempDir}/sandbox-issue-tracking-template.xml" tofile="${commonsMojoTempDir}/issue-tracking.xml" overwrite="true">
       <filterset recurse="false">
         <filter token="NAME" value="${xdoc.project.name}" />
         <filter token="JIRA_COMPONENTID" value="${commons.jira.componentid}" />
@@ -239,6 +243,7 @@
     <attribute name="name" />
     <attribute name="message" default="Set @{name} to a non-blank value." />
     <sequential>
+      <validate-input name="@{name}" />
       <fail message="@{message}">
         <condition>
           <or>
@@ -254,6 +259,7 @@
 
   <!-- Shared by the README and download page, including the aggregate goals. -->
   <target name="-release-status" xmlns:if="ant:if">
+    <validate-input name="commons.release.published" />
     <echo level="${level}" message="commons.release.published : ${commons.release.published}" />
     <fail message="Set commons.release.published to true or false.">
       <condition>
@@ -268,19 +274,37 @@
     <require-value name="commons.release.version" if:set="release.published" message="Published components require commons.release.version." />
   </target>
 
-  <macrodef name="validate-alternative-release">
-    <attribute name="number" />
+  <macrodef name="validate-release-options">
+    <attribute name="release" />
+    <attribute name="suffix" default="@{release}.binary.suffix" />
     <sequential>
-      <require-value name="commons.release.@{number}.version" />
-      <require-value name="commons.release.@{number}.name" message="Release @{number} requires commons.release.@{number}.name." />
+      <validate-input name="@{release}.desc" />
+      <validate-input name="@{suffix}" />
+      <validate-input name="@{release}.hash" />
+      <validate-input name="@{release}.subdir" />
     </sequential>
   </macrodef>
 
-  <target name="-validate-download" depends="-validate-artifact, -release-status" if="release.published" xmlns:if="ant:if">
+  <macrodef name="validate-alternative-release" xmlns:if="ant:if">
+    <attribute name="number" />
+    <sequential>
+      <!-- An unresolved version may disappear during parameter injection. Check it before deciding whether to skip this release. -->
+      <validate-input name="commons.release.@{number}.version" />
+      <sequential if:set="commons.release.@{number}.version">
+        <require-value name="commons.release.@{number}.version" />
+        <require-value name="commons.release.@{number}.name" message="Release @{number} requires commons.release.@{number}.name." />
+        <validate-release-options release="commons.release.@{number}" />
+      </sequential>
+    </sequential>
+  </macrodef>
+
+  <target name="-validate-download" depends="-validate-artifact, -release-status" if="release.published">
     <require-value name="commons.release.name" message="Published components require commons.release.name." />
-    <validate-alternative-release number="2" if:set="commons.release.2.version" />
-    <validate-alternative-release number="3" if:set="commons.release.3.version" />
-    <validate-alternative-release number="4" if:set="commons.release.4.version" />
+    <validate-input name="commons.dist.subdir" />
+    <validate-release-options release="commons.release" suffix="commons.binary.suffix" />
+    <validate-alternative-release number="2" />
+    <validate-alternative-release number="3" />
+    <validate-alternative-release number="4" />
   </target>
 
 	<!-- ========== Generate Download Page ==================================== -->
@@ -350,7 +374,7 @@
     <echo level="info" message="*** loading download-page header file ***" />
 
     <!-- Load the header. -->
-    <loadresource property="download-page-head-xml">
+    <loadresource encoding="UTF-8" property="download-page-head-xml">
       <javaresource name="${commonsMojoXdocDir}/download-page-head.xml" />
       <filterchain>
         <replacetokens>
@@ -358,7 +382,7 @@
         </replacetokens>
       </filterchain>
     </loadresource>
-    <echo message="${download-page-head-xml}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="false" />
+    <echo encoding="UTF-8" message="${download-page-head-xml}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="false" />
   </target>
 
   <!-- The primary release uses commons.binary.suffix. Each alternative release has its own suffix. -->
@@ -389,7 +413,7 @@
       </condition>
 
       <local name="download-page-body" />
-      <loadresource property="download-page-body">
+      <loadresource encoding="UTF-8" property="download-page-body">
         <javaresource name="${commonsMojoXdocDir}/download-page-body.xml" />
         <filterchain>
           <replacetokens>
@@ -405,7 +429,7 @@
           </replacetokens>
         </filterchain>
       </loadresource>
-      <echo message="${download-page-body}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="true" />
+      <echo encoding="UTF-8" message="${download-page-body}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="true" />
     </sequential>
   </macrodef>
 
@@ -413,7 +437,7 @@
     <echo level="info" message="*** loading download-page footer files ***" />
 
     <!-- Load the footer. -->
-    <loadresource property="download-page-foot-xml">
+    <loadresource encoding="UTF-8" property="download-page-foot-xml">
       <javaresource name="${commonsMojoXdocDir}/download-page-foot.xml" />
       <filterchain>
         <replacetokens>
@@ -421,11 +445,11 @@
         </replacetokens>
       </filterchain>
     </loadresource>
-    <echo message="${download-page-foot-xml}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="true" />
+    <echo encoding="UTF-8" message="${download-page-foot-xml}" file="${commonsMojoTempDir}/download_${commons.componentid}.xml" append="true" />
   </target>
 
   <target name="load-no-download-page-template" unless="release.published">
-    <copy tofile="${commonsMojoTempDir}/download_${commons.componentid}.xml" overwrite="true">
+    <copy encoding="UTF-8" tofile="${commonsMojoTempDir}/download_${commons.componentid}.xml" overwrite="true">
       <javaresource name="${commonsMojoXdocDir}/no-download-page-template.xml" />
       <filterset recurse="false">
         <filter token="NAME" value="${xdoc.project.name}" />
@@ -444,17 +468,18 @@
 
 	<target name="copy-to-m1-xdoc-dir" if="m1.xdocs.lib.present">
 		<echo level="info" message="*** Copying ${file.name} to m1 xdocs dir ***" />
-		<copy file="${commonsMojoTempDir}/${file.name}" tofile="xdocs/${file.name}" overwrite="true" filtering="true" />
+    <copy encoding="UTF-8" file="${commonsMojoTempDir}/${file.name}" tofile="xdocs/${file.name}" overwrite="true" filtering="true" />
 	</target>
 
 	<target name="copy-to-m2-xdoc-dir" if="m2.xdocs.lib.present">
 		<echo level="info" message="*** Copying ${file.name} to m2 src/site/xdoc dir ***" />
-		<copy file="${commonsMojoTempDir}/${file.name}" tofile="src/site/xdoc/${file.name}" overwrite="true" filtering="true" />
+    <copy encoding="UTF-8" file="${commonsMojoTempDir}/${file.name}" tofile="src/site/xdoc/${file.name}" overwrite="true" filtering="true" />
 	</target>
 
 	<!-- ========== Generate README.md file ================================ -->
 
   <target name="-validate-readme" depends="-release-status, -markdown-jira">
+    <validate-input name="project.url" />
     <require-value name="project.description" />
     <require-value name="project.groupId" />
     <require-value name="project.packaging" />
@@ -490,8 +515,8 @@
         </or>
       </and>
     </condition>
-    <loadresource property="readme.site" if:set="readme.useProjectUrl">
-      <propertyresource name="project.url" />
+    <loadresource encoding="UTF-8" property="readme.site" if:set="readme.useProjectUrl">
+      <string value="${project.url}" encoding="UTF-8" />
       <filterchain>
         <tokenfilter>
           <filetokenizer />
@@ -515,7 +540,7 @@
     <condition property="readme.omit.packaging" value="LIBRARY" else="PLUGIN">
       <isset property="readme.plugin" />
     </condition>
-    <loadresource property="readme-md">
+    <loadresource encoding="UTF-8" property="readme-md">
       <javaresource name="${commonsMojoXdocDir}/readme-md-template.md" />
       <filterchain refid="markdown.instructions" />
       <filterchain>
@@ -527,11 +552,11 @@
         </tokenfilter>
       </filterchain>
     </loadresource>
-		<echo message="${readme-md}" file="${commonsMojoTempDir}/readme-md-template.md" append="false" />
+    <echo encoding="UTF-8" message="${readme-md}" file="${commonsMojoTempDir}/readme-md-template.md" append="false" />
 
     <!-- Use the published library's artifact ID for multi-module builds. Plugins use their full artifact ID. -->
-    <loadresource property="readme.artifactId" xmlns:unless="ant:unless">
-      <propertyresource name="project.artifactId" />
+    <loadresource encoding="UTF-8" property="readme.artifactId" xmlns:unless="ant:unless">
+      <string value="${project.artifactId}" encoding="UTF-8" />
       <filterchain>
         <tokenfilter>
           <filetokenizer />
@@ -541,7 +566,7 @@
     </loadresource>
 
 		<!-- Copy the readme-md template, filtering to replace properties. -->
-		<copy file="${commonsMojoTempDir}/readme-md-template.md" tofile="README.md" overwrite="true">
+    <copy encoding="UTF-8" file="${commonsMojoTempDir}/readme-md-template.md" tofile="README.md" overwrite="true">
 			<filterset>
 				<filter token="NAME" value="${project.name}" />
 				<filter token="ARTIFACTID" value="${project.artifactId}" />
@@ -560,6 +585,7 @@
 	<!-- ========== Generate NOTICE.txt file ================================ -->
 
   <target name="-validate-notice" depends="-validate-project">
+    <validate-input name="project.inceptionYear" />
     <fail message="Set project.inceptionYear to a four-digit year.">
       <condition>
         <not>
@@ -591,13 +617,13 @@
 		<mkdir dir="${commonsMojoTempDir}" />
 
 		<!-- Load the notice-txt template from the mojo resources into the temporary directory. -->
-		<loadresource property="notice-txt">
+    <loadresource encoding="UTF-8" property="notice-txt">
 			<javaresource name="${commonsMojoXdocDir}/notice-txt-template.txt" />
 		</loadresource>
-		<echo message="${notice-txt}" file="${commonsMojoTempDir}/notice-txt-template.txt" append="false" />
+    <echo encoding="UTF-8" message="${notice-txt}" file="${commonsMojoTempDir}/notice-txt-template.txt" append="false" />
 
 		<!-- Copy the notice-txt template, filtering to replace properties. -->
-		<copy file="${commonsMojoTempDir}/notice-txt-template.txt" tofile="NOTICE.txt" overwrite="true">
+    <copy encoding="UTF-8" file="${commonsMojoTempDir}/notice-txt-template.txt" tofile="NOTICE.txt" overwrite="true">
 			<filterset>
 				<filter token="NAME" value="${project.name}" />
         <filter token="COPYRIGHTYEARS" value="${commons.copyrightYears}" />
@@ -628,15 +654,15 @@
 		<mkdir dir="${commonsMojoTempDir}" />
 
 		<!-- Load the contributing-md template from the mojo resources into the temporary directory. -->
-		<loadresource property="contributing-md">
+    <loadresource encoding="UTF-8" property="contributing-md">
 			<javaresource name="${commonsMojoXdocDir}/contributing-md-template.md" />
       <filterchain refid="markdown.instructions" />
 		</loadresource>
-		<echo message="${contributing-md}" file="${commonsMojoTempDir}/contributing-md-template.md" append="false" />
+    <echo encoding="UTF-8" message="${contributing-md}" file="${commonsMojoTempDir}/contributing-md-template.md" append="false" />
 
 		<!-- Remove "-project" from multi-module artifact IDs without using ant-contrib. -->
-		<loadresource property="tmp.artifactId">
-			<propertyresource name="project.artifactId" />
+    <loadresource encoding="UTF-8" property="tmp.artifactId">
+      <string value="${project.artifactId}" encoding="UTF-8" />
 			<filterchain>
 				<tokenfilter>
 					<filetokenizer />
@@ -646,7 +672,7 @@
 		</loadresource>
 
 		<!-- Copy the contributing-md template, filtering to replace properties. -->
-		<copy file="${commonsMojoTempDir}/contributing-md-template.md" tofile="CONTRIBUTING.md" overwrite="true">
+    <copy encoding="UTF-8" file="${commonsMojoTempDir}/contributing-md-template.md" tofile="CONTRIBUTING.md" overwrite="true">
 			<filterset>
 				<filter token="NAME" value="${project.name}" />
 				<filter token="ARTIFACTID" value="${project.artifactId}" />

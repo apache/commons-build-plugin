@@ -49,6 +49,10 @@
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Run document generation goals once when invoked from the command line in a multi-module build.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Use the component site for README links when Maven inherits the Commons Parent site URL.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Validate required document properties before writing files, including JIRA IDs, the component ID, the project description, and the inception year.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Reject malformed or unresolved Maven expressions in document inputs, including references through project fields and other properties.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Generate Markdown, NOTICE.txt, and XDOC files in UTF-8 regardless of the JVM default charset.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Prevent components from using Commons Parent's own component ID, JIRA key, release version, description, or inception year in generated documents.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Use the configured release versions when generating default distribution names inherited from Commons Parent.</action>
       <!-- ADD -->
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.main.branch property when generating CONTRIBUTING.md, defaulting to master.</action>
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.release.published property when generating README.md and download pages for components awaiting their first release.</action>

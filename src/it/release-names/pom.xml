@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one or more
+ contributor license agreements.  See the NOTICE file distributed with
+ this work for additional information regarding copyright ownership.
+ The ASF licenses this file to You under the Apache License, Version 2.0
+ (the "License"); you may not use this file except in compliance with
+ the License.  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.apache.commons</groupId>
+    <artifactId>commons-parent</artifactId>
+    <version>@project.parent.version@</version>
+    <relativePath/>
+  </parent>
+  <artifactId>commons-sample</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <name>Apache Commons Sample</name>
+  <description>Check the distribution names after plugin configuration overrides the release versions.</description>
+  <inceptionYear>2026</inceptionYear>
+  <properties>
+    <commons.componentid>sample</commons.componentid>
+    <commons.jira.id>SAMPLE</commons.jira.id>
+    <commons.jira.pid>1234</commons.jira.pid>
+  </properties>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.commons</groupId>
+        <artifactId>commons-build-plugin</artifactId>
+        <version>@project.version@</version>
+        <configuration>
+          <!-- Maven has already interpolated Commons Parent's default archive names at this point. -->
+          <commons.release.version>2.3.4</commons.release.version>
+          <commons.release.2.version>1.0</commons.release.2.version>
+          <commons.release.3.version>0.9</commons.release.3.version>
+          <commons.release.3.name>legacy-sample</commons.release.3.name>
+        </configuration>
+      </plugin>
+      <plugin>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <executions>
+          <execution>
+            <phase>validate</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <target>
+                <loadfile property="page" srcFile="src/site/xdoc/download_sample.xml" encoding="UTF-8"/>
+                <fail message="Expected the configured release versions and the explicit legacy distribution name.">
+                  <condition>
+                    <not>
+                      <and>
+                        <contains string="${page}" substring="/binaries/commons-sample-2.3.4-bin.zip"/>
+                        <contains string="${page}" substring="/source/commons-sample-1.0-src.tar.gz"/>
+                        <contains string="${page}" substring="/binaries/legacy-sample-bin.tar.gz"/>
+                      </and>
+                    </not>
+                  </condition>
+                </fail>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -50,6 +50,23 @@
             </p>
         </section>
 
+        <section name="Document generation">
+            <p>
+            The plugin writes Markdown, NOTICE.txt, and XDOC files in UTF-8. Each goal checks its inputs before
+            writing any documents. If you use a Maven expression in a setting, supply a value for it.
+            For example, omitting <code>commons.release.published</code> selects the default of <code>true</code>.
+            Setting it to <code>${release.flag}</code> requires you to define <code>release.flag</code>.
+            </p>
+            <p>
+            For goals that use them, supply the component's own <code>commons.componentid</code>,
+            <code>commons.jira.id</code>, <code>commons.release.version</code>, description, and inception year.
+            Modules can inherit these values from their component's parent POM. The plugin rejects values
+            that Maven inherited from <code>org.apache.commons:commons-parent</code> for Commons Parent itself.
+            Components awaiting a first release can omit the release version when
+            <code>commons.release.published</code> is <code>false</code>.
+            </p>
+        </section>
+
         <section name="Multi-module builds">
             <p>
             When invoked from the command line, each document generation goal runs once for the project

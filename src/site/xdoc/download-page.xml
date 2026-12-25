@@ -98,7 +98,9 @@
                     <li><b>commons.release.published</b> - Whether the component has published at least one release.
                         Only <code>true</code> and <code>false</code> are accepted, ignoring case. Defaults to <code>true</code>.</li>
                     <li><b>commons.release.version</b> - The latest release version. Published components must specify a non-blank version.</li>
-                    <li><b>commons.release.name</b> - The distribution name for the latest release. Commons Parent supplies this value for published components.</li>
+                    <li><b>commons.release.name</b> - The distribution name for the latest release. Commons Parent supplies a default
+                        based on the artifact ID and the release version, including a version set in the plugin configuration.
+                        An explicit distribution name takes precedence.</li>
                     <li><b>commons.release.desc</b> - Optional text to append after the version in the section heading.</li>
                     <li><b>commons.binary.suffix</b> - The binary archive suffix. Omit this property to use <code>-bin</code>.
                         Set <code>&lt;commons.binary.suffix/&gt;</code> for archives without a suffix.</li>
