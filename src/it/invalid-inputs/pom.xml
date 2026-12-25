@@ -56,6 +56,7 @@
                       <and>
                         <contains string="${log}" substring="Set commons.componentid for this component"/>
                         <contains string="${log}" substring="Set commons.jira.id for this component"/>
+                        <contains string="${log}" substring="Set commons.jira.id to a JIRA project key"/>
                         <contains string="${log}" substring="Set project.inceptionYear for this component"/>
                         <contains string="${log}" substring="Set project.description for this component"/>
                         <contains string="${log}" substring="Set commons.release.version for this component"/>

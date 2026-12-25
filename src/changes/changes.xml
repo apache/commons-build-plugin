@@ -35,11 +35,13 @@
  defines for itself. The all and all-sandbox goals validate their inputs
  before writing any documents.
 
-  The all and jira-page goals require a JIRA project key (commons.jira.id)
- and a numeric project ID (commons.jira.pid). Shared projects can still
- include a numeric component ID in commons.jira.pid. If you have only the
- project key, you can run readme-md and download-page without the numeric
- ID. The all-sandbox and sandbox-jira-page goals require a numeric
+  The all, jira-page, readme-md, and contributing-md goals require a JIRA
+ project key (commons.jira.id) containing only uppercase ASCII letters.
+ The all and jira-page goals also require a numeric project ID
+ (commons.jira.pid). Shared projects can still include a numeric
+ component ID in commons.jira.pid. If you have only the project key,
+ you can run readme-md and download-page without the numeric ID.
+ The all-sandbox and sandbox-jira-page goals require a numeric
  commons.jira.componentid.">
       <!-- FIX -->
       <action type="fix" dev="ggregory" due-to="Alan Graham, Gary Gregory">Update OpenSSF badge link in readme-md-template.md (#425).</action>
@@ -71,6 +73,9 @@
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Omit library dependencies and artifact badges from generated READMEs for parent POMs without an identified library.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Validate numeric JIRA project and component IDs in commons.jira.pid before generating issue links.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Validate Commons component IDs before generating documents and escape them in the mailing list page.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Prefer LICENSE.txt and NOTICE.txt independently over LICENSE and NOTICE and remove stale copies from both Javadoc output directories.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Reject malformed JIRA project keys before generating issue tracking pages or Markdown files.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Preserve literal template tokens in project values when generating README.md, CONTRIBUTING.md, and NOTICE.txt.</action>
       <!-- ADD -->
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.main.branch property when generating CONTRIBUTING.md, defaulting to master.</action>
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.release.published property when generating README.md and download pages for components awaiting their first release.</action>

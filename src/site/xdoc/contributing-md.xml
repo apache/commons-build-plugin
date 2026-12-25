@@ -59,7 +59,7 @@
                 </p>
                 <ul>
                     <li><b>commons.componentid</b> - Commons component ID.</li>
-                    <li><b>commons.jira.id</b> - JIRA's external (uppercase) project ID for the component.</li>
+                    <li><b>commons.jira.id</b> - JIRA project key containing only uppercase ASCII letters.</li>
                     <li><b>commons.main.branch</b> (optional) - The branch contributors should use as the base for topic branches.
                         If the POM and its parents omit this property, the plugin uses <code>master</code>.
                         An explicitly configured branch must not be blank.</li>

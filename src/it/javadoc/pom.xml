@@ -28,6 +28,9 @@
   <version>1.0-SNAPSHOT</version>
   <name>Apache Commons Javadoc Sample</name>
   <description>Verify the project files in the Javadoc JAR.</description>
+  <properties>
+    <notice.file>NOTICE.txt</notice.file>
+  </properties>
   <build>
     <directory>${project.basedir}/custom-build</directory>
     <plugins>
@@ -41,9 +44,19 @@
               <target combine.self="override">
                 <echo file="LICENSE.txt">Sample license</echo>
                 <echo file="NOTICE.txt">Sample notice</echo>
+                <echo file="LICENSE">Alternate license</echo>
+                <echo file="NOTICE">Alternate notice</echo>
                 <!-- A previous build can leave newer copies with stale content in either directory. -->
                 <echo file="${project.build.directory}/reports/apidocs/META-INF/LICENSE.txt">Stale license</echo>
                 <echo file="${project.build.directory}/apidocs/META-INF/NOTICE.txt">Stale notice</echo>
+              </target>
+            </configuration>
+          </execution>
+          <execution>
+            <id>remove-notice-txt</id>
+            <configuration>
+              <target>
+                <delete file="NOTICE.txt"/>
               </target>
             </configuration>
           </execution>
@@ -52,19 +65,29 @@
             <configuration>
               <target>
                 <property name="jar" location="${project.build.directory}/${project.build.finalName}-javadoc.jar"/>
-                <fail message="The Javadoc JAR and legacy output directory must contain the project's LICENSE.txt and NOTICE.txt.">
+                <property name="legal.files" value="LICENSE.txt,NOTICE.txt,LICENSE,NOTICE"/>
+                <fail message="Expected only LICENSE.txt and ${notice.file} as the license and notice in the Javadoc JAR and both output directories.">
                   <condition>
                     <not>
                       <and>
+                        <resourcecount count="2">
+                          <fileset dir="${project.build.directory}/apidocs/META-INF" includes="${legal.files}"/>
+                        </resourcecount>
+                        <resourcecount count="2">
+                          <fileset dir="${project.build.directory}/reports/apidocs/META-INF" includes="${legal.files}"/>
+                        </resourcecount>
+                        <resourcecount count="2">
+                          <zipfileset src="${jar}" includes="META-INF/LICENSE.txt,META-INF/NOTICE.txt,META-INF/LICENSE,META-INF/NOTICE"/>
+                        </resourcecount>
                         <filesmatch file1="LICENSE.txt" file2="${project.build.directory}/apidocs/META-INF/LICENSE.txt"/>
-                        <filesmatch file1="NOTICE.txt" file2="${project.build.directory}/apidocs/META-INF/NOTICE.txt"/>
+                        <filesmatch file1="${notice.file}" file2="${project.build.directory}/apidocs/META-INF/${notice.file}"/>
                         <resourcesmatch>
                           <file file="LICENSE.txt"/>
                           <zipentry zipfile="${jar}" name="META-INF/LICENSE.txt"/>
                         </resourcesmatch>
                         <resourcesmatch>
-                          <file file="NOTICE.txt"/>
-                          <zipentry zipfile="${jar}" name="META-INF/NOTICE.txt"/>
+                          <file file="${notice.file}"/>
+                          <zipentry zipfile="${jar}" name="META-INF/${notice.file}"/>
                         </resourcesmatch>
                       </and>
                     </not>

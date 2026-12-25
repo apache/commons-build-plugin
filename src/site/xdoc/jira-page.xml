@@ -59,7 +59,7 @@
                 To generate a JIRA page, configure the following <a href="jira-page-mojo.html">properties</a> in the component's <code>pom.xml</code>.
                 </p>
                 <ul>
-                    <li><b>commons.jira.id</b> - JIRA's external (uppercase) project ID for the component</li>
+                    <li><b>commons.jira.id</b> - JIRA project key containing only uppercase ASCII letters.</li>
                     <li><b>commons.jira.pid</b> - JIRA's internal (numeric) project ID for the component</li>
                 </ul>
                 <p>

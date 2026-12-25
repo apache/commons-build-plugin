@@ -124,7 +124,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.jira.id}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The external JIRA ID for the project (alphabetic, uppercase).</description>
+                    <description>The JIRA project key, containing only uppercase ASCII letters.</description>
                 </parameter>
                 <parameter>
                     <name>commons.componentid</name>
@@ -810,7 +810,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.jira.id}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The external JIRA ID for the project (alphabetic, uppercase).</description>
+                    <description>The JIRA project key, containing only uppercase ASCII letters.</description>
                 </parameter>
                 <parameter>
                     <name>commons.jira.pid</name>
@@ -1216,7 +1216,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.jira.id}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The external JIRA ID for the project (alphabetic, uppercase).</description>
+                    <description>The JIRA project key, containing only uppercase ASCII letters.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.published</name>
@@ -1308,7 +1308,7 @@
                     <readonly>false</readonly>
                     <defaultValue>${commons.jira.id}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The external JIRA ID for the project (alphabetic, uppercase).</description>
+                    <description>The JIRA project key, containing only uppercase ASCII letters.</description>
                 </parameter>
                 <parameter>
                     <name>commons.componentid</name>

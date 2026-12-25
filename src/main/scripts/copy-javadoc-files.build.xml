@@ -19,16 +19,50 @@
  -->
 <project name="Commons Build: Copy NOTICE and LICENSE files to -javadoc.jar" default="copy-javadoc-files" basedir=".">
 
+  <macrodef name="copy-javadoc-resource" xmlns:if="ant:if" xmlns:unless="ant:unless">
+    <attribute name="name"/>
+    <attribute name="source"/>
+    <attribute name="dir"/>
+    <sequential>
+      <local name="present"/>
+      <available file="@{source}" type="file" property="present"/>
+      <copy file="@{source}" todir="@{dir}" overwrite="true" if:set="present"/>
+      <!-- With a source, remove the alternate name. Without one, remove only an unchanged copy from the previous build. -->
+      <delete>
+        <fileset dir="@{dir}" includes="@{name}.txt,@{name}" erroronmissingdir="false">
+          <exclude name="@{source}" if="present"/>
+          <not unless:set="present">
+            <different targetdir="${previous.resources}"/>
+          </not>
+        </fileset>
+      </delete>
+    </sequential>
+  </macrodef>
+
   <target name="copy-javadoc-files" description="Copy the NOTICE and LICENSE files for the Javadoc JAR.">
     <property name="project.build.directory" location="target"/>
-    <fileset id="javadoc.resources" dir="." includes="LICENSE.txt,NOTICE.txt,LICENSE,NOTICE"/>
-    <copy todir="${project.build.directory}/reports/apidocs/META-INF" overwrite="true">
-      <fileset refid="javadoc.resources"/>
-    </copy>
+    <local name="previous.resources"/>
+    <property name="previous.resources" location="${project.build.directory}/commons-build-plugin/javadoc-resources"/>
+    <local name="license.file"/>
+    <condition property="license.file" value="LICENSE.txt" else="LICENSE">
+      <available file="LICENSE.txt" type="file"/>
+    </condition>
+    <local name="notice.file"/>
+    <condition property="notice.file" value="NOTICE.txt" else="NOTICE">
+      <available file="NOTICE.txt" type="file"/>
+    </condition>
+    <copy-javadoc-resource name="LICENSE" source="${license.file}" dir="${project.build.directory}/reports/apidocs/META-INF"/>
+    <copy-javadoc-resource name="NOTICE" source="${notice.file}" dir="${project.build.directory}/reports/apidocs/META-INF"/>
     <!-- Older Maven Javadoc Plugin versions package files from this directory. -->
-    <copy todir="${project.build.directory}/apidocs/META-INF" overwrite="true">
-      <fileset refid="javadoc.resources"/>
-    </copy>
+    <copy-javadoc-resource name="LICENSE" source="${license.file}" dir="${project.build.directory}/apidocs/META-INF"/>
+    <copy-javadoc-resource name="NOTICE" source="${notice.file}" dir="${project.build.directory}/apidocs/META-INF"/>
+
+    <!-- Keep the selected inputs outside the packaged documentation for comparison on the next build. -->
+    <sync todir="${previous.resources}" overwrite="true">
+      <fileset dir="." includes="${license.file},${notice.file}">
+        <type type="file"/>
+      </fileset>
+    </sync>
   </target>
 
 </project>

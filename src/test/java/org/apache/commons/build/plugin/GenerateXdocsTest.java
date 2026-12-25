@@ -118,9 +118,15 @@ class GenerateXdocsTest {
     @CsvSource({
         "all, SAMPLE, SAMPLE",
         "all-sandbox, GRAPH, SANDBOX",
+        "all-sandbox, ???, SANDBOX",
         "all-sandbox, , SANDBOX"
     })
     void testAllJiraProject(final String goal, final String configured, final String expected) throws IOException {
+        // Maven properties must not override the selected key in any of the generated documents.
+        project.setUserProperty("jira.key", "OTHER");
+        project.setUserProperty("markdown.jira.id", "OTHER");
+        project.setUserProperty("markdown.omit", "OTHER");
+        project.setUserProperty("xdoc.commons.jira.id", "OTHER");
         if (configured != null) {
             project.setUserProperty("commons.jira.id", configured);
         }
@@ -254,6 +260,25 @@ class GenerateXdocsTest {
         final BuildException error = assertThrows(BuildException.class, () -> project.executeTarget("notice-txt"));
         assertTrue(error.getMessage().contains("project.inceptionYear"), error::getMessage);
         assertFalse(Files.exists(directory.resolve("NOTICE.txt")));
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "all, ???", "all, COMMONS CODEC", "all, Codec", "all, CODEC1", "all, CODE_C", "all, CODE-C", "all, ÉCOLE",
+        "jira-page, ../CODEC", "readme-md, CODEC?x", "contributing-md, 'CODEC '" })
+    void testInvalidJiraKey(final String goal, final String key) throws IOException {
+        assertInvalidInput(goal, "commons.jira.id", key);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "all", "jira-page", "readme-md", "contributing-md" })
+    void testInvalidJiraKeyWithMarkdownProperty(final String goal) throws IOException {
+        project.setUserProperty("markdown.jira.id", "SANDBOX");
+        assertInvalidInput(goal, "commons.jira.id", "BAD KEY");
+    }
+
+    @Test
+    void testInvalidJiraKeyWithTrailingNewline() throws IOException {
+        assertInvalidInput("all", "commons.jira.id", "SAMPLE\n");
     }
 
     @ParameterizedTest
@@ -471,6 +496,25 @@ class GenerateXdocsTest {
         assertTrue(markdown.contains("https://issues.apache.org/jira/browse/SANDBOX"));
         assertFalse(markdown.contains("@BEGIN_"));
         assertFalse(markdown.contains("@END_"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "all", "all-sandbox" })
+    void testTemplateTokensInProjectValues(final String goal) throws IOException {
+        final String name = "Tools for @COPYRIGHTYEARS@ and @ID@";
+        final String description = "Copies @VERSION@ and @NAME@ into resources.";
+        project.setProperty("project.name", name);
+        project.setProperty("project.description", description);
+        project.setProperty("commons.main.branch", "fix/@ID@");
+        project.setProperty("commons.jira.id", "SAMPLE");
+        project.setProperty("commons.jira.pid", "456");
+        project.executeTarget(goal);
+        for (final String file : new String[] { "README.md", "CONTRIBUTING.md", "NOTICE.txt" }) {
+            assertTrue(read(file).contains(name), file);
+        }
+        assertTrue(read("README.md").contains(description));
+        assertTrue(read("CONTRIBUTING.md").contains("`fix/@ID@`"));
+        assertTrue(read("NOTICE.txt").contains("Copyright 2000-"));
     }
 
     @ParameterizedTest

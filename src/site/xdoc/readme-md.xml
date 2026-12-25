@@ -121,7 +121,7 @@
                 </p>
                 <ul>
                     <li><b>commons.componentid</b> - Commons component ID</li>
-                    <li><b>commons.jira.id</b> - Commons JIRA ID</li>
+                    <li><b>commons.jira.id</b> - JIRA project key containing only uppercase ASCII letters.</li>
                     <li><b>commons.readme.artifactId</b> - Optional artifact ID of the library to recommend.</li>
                     <li><b>commons.release.published</b> - Whether the component has published at least one release.
                         Only <code>true</code> and <code>false</code> are accepted, ignoring case. Defaults to <code>true</code>.</li>

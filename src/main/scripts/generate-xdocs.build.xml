@@ -93,19 +93,34 @@
   <target name="all" description="Generate all pages."
           depends="-validate-jira, -validate-all, download-page, contributing-md, jira-page, mail-page, readme-md, notice-txt" />
   <target name="all-sandbox" description="Generate all sandbox pages."
-          depends="-validate-sandbox-jira, -sandbox-markdown-jira, -validate-all, download-page, contributing-md, sandbox-jira-page, mail-page, readme-md, notice-txt" />
+          depends="-validate-sandbox-jira, -sandbox-jira-key, -validate-all, download-page, contributing-md, sandbox-jira-page, mail-page, readme-md, notice-txt" />
 
-  <!-- Ant keeps the first value set. Select the shared Sandbox project before the Markdown targets apply their default. -->
-  <target name="-sandbox-markdown-jira">
-    <property name="markdown.jira.id" value="SANDBOX" />
+  <!-- Use an Ant reference so Maven properties cannot select the Sandbox project or replace a validated key. -->
+  <target name="-sandbox-jira-key">
+    <string id="jira.key" value="SANDBOX" />
   </target>
 
-  <target name="-markdown-jira" depends="-validate-artifact" xmlns:unless="ant:unless">
-    <require-value name="commons.jira.id" unless:set="markdown.jira.id" />
-    <property name="markdown.jira.id" value="${commons.jira.id}" />
+  <target name="-validate-jira-key" xmlns:unless="ant:unless">
+    <local name="sandbox" />
+    <condition property="sandbox">
+      <isreference refid="jira.key" />
+    </condition>
+    <require-value name="commons.jira.id" unless:set="sandbox" />
+    <string id="jira.key" value="${commons.jira.id}" unless:set="sandbox" />
+    <fail message="Set commons.jira.id to a JIRA project key containing only uppercase ASCII letters, for example COMMONSSITE.">
+      <condition>
+        <not>
+          <matches string="${toString:jira.key}" pattern="\A[A-Z]+\z" />
+        </not>
+      </condition>
+    </fail>
+  </target>
+
+  <target name="-markdown-jira" depends="-validate-artifact, -validate-jira-key">
     <!-- Keep the Sandbox override in the instructions even when regenerating a single file. -->
+    <local name="markdown.omit" />
     <condition property="markdown.omit" value="STANDARD" else="SANDBOX">
-      <equals arg1="${markdown.jira.id}" arg2="SANDBOX" />
+      <equals arg1="${toString:jira.key}" arg2="SANDBOX" />
     </condition>
     <filterchain id="markdown.instructions">
       <tokenfilter>
@@ -155,8 +170,7 @@
 
 	<!-- ========== Generate Issue Tracking Page ============================== -->
 
-  <target name="-validate-jira">
-    <require-value name="commons.jira.id" />
+  <target name="-validate-jira" depends="-validate-jira-key">
     <require-value name="commons.jira.pid" />
     <!-- Accept both the decoded separator and the literal entity used by older POMs. -->
     <fail message="Set commons.jira.pid to a numeric JIRA project ID, optionally followed by &amp;component= and a numeric component ID.">
@@ -189,12 +203,11 @@
     <echo encoding="UTF-8" message="${issuetracking-xml}" file="${commonsMojoTempDir}/issue-tracking-template.xml" append="false" />
 
 		<!-- Copy the issue-tracking template, filtering to replace properties. -->
-    <xdoc-property name="commons.jira.id" />
     <xdoc-property name="commons.jira.pid" decodeAmpersands="true" />
     <copy encoding="UTF-8" file="${commonsMojoTempDir}/issue-tracking-template.xml" tofile="${commonsMojoTempDir}/issue-tracking.xml" overwrite="true">
       <filterset recurse="false">
         <filter token="NAME" value="${xdoc.project.name}" />
-        <filter token="JIRA_ID" value="${xdoc.commons.jira.id}" />
+        <filter token="JIRA_ID" value="${toString:jira.key}" />
         <filter token="JIRA_PID" value="${xdoc.commons.jira.pid}" />
       </filterset>
     </copy>
@@ -525,7 +538,7 @@
     <echo level="${level}" message="project.packaging         : ${project.packaging}" />
 		<echo level="${level}" message="project.groupId           : ${project.groupId}" />
 		<echo level="${level}" message="project.description       : ${project.description}" />
-    <echo level="${level}" message="JIRA project              : ${markdown.jira.id}" />
+    <echo level="${level}" message="JIRA project              : ${toString:jira.key}" />
 		<echo level="${level}" message="commons.release.version   : ${commons.release.version}" />
 		<echo level="${level}" message="commons.componentid       : ${commons.componentid}" />
 		<echo level="${level}" message="----- commons-build:readme-md - Parameters - END   -----" />
@@ -559,7 +572,7 @@
     <!-- Ant keeps the configured URL when present. -->
     <condition property="readme.site" value="https://commons.apache.org/sandbox/${commons.componentid}"
                else="https://commons.apache.org/proper/commons-${commons.componentid}">
-      <equals arg1="${markdown.jira.id}" arg2="SANDBOX" />
+      <equals arg1="${toString:jira.key}" arg2="SANDBOX" />
     </condition>
 
     <!-- Drop the inapplicable blocks and the remaining markers before substituting POM values. -->
@@ -604,17 +617,17 @@
 
 		<!-- Copy the readme-md template, filtering to replace properties. -->
     <copy encoding="UTF-8" file="${commonsMojoTempDir}/readme-md-template.md" tofile="README.md" overwrite="true">
-			<filterset>
-				<filter token="NAME" value="${project.name}" />
-				<filter token="ARTIFACTID" value="${project.artifactId}" />
+      <filterset recurse="false">
+        <filter token="NAME" value="${project.name}" />
+        <filter token="ARTIFACTID" value="${project.artifactId}" />
         <filter token="ARTIFACTCOREID" value="${readme.artifactId}" />
         <filter token="SITE_URL" value="${readme.site}" />
-				<filter token="GROUPID" value="${project.groupId}" />
-        <filter token="JIRA_ID" value="${markdown.jira.id}" />
-				<filter token="VERSION" value="${commons.release.version}" />
-				<filter token="DESCRIPTION" value="${project.description}" />
-				<filter token="ID" value="${commons.componentid}" />
-			</filterset>
+        <filter token="GROUPID" value="${project.groupId}" />
+        <filter token="JIRA_ID" value="${toString:jira.key}" />
+        <filter token="VERSION" value="${commons.release.version}" />
+        <filter token="DESCRIPTION" value="${project.description}" />
+        <filter token="ID" value="${commons.componentid}" />
+      </filterset>
 		</copy>
 
 	</target>
@@ -661,10 +674,10 @@
 
 		<!-- Copy the notice-txt template, filtering to replace properties. -->
     <copy encoding="UTF-8" file="${commonsMojoTempDir}/notice-txt-template.txt" tofile="NOTICE.txt" overwrite="true">
-			<filterset>
-				<filter token="NAME" value="${project.name}" />
+      <filterset recurse="false">
+        <filter token="NAME" value="${project.name}" />
         <filter token="COPYRIGHTYEARS" value="${commons.copyrightYears}" />
-			</filterset>
+      </filterset>
 		</copy>
 
 	</target>
@@ -680,7 +693,7 @@
     <echo level="${level}" message="----- commons-build:contributing-md - Parameters - START -----" />
 		<echo level="${level}" message="project.name              : ${project.name}" />
 		<echo level="${level}" message="project.artifactId        : ${project.artifactId}" />
-    <echo level="${level}" message="JIRA project              : ${markdown.jira.id}" />
+    <echo level="${level}" message="JIRA project              : ${toString:jira.key}" />
 		<echo level="${level}" message="commons.componentid       : ${commons.componentid}" />
     <echo level="${level}" message="commons.main.branch       : ${commons.main.branch}" />
     <echo level="${level}" message="----- commons-build:contributing-md - Parameters - END   -----" />
@@ -710,14 +723,14 @@
 
 		<!-- Copy the contributing-md template, filtering to replace properties. -->
     <copy encoding="UTF-8" file="${commonsMojoTempDir}/contributing-md-template.md" tofile="CONTRIBUTING.md" overwrite="true">
-			<filterset>
-				<filter token="NAME" value="${project.name}" />
-				<filter token="ARTIFACTID" value="${project.artifactId}" />
-				<filter token="ARTIFACTCOREID" value="${tmp.artifactId}" />
-        <filter token="JIRA_ID" value="${markdown.jira.id}" />
-				<filter token="ID" value="${commons.componentid}" />
+      <filterset recurse="false">
+        <filter token="NAME" value="${project.name}" />
+        <filter token="ARTIFACTID" value="${project.artifactId}" />
+        <filter token="ARTIFACTCOREID" value="${tmp.artifactId}" />
+        <filter token="JIRA_ID" value="${toString:jira.key}" />
+        <filter token="ID" value="${commons.componentid}" />
         <filter token="MAIN_BRANCH" value="${commons.main.branch}" />
-			</filterset>
+      </filterset>
 		</copy>
 
 	</target>

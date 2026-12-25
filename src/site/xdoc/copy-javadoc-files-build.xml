@@ -31,7 +31,10 @@
             <p>
             Run <code>copy-javadoc-files</code> before <code>javadoc:jar</code> to include the project's
             <code>LICENSE.txt</code> and <code>NOTICE.txt</code> in the Javadoc JAR.
-            The goal also recognizes <code>LICENSE</code> and <code>NOTICE</code> without the extension.
+            The goal prefers each <code>.txt</code> file independently. If either is missing, the goal uses
+            the corresponding <code>LICENSE</code> or <code>NOTICE</code> file without renaming it.
+            For example, a project with <code>LICENSE.txt</code>, <code>LICENSE</code>, and <code>NOTICE</code>
+            contributes <code>LICENSE.txt</code> and <code>NOTICE</code> to the JAR.
             </p>
             <source>mvn commons-build:copy-javadoc-files javadoc:jar</source>
             <p>
@@ -39,6 +42,12 @@
             under <code>project.build.directory</code> (normally <code>target</code>).
             It also copies them to <code>apidocs/META-INF</code> under the same build directory
             for older versions of the Maven Javadoc Plugin.
+            </p>
+            <p>
+            On incremental builds, the goal removes the alternate name for each file it copies.
+            It saves the selected files under <code>commons-build-plugin/javadoc-resources</code> in the build
+            directory, outside the Javadoc JAR. If a project no longer supplies a license or notice, the goal
+            removes only copies that still match the saved files. This preserves files supplied by other build steps.
             </p>
             <ul>
                 <li><a href="https://gitbox.apache.org/repos/asf?p=commons-build-plugin.git;a=tree;f=src/main/scripts/copy-javadoc-files.build.xml">copy-javadoc-files.build.xml</a> - Ant build script</li>
