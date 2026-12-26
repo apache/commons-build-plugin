@@ -35,8 +35,7 @@
                 </p>
 
                 <p>
-                <strong>Note:</strong> The Issue tracking page should only need to be generated initially
-                for a component or if the issue tracking template changes.
+                Regenerate the issue tracking page when the project's JIRA settings or the template change.
                 </p>
 
                 <p>
@@ -59,14 +58,25 @@
                 To generate a JIRA page, configure the following <a href="jira-page-mojo.html">properties</a> in the component's <code>pom.xml</code>.
                 </p>
                 <ul>
-                    <li><b>commons.jira.id</b> - JIRA project key containing only uppercase ASCII letters.</li>
-                    <li><b>commons.jira.pid</b> - JIRA's internal (numeric) project ID for the component</li>
+                    <li><b>commons.jira.id</b> - Required JIRA project key containing only uppercase ASCII letters.</li>
+                    <li><b>commons.jira.pid</b> - Optional numeric JIRA project ID for direct search and issue creation links.</li>
                 </ul>
+                <p>
+                Since 1.17.0, <code>jira-page</code> and <a href="all.html"><code>all</code></a> generate a simplified
+                page when you omit <code>commons.jira.pid</code>. It explains how to report issues and links to the
+                JIRA project, the mailing list archives, and the Apache Contributors Guide. For example, Commons Parent
+                uses the shared JIRA project key <code>COMMONSSITE</code>.
+                </p>
+<source><![CDATA[
+    <properties>
+        <commons.jira.id>COMMONSSITE</commons.jira.id>
+    </properties>
+]]></source>
                 <p>
                 For a shared JIRA project, you can append a single numeric component ID to the numeric project ID.
                 Use normal XML escaping in the POM, for example <code>12310466&amp;amp;component=12312401</code>.
                 The plugin also accepts older POMs that escape the query separator twice.
-                The <code>jira-page</code> and <code>all</code> goals reject other values before writing any documents.
+                Both goals reject blank values, unresolved expressions, and invalid IDs before writing any documents.
                 </p>
                 <p>
                 The following example configures Commons Text.

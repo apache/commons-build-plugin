@@ -48,6 +48,8 @@
       <subsection name="Optional Parameters">
         <p>
         This is the union of all parameters for all goals in this plugin.
+        Supply <a href="jira-page-mojo.html#commons.jira.pid"><code>commons.jira.pid</code></a> to include
+        direct search and issue creation links on the issue tracking page.
         The <a href="contributing-md-mojo.html#commons.main.branch"><code>commons.main.branch</code></a> property
         sets the branch recommended in <code>CONTRIBUTING.md</code> and defaults to <code>master</code>.
         Set <a href="readme-md-mojo.html#commons.readme.artifactId"><code>commons.readme.artifactId</code></a>

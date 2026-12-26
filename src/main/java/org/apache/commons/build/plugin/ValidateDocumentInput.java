@@ -221,6 +221,10 @@ public final class ValidateDocumentInput extends Task {
      */
     private void validateProperty(final Model model, final MavenSession session, final MojoExecution execution) {
         final Xpp3Dom parameter = execution.getConfiguration().getChild(name);
+        // Maven can omit an empty configuration element from Ant. Only an explicit element has a POM location.
+        if ("commons.jira.pid".equals(name) && parameter != null && parameter.getInputLocation() != null && getProject().getProperty(name) == null) {
+            throw new BuildException("The configured commons.jira.pid has no value. Omit the element or supply a numeric JIRA project ID.");
+        }
         final String configured = parameter == null ? null : parameter.getValue();
         final String expression = "${" + name + "}";
         if (configured != null && !configured.equals(expression) && !isFromCommonsParent(parameter.getInputLocation())) {

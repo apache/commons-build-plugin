@@ -53,11 +53,9 @@
                 <p>
                 To generate all pages, configure the combined properties of the other goals in the component's <code>pom.xml</code>.
                 Since 1.17.0, this goal validates all inputs before writing any documents.
-                The issue tracking page requires a project key (<code>commons.jira.id</code>) and a numeric project ID
-                (<code>commons.jira.pid</code>), even before the first release.
-                If the component has no numeric JIRA project ID yet, run the individual goals that do not
-                need it. See the <a href="index.html#Compatibility_change_in_1.17.0">1.17.0 upgrade example</a>
-                for <code>readme-md</code> and <code>download-page</code>.
+                The <a href="jira-page.html">issue tracking page</a> requires a JIRA project key (<code>commons.jira.id</code>).
+                Omit <code>commons.jira.pid</code> to generate a simplified page, or supply the numeric project ID
+                to include direct search and issue creation links. Both options work before the first release.
                 </p>
             </subsection>
 

@@ -30,7 +30,8 @@ limitations under the License.
  |                                                                      |
  | 2) Set the following properties in the component's POM:              |
  |    - commons.jira.id  (required, alphabetic, uppercase)              |
- |    - commons.jira.pid (required, numeric project ID)                 |
+ |    - commons.jira.pid (optional, numeric project ID)                 |
+ |      Omit it to generate a simplified issue tracking page.           |
  |      For a shared project, use a value like 1234&amp;component=5678. |
  |                                                                      |
  | 3) Example Properties                                                |

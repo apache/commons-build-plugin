@@ -94,7 +94,7 @@
           <li><strong>Default</strong>: <code>${commons.jira.id}</code></li>
         </ul><hr/>
         <p>
-        <strong><a name="commons.jira.pid">commons.jira.pid</a>:</strong>
+        <strong><a name="basedir">basedir</a>:</strong>
         </p>
         <div>The base directory from which to execute the Ant script.</div>
         <ul>

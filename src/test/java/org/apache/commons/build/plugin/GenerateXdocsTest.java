@@ -169,6 +169,7 @@ class GenerateXdocsTest {
             assertTrue(contributing.contains("commons.jira.componentid"));
             assertTrue(page.contains("pid=12310491&amp;component=123&amp;"));
         } else {
+            assertTrue(page.contains("pid=456&amp;"));
             assertTrue(readme.contains("mvn commons-build:readme-md"));
             assertTrue(contributing.contains("mvn commons-build:contributing-md"));
             assertFalse(readme.contains("commons-build:all-sandbox"));
@@ -299,7 +300,7 @@ class GenerateXdocsTest {
                 "readme-md", "contributing-md", "xdoc.project.name", "xdoc.value", "xdoc.escaped", "xdoc.commons.componentid", "xdoc.commons.jira.pid",
                 "xdoc.commons.jira.componentid", "xdoc.commons.release.version", "xdoc.commons.release.2.name", "xdoc.commons.release.2.desc",
                 "xdoc.commons.dist.subdir", "download-page-head-xml", "download-page-body", "download-page-foot-xml", "mailinglists-xml", "issuetracking-xml",
-                "sandbox-issuetracking-xml", "notice.template", "notice.text", "commons.currentYear", "commons.copyrightYears", "file.name" }) {
+                "jira.omit", "sandbox-issuetracking-xml", "notice.template", "notice.text", "commons.currentYear", "commons.copyrightYears", "file.name" }) {
             project.setUserProperty(name, "A & B");
         }
         project.executeTarget(goal);
@@ -349,15 +350,16 @@ class GenerateXdocsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "????", "123A", "-123", "123\n", "123&component=", "123&component=abc", "123&amp;component=abc", "123&component=4&component=5",
-        "123&other=456", "123&amp;amp;component=456", "123&component=456\n", "123 &component=456" })
+    @ValueSource(strings = { "", "IGNORE", "????", "123A", "-123", "123\n", "123&component=", "123&component=abc", "123&amp;component=abc",
+        "123&component=4&component=5", "123&other=456", "123&amp;amp;component=456", "123&component=456\n", "123 &component=456" })
     void testInvalidJiraProjectId(final String pid) throws IOException {
         assertInvalidInput("all", "commons.jira.pid", pid);
     }
 
-    @Test
-    void testInvalidJiraProjectIdStandalone() throws IOException {
-        assertInvalidInput("jira-page", "commons.jira.pid", "????");
+    @ParameterizedTest
+    @ValueSource(strings = { "", "IGNORE", "????", "123&component=" })
+    void testInvalidJiraProjectIdStandalone(final String pid) throws IOException {
+        assertInvalidInput("jira-page", "commons.jira.pid", pid);
     }
 
     @Test
@@ -389,23 +391,34 @@ class GenerateXdocsTest {
         assertFalse(Files.exists(directory.resolve("CONTRIBUTING.md")));
     }
 
+    /** Checks all search and issue creation links, including both supported component separators. */
     @ParameterizedTest
-    @ValueSource(strings = { "123&component=456", "123&amp;component=456" })
-    void testJiraQuerySeparators(final String pid) throws Exception {
+    @ValueSource(strings = { "123", "123&component=456", "123&amp;component=456" })
+    void testJiraProjectId(final String pid) throws Exception {
         project.setProperty("commons.jira.id", "SAMPLE");
         project.setProperty("commons.jira.pid", pid);
         project.executeTarget("jira-page");
         final Path page = directory.resolve("src/site/xdoc/issue-tracking.xml");
         final NodeList links = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(page.toFile()).getElementsByTagName("a");
-        int count = 0;
+        final String query = "pid=" + pid.replace("&amp;", "&") + "&";
+        int searches = 0;
+        int submissions = 0;
         for (int i = 0; i < links.getLength(); i++) {
             final String href = links.item(i).getAttributes().getNamedItem("href").getNodeValue();
-            if (href.contains("pid=")) {
-                assertTrue(href.contains("pid=123&component=456&"), href);
-                count++;
+            if (href.contains("IssueNavigator.jspa")) {
+                assertTrue(href.contains(query), href);
+                searches++;
+            } else if (href.contains("CreateIssueDetails!init.jspa")) {
+                assertTrue(href.contains(query), href);
+                submissions++;
             }
         }
-        assertTrue(count > 0);
+        assertEquals(4, searches);
+        assertEquals(2, submissions);
+        final String xml = read("src/site/xdoc/issue-tracking.xml");
+        assertFalse(xml.contains("create an issue from the project page"));
+        assertFalse(xml.contains("@BEGIN_"));
+        assertFalse(xml.contains("@END_"));
     }
 
     @Test
@@ -427,15 +440,41 @@ class GenerateXdocsTest {
         assertTrue(read("src/site/xdoc/mail-lists.xml").contains("mailto:user@commons.apache.org?subject=[" + id + "]"));
     }
 
+    /** Checks that the project key is still required when the numeric project ID is absent. */
     @ParameterizedTest
     @ValueSource(strings = { "all", "jira-page" })
-    void testMissingJiraProjectIdBeforeFirstRelease(final String goal) {
+    void testMissingJiraKeyAndProjectId(final String goal) throws IOException {
+        assertNoDocumentsChanged(goal, "commons.jira.id");
+    }
+
+    /** Checks the simplified page and the links to it before and after the first release. */
+    @ParameterizedTest
+    @CsvSource({ "all, true", "all, false", "jira-page, true", "jira-page, false" })
+    void testMissingJiraProjectId(final String goal, final String published) throws Exception {
         project.setProperty("commons.jira.id", "SAMPLE");
-        project.setProperty("commons.release.published", "false");
-        final BuildException error = assertThrows(BuildException.class, () -> project.executeTarget(goal));
-        assertTrue(error.getMessage().contains("commons.jira.pid"), error::getMessage);
-        assertFalse(Files.exists(directory.resolve("src")));
-        assertFalse(Files.exists(directory.resolve("CONTRIBUTING.md")));
+        project.setProperty("commons.release.published", published);
+        project.setUserProperty("jira.omit", "SIMPLE");
+        project.executeTarget(goal);
+        final String file = "src/site/xdoc/issue-tracking.xml";
+        final Document page = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(directory.resolve(file).toFile());
+        final String url = "https://issues.apache.org/jira/browse/SAMPLE";
+        final String xml = read(file);
+        assertTrue(page.getDocumentElement().getTextContent().contains("Sample & Co"));
+        assertTrue(xml.contains("href=\"" + url + "\""));
+        assertTrue(xml.contains("href=\"mail-lists.html\""));
+        assertTrue(xml.contains("href=\"https://www.apache.org/dev/contributors.html\""));
+        assertTrue(xml.contains("create an issue from the project page"));
+        for (final String excluded : new String[] { "pid=", "IssueNavigator", "CreateIssueDetails", "@JIRA_", "@BEGIN_", "@END_", "${commons.jira.pid}" }) {
+            assertFalse(xml.contains(excluded), excluded);
+        }
+        if ("all".equals(goal)) {
+            for (final String document : DOCUMENTS) {
+                assertTrue(Files.isRegularFile(directory.resolve(document)), document);
+            }
+            assertTrue(read("src/site/xdoc/mail-lists.xml").contains("href=\"issue-tracking.html\""));
+            assertTrue(read("README.md").contains(url));
+            assertTrue(read("CONTRIBUTING.md").contains(url));
+        }
     }
 
     @ParameterizedTest

@@ -38,6 +38,16 @@
               <target>
                 <loadfile property="readme" srcFile="../README.md" encoding="UTF-8"/>
                 <loadfile property="page" srcFile="../src/site/xdoc/download_sample.xml" encoding="UTF-8"/>
+                <loadfile property="issues" srcFile="../src/site/xdoc/issue-tracking.xml" encoding="UTF-8"/>
+                <fail message="Expected a project link without numeric JIRA links when commons.jira.pid is absent.">
+                  <condition>
+                    <or>
+                      <not><contains string="${issues}" substring="https://issues.apache.org/jira/browse/SAMPLE"/></not>
+                      <contains string="${issues}" substring="pid="/>
+                      <contains string="${issues}" substring="@JIRA_PID@"/>
+                    </or>
+                  </condition>
+                </fail>
                 <fail message="The README and download page must agree that there is no release.">
                   <condition>
                     <not>

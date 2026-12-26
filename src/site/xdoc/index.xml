@@ -71,9 +71,10 @@
                   Separate words with a single hyphen, as in <code>build-plugin</code>.</li>
                 <li>Use only uppercase ASCII letters in the JIRA project key (<code>commons.jira.id</code>),
                   for example <code>COMMONSSITE</code>.</li>
-                <li>For <code>all</code> and <a href="jira-page.html"><code>jira-page</code></a>, set
-                  <code>commons.jira.id</code> to the project key and <code>commons.jira.pid</code> to the numeric
-                  project ID. Replace placeholders such as <code>????</code>. For a shared JIRA project, you can include
+                <li>For <code>all</code> and <a href="jira-page.html"><code>jira-page</code></a>, omit
+                  <code>commons.jira.pid</code> to generate a simplified page using the project key.
+                  Supply the numeric project ID to include direct search and issue creation links.
+                  Blank values and placeholders such as <code>????</code> fail validation. For a shared JIRA project, you can include
                   a numeric component ID in the POM, for example <code>12310466&amp;amp;component=12312401</code>.</li>
                 <li>For <code>all-sandbox</code> and <a href="sandbox-jira-page.html"><code>sandbox-jira-page</code></a>,
                   set <code>commons.jira.componentid</code> to the numeric component ID in the Sandbox JIRA project.</li>
@@ -97,12 +98,11 @@
                 to <code>true</code>. If you set it to <code>${release.flag}</code>, define <code>release.flag</code>.
               </p>
               <p>
-                The <code>all</code> goal requires a numeric JIRA project ID even before the first release.
-                If you have only a project key, you can still generate the README and download page.
                 Commons Parent 108 selects plugin version 1.16.1 by default. The following command selects 1.17.0
-                for this invocation so the plugin honors <code>commons.release.published</code>.
+                for this invocation to generate all documents, including the simplified issue tracking page
+                if you omit <code>commons.jira.pid</code>.
               </p>
-              <source>mvn -Dcommons.build-plugin.version=1.17.0 commons-build:readme-md commons-build:download-page</source>
+              <source>mvn -Dcommons.build-plugin.version=1.17.0 commons-build:all</source>
             </subsection>
         </section>
 

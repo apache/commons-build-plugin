@@ -30,7 +30,8 @@ limitations under the License.
  |                                                                      |
  | 2) Set the following properties in the component's POM:              |
  |    - commons.jira.id  (required, alphabetic, uppercase)              |
- |    - commons.jira.pid (required, numeric project ID)                 |
+ |    - commons.jira.pid (optional, numeric project ID)                 |
+ |      Omit it to generate a simplified issue tracking page.           |
  |      For a shared project, use a value like 1234&amp;component=5678. |
  |                                                                      |
  | 3) Example Properties                                                |
@@ -57,6 +58,15 @@ limitations under the License.
       See the <a href="https://issues.apache.org/jira/browse/@JIRA_ID@">@NAME@ JIRA project page</a>.
       </p>
 
+<!-- @BEGIN_SIMPLE@ -->
+      <p>
+      Before reporting a bug or requesting an enhancement, search the JIRA project and the
+      <a href="mail-lists.html">mailing list archives</a>. If the issue already exists, add a comment.
+      Otherwise, create an issue from the project page and include steps to reproduce the problem or
+      an example of the proposed enhancement.
+      </p>
+<!-- @END_SIMPLE@ -->
+<!-- @BEGIN_FULL@ -->
       <p>
       To use JIRA, you may need to <a href="https://issues.apache.org/jira/secure/Signup!default.jspa">create an account</a>
       (if you have previously created or updated Commons issues using Bugzilla, an account will have been automatically
@@ -86,11 +96,13 @@ limitations under the License.
         <li>Test cases are vital, particularly for any proposed enhancements.</li>
         <li>The developers of @NAME@ are all unpaid volunteers.</li>
       </ul>
+<!-- @END_FULL@ -->
 
       <p>
       For more information on creating patches, see the
       <a href="https://www.apache.org/dev/contributors.html">Apache Contributors Guide</a>.
       </p>
+<!-- @BEGIN_FULL@ -->
 
       <p>
       You may also find these links useful:
@@ -100,6 +112,7 @@ limitations under the License.
         <li><a href="https://issues.apache.org/jira/secure/IssueNavigator.jspa?reset=true&amp;pid=@JIRA_PID@&amp;sorter/field=issuekey&amp;sorter/order=DESC&amp;status=5&amp;status=6">All Resolved @NAME@ bugs</a></li>
         <li><a href="https://issues.apache.org/jira/secure/IssueNavigator.jspa?reset=true&amp;pid=@JIRA_PID@&amp;sorter/field=issuekey&amp;sorter/order=DESC">All @NAME@ bugs</a></li>
       </ul>
+<!-- @END_FULL@ -->
     </section>
   </body>
 </document>

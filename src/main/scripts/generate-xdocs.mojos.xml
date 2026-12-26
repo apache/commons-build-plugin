@@ -159,11 +159,12 @@
                 <parameter>
                     <name>commons.jira.pid</name>
                     <property>commons.jira.pid</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.jira.pid}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The numeric JIRA project ID, optionally followed by a component query parameter.</description>
+                    <description>The numeric JIRA project ID, optionally followed by a numeric component query parameter.
+                    Omit this property to generate a simplified page without direct search and issue creation links.</description>
                 </parameter>
                 <parameter>
                     <name>commons.release.published</name>
@@ -817,11 +818,12 @@
                 <parameter>
                     <name>commons.jira.pid</name>
                     <property>commons.jira.pid</property>
-                    <required>true</required>
+                    <required>false</required>
                     <readonly>false</readonly>
                     <defaultValue>${commons.jira.pid}</defaultValue>
                     <type>java.lang.String</type>
-                    <description>The numeric JIRA project ID, optionally followed by a component query parameter.</description>
+                    <description>The numeric JIRA project ID, optionally followed by a numeric component query parameter.
+                    Omit this property to generate a simplified page without direct search and issue creation links.</description>
                 </parameter>
             </parameters>
         </mojo>

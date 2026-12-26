@@ -27,7 +27,7 @@
       <strong>Full name</strong>:
       </p>
       <p>
-      org.apache.commons:commons-build-plugin:1.11:jira-page
+      org.apache.commons:commons-build-plugin:1.17.0:jira-page
       </p>
       <p>
       <strong>Description</strong>:
@@ -55,12 +55,6 @@
             <td>The external JIRA ID for the project (alphabetic, uppercase).<br/><strong>Default value is</strong>: <code>${commons.jira.id}</code>.</td>
           </tr>
           <tr>
-            <td><strong><a href="#commons.jira.pid">commons.jira.pid</a></strong></td>
-            <td><code>String</code></td>
-            <td><code>-</code></td>
-            <td>The internal JIRA ID for the project (numeric).<br/><strong>Default value is</strong>: <code>${commons.jira.pid}</code>.</td>
-          </tr>
-          <tr>
             <td><strong><a href="#basedir">basedir</a></strong></td>
             <td><code>File</code></td>
             <td><code>-</code></td>
@@ -75,6 +69,12 @@
             <th>Type</th>
             <th>Since</th>
             <th>Description</th>
+          </tr>
+          <tr>
+            <td><strong><a href="#commons.jira.pid">commons.jira.pid</a></strong></td>
+            <td><code>String</code></td>
+            <td><code>-</code></td>
+            <td>The numeric JIRA project ID for direct search and issue creation links.</td>
           </tr>
           <tr>
             <td><strong><a href="#messageLevel">messageLevel</a></strong></td>
@@ -97,10 +97,11 @@
         <p>
         <strong><a name="commons.jira.pid">commons.jira.pid</a>:</strong>
         </p>
-        <div>The internal JIRA ID for the project (numeric).</div>
+        <div>Omit the numeric JIRA project ID to generate a simplified page.
+        See the <a href="jira-page.html#Configuration">configuration examples</a> for both page formats.</div>
         <ul>
           <li><strong>Type</strong>: <code>java.lang.String</code></li>
-          <li><strong>Required</strong>: <code>Yes</code></li>
+          <li><strong>Required</strong>: <code>No</code></li>
           <li><strong>Default</strong>: <code>${commons.jira.pid}</code></li>
         </ul><hr/>
         <p>

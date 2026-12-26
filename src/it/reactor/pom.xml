@@ -35,8 +35,8 @@
   </modules>
   <properties>
     <commons.componentid>sample</commons.componentid>
+    <!-- Generate the simplified issue tracking page using only the project key. -->
     <commons.jira.id>SAMPLE</commons.jira.id>
-    <commons.jira.pid>1234</commons.jira.pid>
     <published>false</published>
     <commons.release.published>${published}</commons.release.published>
     <!-- Unpublished components can leave distribution settings unresolved. -->

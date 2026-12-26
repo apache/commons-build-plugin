@@ -29,7 +29,6 @@
   <name>Apache Commons Sample</name>
   <!-- Deliberately inherit the description, inception year, component ID, JIRA key, and release version from Commons Parent. -->
   <properties>
-    <commons.jira.pid>1234</commons.jira.pid>
     <topic.branch>topic-${missing.suffix}</topic.branch>
     <release.branch>release-${missing.version}</release.branch>
     <commons.main.branch>${selected.branch}</commons.main.branch>
@@ -38,6 +37,19 @@
   </properties>
   <build>
     <plugins>
+      <plugin>
+        <groupId>org.apache.commons</groupId>
+        <artifactId>commons-build-plugin</artifactId>
+        <version>@project.version@</version>
+        <executions>
+          <execution>
+            <id>empty-pid</id>
+            <configuration>
+              <commons.jira.pid/>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <artifactId>maven-antrun-plugin</artifactId>
         <executions>
@@ -57,6 +69,9 @@
                         <contains string="${log}" substring="Set commons.componentid for this component"/>
                         <contains string="${log}" substring="Set commons.jira.id for this component"/>
                         <contains string="${log}" substring="Set commons.jira.id to a JIRA project key"/>
+                        <contains string="${log}" substring="Unresolved expression ${missing.pid} in commons.jira.pid."/>
+                        <contains string="${log}" substring="Omit commons.jira.pid or set it to a numeric JIRA project ID"/>
+                        <contains string="${log}" substring="The configured commons.jira.pid has no value"/>
                         <contains string="${log}" substring="Set project.inceptionYear for this component"/>
                         <contains string="${log}" substring="Set project.description for this component"/>
                         <contains string="${log}" substring="Set commons.release.version for this component"/>

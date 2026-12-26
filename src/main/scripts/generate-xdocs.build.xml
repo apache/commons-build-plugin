@@ -173,10 +173,12 @@
 
 	<!-- ========== Generate Issue Tracking Page ============================== -->
 
-  <target name="-validate-jira" depends="-validate-jira-key">
-    <require-value name="commons.jira.pid" />
+  <target name="-validate-jira" depends="-validate-jira-key" xmlns:if="ant:if">
+    <!-- Maven can omit an unresolved expression during injection. Check it before testing for absence. -->
+    <validate-input name="commons.jira.pid" />
     <!-- Accept both the decoded separator and the literal entity used by older POMs. -->
-    <fail message="Set commons.jira.pid to a numeric JIRA project ID, optionally followed by &amp;component= and a numeric component ID.">
+    <fail if:set="commons.jira.pid"
+          message="Omit commons.jira.pid or set it to a numeric JIRA project ID, optionally followed by &amp;component= and a numeric component ID.">
       <condition>
         <not>
           <matches string="${commons.jira.pid}" pattern="\A[0-9]+(?:&amp;(?:amp;)?component=[0-9]+)?\z" />
@@ -185,13 +187,13 @@
     </fail>
   </target>
 
-  <target name="jira-page" depends="-validate-jira, -xdoc-project-name" description="Generate the JIRA issue tracking page.">
+  <target name="jira-page" depends="-validate-jira, -xdoc-project-name" description="Generate the JIRA issue tracking page." xmlns:if="ant:if">
 
     <echo level="info" message="----- commons-build:jira-page - Parameters - START -----" />
     <echo level="info" message="project.name         : ${project.name}" />
     <echo level="info" message="commons.xdoc.dir     : ${commons.xdoc.dir}" />
     <echo level="info" message="commons.jira.id      : ${commons.jira.id}" />
-    <echo level="info" message="commons.jira.pid     : ${commons.jira.pid}" />
+    <echo level="info" message="commons.jira.pid     : ${commons.jira.pid}" if:set="commons.jira.pid" />
     <echo level="info" message="----- commons-build:jira-page - Parameters - END   -----" />
 
 		<echo level="info" message="*** Generating ${project.name} Issue Tracking Page ***" />
@@ -199,11 +201,22 @@
 		<!-- Create a temporary directory for the template files. -->
     <mkdir dir="${toString:work.dir}" />
 
-		<!-- Load the issue-tracking template from the mojo resources into the temporary directory. -->
+    <!-- Select the instructions before substituting project values. Only the full page uses numeric JIRA links. -->
+    <local name="jira.omit" />
+    <condition property="jira.omit" value="SIMPLE" else="FULL">
+      <isset property="commons.jira.pid" />
+    </condition>
     <local name="issuetracking-xml" />
     <loadresource encoding="UTF-8" property="issuetracking-xml">
       <javaresource name="${toString:templates}/issue-tracking-template.xml" />
-		</loadresource>
+      <filterchain>
+        <tokenfilter>
+          <filetokenizer />
+          <replaceregex pattern="&lt;!-- @BEGIN_${jira.omit}@ --&gt;.*?&lt;!-- @END_${jira.omit}@ --&gt;\r?\n" replace="" flags="gs" />
+          <replaceregex pattern="&lt;!-- @(BEGIN|END)_(SIMPLE|FULL)@ --&gt;\r?\n" replace="" flags="g" />
+        </tokenfilter>
+      </filterchain>
+    </loadresource>
     <echo encoding="UTF-8" message="${issuetracking-xml}" file="${toString:work.dir}/issue-tracking-template.xml" append="false" />
 
 		<!-- Copy the issue-tracking template, filtering to replace properties. -->
