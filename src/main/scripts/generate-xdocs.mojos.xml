@@ -76,7 +76,18 @@
                     <defaultValue>${project.packaging}</defaultValue>
                     <type>java.lang.String</type>
                     <since>1.17.0</since>
-                    <description>The project packaging determines the Maven example and Javadoc links in README.md.</description>
+                    <description>The project packaging determines the default artifact type for README.md.</description>
+                </parameter>
+                <parameter>
+                  <name>commons.readme.artifactType</name>
+                  <property>commons.readme.artifactType</property>
+                  <required>false</required>
+                  <readonly>false</readonly>
+                  <defaultValue>${commons.readme.artifactType}</defaultValue>
+                  <type>java.lang.String</type>
+                  <since>1.17.0</since>
+                  <description>The artifact to show in README.md. Choose library, plugin, parent, aggregator, or bom.
+                  Omit to infer the type from the project. Child projects ignore an inherited type.</description>
                 </parameter>
                 <parameter>
                   <name>commons.readme.artifactId</name>
@@ -86,7 +97,7 @@
                   <expression>${commons.readme.artifactId}</expression>
                   <type>java.lang.String</type>
                   <since>1.17.0</since>
-                  <description>The published library artifact ID for the README badges and dependency example. Ignored for Maven plugins and unpublished components.</description>
+                  <description>The library artifact ID for the README badges and dependency example. Used only for published libraries.</description>
                 </parameter>
                 <parameter>
                     <name>project.url</name>
@@ -449,7 +460,18 @@
                     <defaultValue>${project.packaging}</defaultValue>
                     <type>java.lang.String</type>
                     <since>1.17.0</since>
-                    <description>The project packaging determines the Maven example and Javadoc links in README.md.</description>
+                    <description>The project packaging determines the default artifact type for README.md.</description>
+                </parameter>
+                <parameter>
+                  <name>commons.readme.artifactType</name>
+                  <property>commons.readme.artifactType</property>
+                  <required>false</required>
+                  <readonly>false</readonly>
+                  <defaultValue>${commons.readme.artifactType}</defaultValue>
+                  <type>java.lang.String</type>
+                  <since>1.17.0</since>
+                  <description>The artifact to show in README.md. Choose library, plugin, parent, aggregator, or bom.
+                  Omit to infer the type from the project. Child projects ignore an inherited type.</description>
                 </parameter>
                 <parameter>
                   <name>commons.readme.artifactId</name>
@@ -459,7 +481,7 @@
                   <expression>${commons.readme.artifactId}</expression>
                   <type>java.lang.String</type>
                   <since>1.17.0</since>
-                  <description>The published library artifact ID for the README badges and dependency example. Ignored for Maven plugins and unpublished components.</description>
+                  <description>The library artifact ID for the README badges and dependency example. Used only for published libraries.</description>
                 </parameter>
                 <parameter>
                     <name>project.url</name>
@@ -1172,7 +1194,18 @@
                     <defaultValue>${project.packaging}</defaultValue>
                     <type>java.lang.String</type>
                     <since>1.17.0</since>
-                    <description>The project packaging determines the Maven example and Javadoc links in README.md.</description>
+                    <description>The project packaging determines the default artifact type for README.md.</description>
+                </parameter>
+                <parameter>
+                  <name>commons.readme.artifactType</name>
+                  <property>commons.readme.artifactType</property>
+                  <required>false</required>
+                  <readonly>false</readonly>
+                  <defaultValue>${commons.readme.artifactType}</defaultValue>
+                  <type>java.lang.String</type>
+                  <since>1.17.0</since>
+                  <description>The artifact to show in README.md. Choose library, plugin, parent, aggregator, or bom.
+                  Omit to infer the type from the project. Child projects ignore an inherited type.</description>
                 </parameter>
                 <parameter>
                   <name>commons.readme.artifactId</name>
@@ -1182,7 +1215,7 @@
                   <expression>${commons.readme.artifactId}</expression>
                   <type>java.lang.String</type>
                   <since>1.17.0</since>
-                  <description>The published library artifact ID for the README badges and dependency example. Ignored for Maven plugins and unpublished components.</description>
+                  <description>The library artifact ID for the README badges and dependency example. Used only for published libraries.</description>
                 </parameter>
                 <parameter>
                     <name>project.url</name>

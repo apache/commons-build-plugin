@@ -119,6 +119,20 @@ class GenerateXdocsTest {
         return readme;
     }
 
+    /**
+     * Parses the sole Maven example in a generated README.
+     *
+     * @param readme the generated Markdown.
+     * @return the XML document.
+     * @throws Exception if the example is invalid.
+     */
+    private static Document parseMavenExample(final String readme) throws Exception {
+        final String[] blocks = readme.split("```xml");
+        assertEquals(2, blocks.length);
+        final String xml = blocks[1].split("```", 2)[0];
+        return DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+    }
+
     private String read(final String file) throws IOException {
         return new String(Files.readAllBytes(directory.resolve(file)), StandardCharsets.UTF_8);
     }
@@ -257,6 +271,70 @@ class GenerateXdocsTest {
         assertFalse(readme.contains("@END_"));
     }
 
+    /**
+     * Checks that each README goal uses the selected artifact for both the badge and the Maven example.
+     *
+     * @param goal the document generation goal.
+     * @param type the selected type.
+     * @param path the example's Maven coordinates.
+     * @throws Exception if generation or XML parsing fails.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "readme-md, parent, /parent",
+        "all, parent, /parent",
+        "all-sandbox, parent, /parent",
+        "readme-md, bom, /dependencyManagement/dependencies/dependency",
+        "all, bom, /dependencyManagement/dependencies/dependency",
+        "all-sandbox, bom, /dependencyManagement/dependencies/dependency",
+        "readme-md, library, /dependency",
+        "readme-md, plugin, /build/plugins/plugin"
+    })
+    void testConfiguredReadmeArtifactType(final String goal, final String type, final String path) throws Exception {
+        project.setProperty("commons.jira.id", "SAMPLE");
+        project.setProperty("project.packaging", "pom");
+        project.setProperty("project.artifactId", "commons-sample-project");
+        project.setProperty("commons.readme.artifactType", type);
+        project.setProperty("commons.readme.artifactId", "commons-sample-core");
+        project.executeTarget(goal);
+        final String readme = read("README.md");
+        final boolean library = "library".equals(type);
+        final String artifact = library ? "commons-sample-core" : "commons-sample-project";
+        assertTrue(readme.contains("search.maven.org/artifact/org.apache.commons/" + artifact + ")"));
+        assertTrue(readme.contains("maven-central/v/org.apache.commons/" + artifact + "?"));
+        assertEquals(library, readme.contains("javadoc.io"));
+        assertEquals(library, readme.contains("/apidocs"));
+        assertFalse(readme.contains("@BEGIN_"));
+        assertFalse(readme.contains("@END_"));
+        final Document example = parseMavenExample(readme);
+        final XPath xpath = XPathFactory.newInstance().newXPath();
+        assertEquals("org.apache.commons", xpath.evaluate(path + "/groupId", example));
+        assertEquals(artifact, xpath.evaluate(path + "/artifactId", example));
+        assertEquals("1.0", xpath.evaluate(path + "/version", example));
+        final boolean bom = "bom".equals(type);
+        assertEquals(bom ? "pom" : "", xpath.evaluate(path + "/type", example));
+        assertEquals(bom ? "import" : "", xpath.evaluate(path + "/scope", example));
+    }
+
+    /**
+     * Checks that an explicit aggregator suppresses both forms of library detection.
+     *
+     * @throws IOException if reading the README fails.
+     */
+    @Test
+    void testExplicitAggregatorReadme() throws IOException {
+        project.setProperty("project.packaging", "pom");
+        project.setProperty("project.artifactId", "commons-sample-project");
+        project.setProperty("commons.readme.artifactType", "aggregator");
+        project.setProperty("commons.readme.artifactId", "commons-sample-core");
+        final String readme = generateReadme();
+        assertTrue(readme.contains("download_sample.cgi"));
+        assertFalse(readme.contains("Maven Central"));
+        assertFalse(readme.contains("```xml"));
+        assertFalse(readme.contains("/apidocs"));
+        assertFalse(readme.contains("javadoc.io"));
+    }
+
     @Test
     void testExplicitCommonsParentSite() throws IOException {
         final String site = "https://commons.apache.org/proper/commons-parent/custom";
@@ -296,7 +374,8 @@ class GenerateXdocsTest {
         project.setUserProperty("level", "2");
         project.setUserProperty("commonsMojoXdocDir", "other-templates");
         project.setUserProperty("commonsMojoTempDir", "other-directory");
-        for (final String name : new String[] { "readme.artifactId", "readme.site", "readme.useProjectUrl", "readme.omit", "readme.omit.packaging",
+        for (final String name : new String[] { "readme.type", "readme.configuredType", "readme.artifactType", "readme.central", "readme.checkLibrary",
+                "readme.library", "readme.libraryId", "readme.artifactId", "readme.site", "readme.useProjectUrl", "readme.omit", "readme.omit.packaging",
                 "readme-md", "contributing-md", "xdoc.project.name", "xdoc.value", "xdoc.escaped", "xdoc.commons.componentid", "xdoc.commons.jira.pid",
                 "xdoc.commons.jira.componentid", "xdoc.commons.release.version", "xdoc.commons.release.2.name", "xdoc.commons.release.2.desc",
                 "xdoc.commons.dist.subdir", "download-page-head-xml", "download-page-body", "download-page-foot-xml", "mailinglists-xml", "issuetracking-xml",
@@ -380,6 +459,19 @@ class GenerateXdocsTest {
     @ValueSource(strings = { "", " ", "wrong id", "org.example:artifact", "bad<id>", "module/path" })
     void testInvalidReadmeArtifactId(final String id) throws IOException {
         assertInvalidInput("all", "commons.readme.artifactId", id);
+    }
+
+    /**
+     * Checks that an invalid type stops generation before any existing documents change.
+     *
+     * @param goal the document generation goal.
+     * @param type the invalid type.
+     * @throws IOException if checking the original documents fails.
+     */
+    @ParameterizedTest
+    @CsvSource({ "readme-md, ''", "all, ' '", "all, parent-pom", "all, 'parent '", "all-sandbox, unknown", "readme-md, parent|bom" })
+    void testInvalidReadmeArtifactType(final String goal, final String type) throws IOException {
+        assertInvalidInput(goal, "commons.readme.artifactType", type);
     }
 
     @Test
@@ -647,6 +739,22 @@ class GenerateXdocsTest {
         assertTrue(generateReadme().contains("<artifactId>commons-sample-core</artifactId>"));
     }
 
+    /**
+     * Checks that the generated XML preserves the version supplied in the POM.
+     *
+     * @param type the selected type.
+     * @throws Exception if generation or XML parsing fails.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = { "library", "plugin", "parent", "bom" })
+    void testMavenExampleVersion(final String type) throws Exception {
+        project.setProperty("project.packaging", "pom");
+        project.setProperty("commons.readme.artifactType", type);
+        project.setProperty("commons.release.version", "1.0&rc");
+        final Document example = parseMavenExample(generateReadme());
+        assertEquals("1.0&rc", example.getElementsByTagName("version").item(0).getTextContent());
+    }
+
     @Test
     void testMixedDownloadChecksums() throws Exception {
         project.setProperty("commons.dist.subdir", "custom");
@@ -704,9 +812,7 @@ class GenerateXdocsTest {
         assertFalse(readme.contains("javadoc.io"));
         assertFalse(readme.contains("/apidocs"));
         assertFalse(readme.contains("<dependency>"));
-        final String xml = readme.split("```xml", 2)[1].split("```", 2)[0];
-        final ByteArrayInputStream input = new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8));
-        final Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(input);
+        final Document document = parseMavenExample(readme);
         final XPath xpath = XPathFactory.newInstance().newXPath();
         assertEquals("org.apache.commons", xpath.evaluate("/build/plugins/plugin/groupId", document));
         assertEquals("commons-project-plugin", xpath.evaluate("/build/plugins/plugin/artifactId", document));
@@ -814,6 +920,27 @@ class GenerateXdocsTest {
         project.executeTarget("download-page");
         final String page = new String(Files.readAllBytes(directory.resolve("src/site/xdoc/download_sample.xml")), StandardCharsets.UTF_8);
         assertTrue(page.contains("has not yet published"));
+    }
+
+    /**
+     * Checks that an explicit type cannot advertise a release before publication.
+     *
+     * @param type the selected type.
+     * @throws IOException if reading the README fails.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = { "library", "plugin", "parent", "aggregator", "bom" })
+    void testUnpublishedArtifactType(final String type) throws IOException {
+        project.setProperty("project.packaging", "pom");
+        project.setProperty("project.artifactId", "commons-sample-project");
+        project.setProperty("commons.release.published", "false");
+        project.setProperty("commons.readme.artifactType", type);
+        final String readme = generateReadme();
+        assertTrue(readme.contains("has not yet published"));
+        assertFalse(readme.contains("Maven Central"));
+        assertFalse(readme.contains("javadoc.io"));
+        assertFalse(readme.contains("```xml"));
+        assertEquals("library".equals(type), readme.contains("/apidocs"));
     }
 
     @ParameterizedTest

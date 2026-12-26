@@ -41,6 +41,7 @@
  |    - commons.jira.id (required, uppercase)                           |
 @END_STANDARD@
  |    - commons.readme.artifactId (optional, published libraries)       |
+ |    - commons.readme.artifactType (optional, local to this POM)       |
  |    - commons.release.published (optional, defaults to true)          |
  |    - commons.release.version (required for published components)     |
  |                                                                      |
@@ -94,7 +95,7 @@ Alternatively, you can get the latest release from Maven Central:
 <dependency>
   <groupId>@GROUPID@</groupId>
   <artifactId>@ARTIFACTCOREID@</artifactId>
-  <version>@VERSION@</version>
+  <version>@XML_VERSION@</version>
 </dependency>
 ```
 @END_LIBRARY@
@@ -107,12 +108,41 @@ To use the plugin, add this configuration to your project's `pom.xml`.
     <plugin>
       <groupId>@GROUPID@</groupId>
       <artifactId>@ARTIFACTID@</artifactId>
-      <version>@VERSION@</version>
+      <version>@XML_VERSION@</version>
     </plugin>
   </plugins>
 </build>
 ```
 @END_PLUGIN@
+@BEGIN_PARENT@
+You can use the latest release from Maven Central as your project's parent POM.
+Add this element to your `pom.xml` immediately after `<modelVersion>`.
+
+```xml
+<parent>
+  <groupId>@GROUPID@</groupId>
+  <artifactId>@ARTIFACTID@</artifactId>
+  <version>@XML_VERSION@</version>
+</parent>
+```
+@END_PARENT@
+@BEGIN_BOM@
+You can import the latest bill of materials (BOM) from Maven Central in your project's `pom.xml`.
+
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>@GROUPID@</groupId>
+      <artifactId>@ARTIFACTID@</artifactId>
+      <version>@XML_VERSION@</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+```
+@END_BOM@
 @END_PUBLISHED@
 @BEGIN_UNPUBLISHED@
 Release status

@@ -31,6 +31,7 @@
  |    - commons.componentid (required, lowercase, e.g., build-plugin)   |
  |    - commons.jira.id (required, uppercase)                           |
  |    - commons.readme.artifactId (optional, published libraries)       |
+ |    - commons.readme.artifactType (optional, local to this POM)       |
  |    - commons.release.published (optional, defaults to true)          |
  |    - commons.release.version (required for published components)     |
  |                                                                      |

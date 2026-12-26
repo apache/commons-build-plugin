@@ -69,6 +69,47 @@
                 </ul>
             </subsection>
 
+            <subsection name="Choosing the Maven example">
+                <p>
+                Since 1.17.0, set <code>commons.readme.artifactType</code> to choose the Maven example and badges
+                in the README. For example, a project that publishes a parent POM can use the following setting.
+                </p>
+                <source><![CDATA[
+    <properties>
+        <commons.readme.artifactType>parent</commons.readme.artifactType>
+    </properties>
+]]></source>
+                <p>
+                The following values apply to published components. Use lowercase names.
+                </p>
+                <table>
+                  <tr><th>Value</th><th>Maven example</th><th>Maven Central badge</th><th>Javadoc links</th></tr>
+                  <tr><td><code>library</code></td><td>A library dependency.</td><td>Yes</td><td>Yes</td></tr>
+                  <tr><td><code>plugin</code></td><td>A plugin under <code>build/plugins</code>.</td><td>Yes</td><td>No</td></tr>
+                  <tr><td><code>parent</code></td><td>A <code>&lt;parent&gt;</code> element.</td><td>Yes</td><td>No</td></tr>
+                  <tr><td><code>bom</code></td><td>A bill of materials imported under <code>dependencyManagement</code>
+                    with type <code>pom</code> and scope <code>import</code>.</td><td>Yes</td><td>No</td></tr>
+                  <tr><td><code>aggregator</code></td><td>None.</td><td>No</td><td>No</td></tr>
+                </table>
+                <p>
+                A type declared in a POM applies only to that project. For example, a child JAR of a project
+                that specifies <code>parent</code> still gets a library dependency. A child POM that publishes a BOM
+                can set <code>bom</code> in its own POM. The command line takes precedence for that invocation.
+                </p>
+                <source>mvn -N commons-build:readme-md -Dcommons.readme.artifactType=parent</source>
+                <p>
+                The examples use the project's group ID and <code>commons.release.version</code>.
+                Parent POMs, BOMs, and plugins use the full project artifact ID. Only libraries use
+                <code>commons.readme.artifactId</code> and the <code>-project</code> convention described below.
+                </p>
+                <p>
+                Omit <code>commons.readme.artifactType</code> to use the defaults. Blank or unknown values fail
+                validation before the goal writes any documents. Maven plugins get a plugin
+                example. Projects with <code>pom</code> packaging default to an aggregator unless they identify
+                a library. Other projects default to a library.
+                </p>
+            </subsection>
+
             <subsection name="Choosing a library in a multi-module project">
                 <p>
                 Set <code>commons.readme.artifactId</code> in the parent POM to recommend a specific library.
@@ -81,14 +122,13 @@
     </properties>
 ]]></source>
                 <p>
-                Without an explicit library, the plugin strips a trailing <code>-project</code> from the artifact ID.
+                Without an explicit library ID, the plugin strips a trailing <code>-project</code> from a library's artifact ID.
                 For example, <code>commons-vfs2-project</code> selects <code>commons-vfs2</code>.
-                For other projects with <code>pom</code> packaging, the README omits the dependency example,
-                the artifact badges, and the API documentation link. It keeps the homepage and download links.
+                To suppress this convention for an aggregator, set <code>commons.readme.artifactType</code> to <code>aggregator</code>.
                 </p>
                 <p>
                 The <code>readme-md</code>, <code>all</code>, and <code>all-sandbox</code> goals ignore this
-                property for Maven plugins and components awaiting their first release.
+                library ID for other artifact types and components awaiting their first release.
                 </p>
             </subsection>
 
@@ -123,6 +163,7 @@
                     <li><b>commons.componentid</b> - Commons component ID</li>
                     <li><b>commons.jira.id</b> - JIRA project key containing only uppercase ASCII letters.</li>
                     <li><b>commons.readme.artifactId</b> - Optional artifact ID of the library to recommend.</li>
+                    <li><b>commons.readme.artifactType</b> - Optional <a href="#Choosing_the_Maven_example">artifact type</a> for this project.</li>
                     <li><b>commons.release.published</b> - Whether the component has published at least one release.
                         Only <code>true</code> and <code>false</code> are accepted, ignoring case. Defaults to <code>true</code>.</li>
                     <li><b>commons.release.version</b> - The latest release version. Published components must specify a non-blank version.</li>

@@ -501,16 +501,30 @@
 
 	<!-- ========== Generate README.md file ================================ -->
 
-  <target name="-validate-readme" depends="-release-status, -markdown-jira" xmlns:if="ant:if" xmlns:unless="ant:unless">
+  <target name="-validate-readme" depends="-release-status, -markdown-jira" xmlns:if="ant:if">
     <validate-input name="project.url" />
     <require-value name="project.description" />
     <require-value name="project.groupId" />
     <require-value name="project.packaging" />
-    <local name="readme.plugin" />
-    <condition property="readme.plugin">
+    <validate-input name="commons.readme.artifactType" />
+    <local name="readme.type" />
+    <condition property="readme.type" value="${toString:readme.configuredType}">
+      <isreference refid="readme.configuredType" />
+    </condition>
+    <condition property="readme.type" value="PLUGIN">
       <equals arg1="${project.packaging}" arg2="maven-plugin" />
     </condition>
-    <sequential if:true="${commons.release.published}" unless:set="readme.plugin">
+    <local name="readme.checkLibrary" />
+    <condition property="readme.checkLibrary">
+      <and>
+        <istrue value="${commons.release.published}" />
+        <or>
+          <not><isset property="readme.type" /></not>
+          <equals arg1="${readme.type}" arg2="LIBRARY" />
+        </or>
+      </and>
+    </condition>
+    <sequential if:set="readme.checkLibrary">
       <validate-input name="commons.readme.artifactId" />
       <sequential if:set="commons.readme.artifactId">
         <fail message="Set commons.readme.artifactId to the Maven artifact ID of the published library.">
@@ -520,8 +534,18 @@
             </not>
           </condition>
         </fail>
+        <string id="readme.libraryId" value="${commons.readme.artifactId}" />
       </sequential>
     </sequential>
+    <!-- Preserve the -project convention for libraries such as VFS. A plain POM does not identify a library. -->
+    <condition property="readme.type" value="AGGREGATOR" else="LIBRARY">
+      <and>
+        <equals arg1="${project.packaging}" arg2="pom" />
+        <not><isreference refid="readme.libraryId" /></not>
+        <not><matches string="${project.artifactId}" pattern="\A.+-project\z" /></not>
+      </and>
+    </condition>
+    <string id="readme.artifactType" value="${readme.type}" />
   </target>
 
   <target name="readme-md" depends="-validate-readme" description="Generate README.md." xmlns:if="ant:if">
@@ -530,6 +554,7 @@
     <echo level="info" message="project.name              : ${project.name}" />
     <echo level="info" message="project.artifactId        : ${project.artifactId}" />
     <echo level="info" message="project.packaging         : ${project.packaging}" />
+    <echo level="info" message="README artifact type      : ${toString:readme.artifactType}" />
     <echo level="info" message="project.groupId           : ${project.groupId}" />
     <echo level="info" message="project.description       : ${project.description}" />
     <echo level="info" message="JIRA project              : ${toString:jira.key}" />
@@ -543,19 +568,19 @@
     <mkdir dir="${toString:work.dir}" />
 
     <!-- Keep derived settings local even when Maven passes command-line properties with the same names. -->
-    <local name="readme.plugin" />
+    <local name="readme.library" />
     <local name="readme.artifactId" />
     <local name="readme.useProjectUrl" />
     <local name="readme.site" />
     <local name="readme.omit" />
-    <local name="readme.omit.packaging" />
+    <local name="readme.central" />
     <local name="readme-md" />
-    <condition property="readme.plugin">
-      <equals arg1="${project.packaging}" arg2="maven-plugin" />
+    <condition property="readme.library">
+      <equals arg1="${toString:readme.artifactType}" arg2="LIBRARY" />
     </condition>
-    <sequential xmlns:unless="ant:unless" if:true="${commons.release.published}" unless:set="readme.plugin">
-      <property name="readme.artifactId" value="${commons.readme.artifactId}" if:set="commons.readme.artifactId" />
-    </sequential>
+    <condition property="readme.artifactId" value="${toString:readme.libraryId}">
+      <isreference refid="readme.libraryId" />
+    </condition>
 
     <!-- Maven appends the artifact ID to the Commons Parent URL when the component omits its own URL. -->
     <condition property="readme.useProjectUrl">
@@ -588,16 +613,8 @@
     <condition property="readme.omit" value="UNPUBLISHED" else="PUBLISHED">
       <istrue value="${commons.release.published}" />
     </condition>
-    <!-- A parent POM has no library JAR. Keep the existing -project convention for components such as VFS. -->
-    <condition property="readme.omit.packaging" value="LIBRARY|PLUGIN|CENTRAL">
-      <and>
-        <equals arg1="${project.packaging}" arg2="pom" />
-        <not><isset property="readme.artifactId" /></not>
-        <not><matches string="${project.artifactId}" pattern="\A.+-project\z" /></not>
-      </and>
-    </condition>
-    <condition property="readme.omit.packaging" value="LIBRARY" else="PLUGIN">
-      <isset property="readme.plugin" />
+    <condition property="readme.central">
+      <not><equals arg1="${toString:readme.artifactType}" arg2="AGGREGATOR" /></not>
     </condition>
     <loadresource encoding="UTF-8" property="readme-md">
       <javaresource name="${toString:templates}/readme-md-template.md" />
@@ -606,25 +623,29 @@
         <tokenfilter>
           <filetokenizer />
           <replaceregex pattern="@BEGIN_${readme.omit}@.*?@END_${readme.omit}@\r?\n" replace="" flags="gs" />
-          <replaceregex pattern="@BEGIN_(${readme.omit.packaging})@.*?@END_\1@\r?\n" replace="" flags="gs" />
-          <replaceregex pattern="@(BEGIN|END)_((UN)?PUBLISHED|LIBRARY|PLUGIN|CENTRAL)@\r?\n" replace="" flags="g" />
+          <!-- Keep the selected example and its badges by removing their markers first. -->
+          <replaceregex pattern="@(BEGIN|END)_${toString:readme.artifactType}@\r?\n" replace="" flags="g" />
+          <replaceregex pattern="@(BEGIN|END)_CENTRAL@\r?\n" replace="" flags="g" if:set="readme.central" />
+          <replaceregex pattern="@BEGIN_(LIBRARY|PLUGIN|PARENT|BOM|CENTRAL)@.*?@END_\1@\r?\n" replace="" flags="gs" />
+          <replaceregex pattern="@(BEGIN|END)_(UN)?PUBLISHED@\r?\n" replace="" flags="g" />
         </tokenfilter>
       </filterchain>
     </loadresource>
     <echo encoding="UTF-8" message="${readme-md}" file="${toString:work.dir}/readme-md-template.md" append="false" />
 
-    <!-- An explicit library ID takes precedence. Plugins use the full project artifact ID. -->
+    <!-- Only library coordinates use the -project convention or an explicit library ID. -->
     <loadresource encoding="UTF-8" property="readme.artifactId" xmlns:unless="ant:unless" unless:set="readme.artifactId">
       <string value="${project.artifactId}" encoding="UTF-8" />
       <filterchain>
         <tokenfilter>
           <filetokenizer />
-          <replaceregex pattern="-project\z" replace="" unless:set="readme.plugin" />
+          <replaceregex pattern="-project\z" replace="" if:set="readme.library" />
         </tokenfilter>
       </filterchain>
     </loadresource>
 
-		<!-- Copy the readme-md template, filtering to replace properties. -->
+    <!-- Maven examples contain XML. The Javadoc badge uses the original version. -->
+    <xdoc-property name="commons.release.version" if:true="${commons.release.published}" />
     <copy encoding="UTF-8" file="${toString:work.dir}/readme-md-template.md" tofile="README.md" overwrite="true">
       <filterset recurse="false">
         <filter token="NAME" value="${project.name}" />
@@ -634,6 +655,7 @@
         <filter token="GROUPID" value="${project.groupId}" />
         <filter token="JIRA_ID" value="${toString:jira.key}" />
         <filter token="VERSION" value="${commons.release.version}" />
+        <filter token="XML_VERSION" value="${toString:xdoc.commons.release.version}" if:true="${commons.release.published}" />
         <filter token="DESCRIPTION" value="${project.description}" />
         <filter token="ID" value="${commons.componentid}" />
       </filterset>

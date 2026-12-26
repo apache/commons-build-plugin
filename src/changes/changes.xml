@@ -87,11 +87,13 @@
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Keep Maven properties from replacing validated and XML-escaped values in generated XDOC pages.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Reject inception year 0000 and future years before generating documents.</action>
       <action type="fix" dev="ggregory" due-to="Gary Gregory">Prevent an unrelated level property from causing document generation to fail during Ant logging.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Escape release versions in Maven XML examples in generated READMEs.</action>
       <!-- ADD -->
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.main.branch property when generating CONTRIBUTING.md, defaulting to master.</action>
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support the commons.release.published property when generating README.md and download pages for components awaiting their first release.</action>
       <action type="add" dev="ggregory" due-to="Gary Gregory">Support commons.readme.artifactId to select the published library for README badges and dependency examples.</action>
       <action type="add" dev="ggregory" due-to="Gary Gregory">Generate a simplified issue tracking page when commons.jira.pid is absent.</action>
+      <action type="add" dev="ggregory" due-to="Gary Gregory">Support commons.readme.artifactType to select README badges and Maven examples, including parent POMs and BOMs. Ignore inherited artifact types.</action>
       <!-- UPDATE -->
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.apache.commons:commons-parent from 96 to 108.</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.codehaus.mojo:jdepend-maven-plugin from 2.1 to 2.3.0 #420 https://github.com/mojohaus/jdepend-maven-plugin/compare/2.1...jdepend-maven-plugin-2.3.0.</action>

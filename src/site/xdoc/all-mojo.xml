@@ -54,6 +54,8 @@
         sets the branch recommended in <code>CONTRIBUTING.md</code> and defaults to <code>master</code>.
         Set <a href="readme-md-mojo.html#commons.readme.artifactId"><code>commons.readme.artifactId</code></a>
         to select a published library for the README badges and dependency example.
+        Set <a href="readme-md-mojo.html#commons.readme.artifactType"><code>commons.readme.artifactType</code></a>
+        to choose the Maven example and badges for this project without affecting child projects.
         Set <a href="readme-md-mojo.html#commons.release.published"><code>commons.release.published</code></a>
         to <code>false</code> before the first release to omit release links from the README and download page.
         The default is <code>true</code>.
