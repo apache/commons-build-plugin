@@ -54,6 +54,28 @@
             <p>
             The plugin writes Markdown, <code>NOTICE.txt</code>, and XDOC files in UTF-8.
             </p>
+            <subsection name="XDOC directories">
+              <p>
+                The <a href="all.html"><code>all</code></a> and <a href="all-sandbox.html"><code>all-sandbox</code></a>
+                goals generate the download, issue tracking, and mailing list pages in <code>target/commons-generated-xdocs</code>.
+                They copy the pages to each existing XDOC directory, <code>src/site/xdoc</code> or <code>xdocs</code>.
+                If neither exists, the pages stay under <code>target</code>.
+              </p>
+              <p>
+                Since 1.17.0, running <a href="download-page.html"><code>download-page</code></a>,
+                <a href="jira-page.html"><code>jira-page</code></a>, <a href="sandbox-jira-page.html"><code>sandbox-jira-page</code></a>,
+                or <a href="mail-page.html"><code>mail-page</code></a> directly creates <code>src/site/xdoc</code>
+                if neither directory exists. Subsequent runs of the combined goals update that directory.
+              </p>
+              <p>
+                Maven Site requires a single source for each HTML page. If <code>src/site/markdown</code>
+                already supplies a page, the plugin skips the corresponding copy to <code>src/site/xdoc</code>.
+                For example, <code>mail-lists.md</code> prevents creation of <code>mail-lists.xml</code>
+                while other pages can still use XDOC. The plugin recognizes <code>.md</code>, <code>.markdown</code>,
+                <code>.md.vm</code>, and <code>.markdown.vm</code>. If both sources already exist, the plugin warns
+                and leaves them untouched. Keep only one source for that page before running <code>mvn site</code>.
+              </p>
+            </subsection>
             <subsection name="Compatibility change in 1.17.0">
               <p>
                 Document generation goals that succeeded in 1.16.1 can now fail if a required value is missing,

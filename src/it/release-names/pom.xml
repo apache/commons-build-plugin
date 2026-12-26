@@ -67,7 +67,15 @@
             </goals>
             <configuration>
               <target>
-                <loadfile property="page" srcFile="src/site/xdoc/download_sample.xml" encoding="UTF-8"/>
+                <fail message="The all goal must preserve a project without XDOC directories.">
+                  <condition>
+                    <or>
+                      <available file="xdocs"/>
+                      <available file="src/site/xdoc"/>
+                    </or>
+                  </condition>
+                </fail>
+                <loadfile property="page" srcFile="target/commons-generated-xdocs/download_sample.xml" encoding="UTF-8"/>
                 <loadfile property="readme" srcFile="README.md" encoding="UTF-8"/>
                 <fail message="Expected the declared site URL, configured README library, release versions, and legacy distribution name.">
                   <condition>

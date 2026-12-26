@@ -38,6 +38,12 @@
                 Use <code>mvn -N commons-build:all</code> to skip loading the child modules.
                 </p>
                 <p>
+                This goal copies site pages only to existing <a href="index.html#XDOC_directories">XDOC directories</a>.
+                If neither <code>src/site/xdoc</code> nor <code>xdocs</code> exists, the pages stay in
+                <code>target/commons-generated-xdocs</code>. To start a new XDOC site, run <code>mvn commons-build:download-page</code>.
+                Pages already supplied in <code>src/site/markdown</code> are skipped when copying to <code>src/site/xdoc</code>.
+                </p>
+                <p>
                 This goal works as follows:
                 </p>
                 <ul>

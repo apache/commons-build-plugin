@@ -39,15 +39,21 @@
                 </p>
 
                 <p>
-                The plugin writes <code>download_<i>componentid</i>.xml</code> to each existing XDOC directory,
-                <code>xdocs</code> or <code>src/site/xdoc</code>. If neither exists, it creates <code>src/site/xdoc</code>.
-                Check the generated file into Git.
-                This will cause a download_<i>componentid</i><b>.html</b> page to be generated when <code>mvn site</code> is run.
-                Remember to add a <i>Download</i> link to download_<i>componentid</i><b>.cgi</b> to the maven <code>site.xml</code>.
+                The plugin generates <code>download_<i>componentid</i>.xml</code> in <code>target/commons-generated-xdocs</code>
+                and copies it to each existing <a href="index.html#XDOC_directories">XDOC directory</a>.
+                For a new XDOC site, running <code>download-page</code> directly creates <code>src/site/xdoc</code>.
+                Check the copy in the site's source directory into Git.
                 </p>
 
                 <p>
-                Regenerate the download page after each release or when its template changes.
+                If <code>src/site/markdown</code> already supplies the download page, the plugin leaves that source
+                intact and skips the copy to <code>src/site/xdoc</code>. Update the Markdown page manually after each release.
+                </p>
+
+                <p>
+                Run <code>mvn site</code> to render <code>download_<i>componentid</i>.html</code>.
+                Add a <i>Download</i> link to <code>download_<i>componentid</i>.cgi</code> in <code>site.xml</code>.
+                Regenerate an XDOC download page after each release or when its template changes.
                 </p>
 
                 <p>

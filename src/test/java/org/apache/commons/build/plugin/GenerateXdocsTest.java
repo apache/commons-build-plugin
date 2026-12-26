@@ -154,6 +154,7 @@ class GenerateXdocsTest {
         "all-sandbox, , SANDBOX"
     })
     void testAllJiraProject(final String goal, final String configured, final String expected) throws IOException {
+        Files.createDirectories(directory.resolve("src/site/xdoc"));
         // Maven properties must not override the selected key in any of the generated documents.
         project.setUserProperty("jira.key", "OTHER");
         project.setUserProperty("markdown.jira.id", "OTHER");
@@ -188,6 +189,81 @@ class GenerateXdocsTest {
             assertTrue(contributing.contains("mvn commons-build:contributing-md"));
             assertFalse(readme.contains("commons-build:all-sandbox"));
             assertFalse(contributing.contains("commons-build:all-sandbox"));
+        }
+    }
+
+    /**
+     * Checks that combined goals generate all documents and update only existing XDOC directories.
+     *
+     * @param goal the combined goal.
+     * @param legacy whether the project uses xdocs.
+     * @param modern whether the project uses src/site/xdoc.
+     * @throws IOException if preparing the project or reading its documents fails.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "all, false, false", "all, false, true", "all, true, false", "all, true, true",
+        "all-sandbox, false, false", "all-sandbox, false, true", "all-sandbox, true, false", "all-sandbox, true, true"
+    })
+    void testAllXdocDirectories(final String goal, final boolean legacy, final boolean modern) throws IOException {
+        final Path site = Files.createDirectories(directory.resolve("src/site"));
+        if (legacy) {
+            Files.createDirectory(directory.resolve("xdocs"));
+        }
+        if (modern) {
+            Files.createDirectory(site.resolve("xdoc"));
+        }
+        project.setProperty("commons.jira.id", "SAMPLE");
+        project.executeTarget(goal);
+        assertEquals(legacy, Files.exists(directory.resolve("xdocs")));
+        assertEquals(modern, Files.exists(site.resolve("xdoc")));
+        for (final String file : DOCUMENTS) {
+            if (!file.endsWith(".xml")) {
+                assertTrue(Files.isRegularFile(directory.resolve(file)), file);
+                continue;
+            }
+            final String name = directory.resolve(file).getFileName().toString();
+            final String generated = read("target/commons-generated-xdocs/" + name);
+            assertFalse(generated.isEmpty(), name);
+            if (legacy) {
+                assertEquals(generated, read("xdocs/" + name), name);
+            }
+            if (modern) {
+                assertEquals(generated, read(file), name);
+            }
+        }
+    }
+
+    /**
+     * Checks that a Markdown page takes precedence only for its own HTML output in a mixed site.
+     *
+     * @param goal the combined goal.
+     * @param page the page supplied by the project.
+     * @param source the Markdown file name.
+     * @throws IOException if preparing the project or reading its documents fails.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "all, download_sample, download_sample.md", "all, issue-tracking, issue-tracking.markdown", "all, mail-lists, mail-lists.md.vm",
+        "all-sandbox, download_sample, download_sample.markdown.vm", "all-sandbox, issue-tracking, issue-tracking.md", "all-sandbox, mail-lists, Mail-Lists.MD"
+    })
+    void testAllWithMarkdownPage(final String goal, final String page, final String source) throws IOException {
+        final Path markdown = Files.createDirectories(directory.resolve("src/site/markdown"));
+        final Path xdoc = Files.createDirectories(directory.resolve("src/site/xdoc"));
+        Files.createDirectory(directory.resolve("xdocs"));
+        Files.write(markdown.resolve(source), "# Custom page".getBytes(StandardCharsets.UTF_8));
+        project.setProperty("commons.jira.id", "SAMPLE");
+        project.executeTarget(goal);
+        assertEquals("# Custom page", read("src/site/markdown/" + source));
+        for (final String name : new String[] { "download_sample", "issue-tracking", "mail-lists" }) {
+            final String file = name + ".xml";
+            final String generated = read("target/commons-generated-xdocs/" + file);
+            assertEquals(generated, read("xdocs/" + file));
+            if (name.equals(page)) {
+                assertFalse(Files.exists(xdoc.resolve(file)), file);
+            } else {
+                assertEquals(generated, read("src/site/xdoc/" + file), file);
+            }
         }
     }
 
@@ -352,6 +428,7 @@ class GenerateXdocsTest {
     @ParameterizedTest
     @CsvSource({ "all, true, jar", "all, true, maven-plugin", "all, false, pom", "all-sandbox, true, pom", "all-sandbox, false, jar" })
     void testInternalPropertiesCannotChangeDocuments(final String goal, final String published, final String packaging) throws Exception {
+        Files.createDirectories(directory.resolve("src/site/xdoc"));
         final Project baseline = createProject();
         for (final Project ant : new Project[] { baseline, project }) {
             ant.setProperty("commons.jira.id", "SAMPLE");
@@ -376,7 +453,8 @@ class GenerateXdocsTest {
         project.setUserProperty("commonsMojoTempDir", "other-directory");
         for (final String name : new String[] { "readme.type", "readme.configuredType", "readme.artifactType", "readme.central", "readme.checkLibrary",
                 "readme.library", "readme.libraryId", "readme.artifactId", "readme.site", "readme.useProjectUrl", "readme.omit", "readme.omit.packaging",
-                "readme-md", "contributing-md", "xdoc.project.name", "xdoc.value", "xdoc.escaped", "xdoc.commons.componentid", "xdoc.commons.jira.pid",
+                "readme-md", "contributing-md", "xdoc.markdown", "m1.xdocs.lib.present", "m2.xdocs.lib.present",
+                "xdoc.project.name", "xdoc.value", "xdoc.escaped", "xdoc.commons.componentid", "xdoc.commons.jira.pid",
                 "xdoc.commons.jira.componentid", "xdoc.commons.release.version", "xdoc.commons.release.2.name", "xdoc.commons.release.2.desc",
                 "xdoc.commons.dist.subdir", "download-page-head-xml", "download-page-body", "download-page-foot-xml", "mailinglists-xml", "issuetracking-xml",
                 "jira.omit", "sandbox-issuetracking-xml", "notice.template", "notice.text", "commons.currentYear", "commons.copyrightYears", "file.name" }) {
@@ -543,6 +621,7 @@ class GenerateXdocsTest {
     @ParameterizedTest
     @CsvSource({ "all, true", "all, false", "jira-page, true", "jira-page, false" })
     void testMissingJiraProjectId(final String goal, final String published) throws Exception {
+        Files.createDirectories(directory.resolve("src/site/xdoc"));
         project.setProperty("commons.jira.id", "SAMPLE");
         project.setProperty("commons.release.published", published);
         project.setUserProperty("jira.omit", "SIMPLE");
@@ -858,6 +937,66 @@ class GenerateXdocsTest {
         assertFalse(markdown.contains("@END_"));
     }
 
+    /**
+     * Checks that an existing conflict is left for the site author to resolve.
+     *
+     * @throws IOException if preparing the project or reading its documents fails.
+     */
+    @Test
+    void testPreserveConflictingSiteSources() throws IOException {
+        final Path markdown = Files.createDirectories(directory.resolve("src/site/markdown"));
+        final Path xdoc = Files.createDirectories(directory.resolve("src/site/xdoc"));
+        Files.write(markdown.resolve("mail-lists.md"), "# Original".getBytes(StandardCharsets.UTF_8));
+        Files.write(xdoc.resolve("mail-lists.xml"), "<document/>".getBytes(StandardCharsets.UTF_8));
+        project.executeTarget("mail-page");
+        assertEquals("# Original", read("src/site/markdown/mail-lists.md"));
+        assertEquals("<document/>", read("src/site/xdoc/mail-lists.xml"));
+    }
+
+    /**
+     * Checks that a standalone goal leaves a Markdown site intact when it already supplies the requested page.
+     *
+     * @param goal the individual page goal.
+     * @param page the page supplied by the project.
+     * @throws IOException if preparing the project or reading its documents fails.
+     */
+    @ParameterizedTest
+    @CsvSource({ "download-page, download_sample", "jira-page, issue-tracking", "sandbox-jira-page, issue-tracking", "mail-page, mail-lists" })
+    void testStandaloneWithMarkdownPage(final String goal, final String page) throws IOException {
+        final Path markdown = Files.createDirectories(directory.resolve("src/site/markdown"));
+        Files.write(markdown.resolve(page + ".md"), "# Original".getBytes(StandardCharsets.UTF_8));
+        project.setProperty("commons.jira.id", "SAMPLE");
+        project.executeTarget(goal);
+        assertEquals("# Original", read("src/site/markdown/" + page + ".md"));
+        assertFalse(Files.exists(directory.resolve("src/site/xdoc")));
+        assertTrue(Files.isRegularFile(directory.resolve("target/commons-generated-xdocs/" + page + ".xml")));
+    }
+
+    /**
+     * Checks that invoking a single page goal creates the default XDOC directory even after a combined goal.
+     *
+     * @param goal the page goal.
+     * @param file the file to copy.
+     * @throws IOException if reading the generated page fails.
+     */
+    @ParameterizedTest
+    @CsvSource({ "download-page, download_sample.xml", "jira-page, issue-tracking.xml", "sandbox-jira-page, issue-tracking.xml", "mail-page, mail-lists.xml" })
+    void testStandaloneXdocDirectory(final String goal, final String file) throws IOException {
+        project.setProperty("commons.jira.id", "SAMPLE");
+        project.setProperty("commons.release.published", "false");
+        project.executeTarget("all");
+        assertFalse(Files.exists(directory.resolve("src")));
+        // A page in a subdirectory produces a different HTML path.
+        final Path guide = Files.createDirectories(directory.resolve("src/site/markdown/guide"));
+        Files.write(guide.resolve(file.replace(".xml", ".md")), "# Guide".getBytes(StandardCharsets.UTF_8));
+        project.executeTarget(goal);
+        assertEquals(read("target/commons-generated-xdocs/" + file), read("src/site/xdoc/" + file));
+        for (final String name : new String[] { "download_sample.xml", "issue-tracking.xml", "mail-lists.xml" }) {
+            assertEquals(file.equals(name), Files.isRegularFile(directory.resolve("src/site/xdoc").resolve(name)), name);
+        }
+        assertFalse(Files.exists(directory.resolve("xdocs")));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = { "all", "all-sandbox" })
     void testTemplateTokensInProjectValues(final String goal) throws IOException {
@@ -880,6 +1019,7 @@ class GenerateXdocsTest {
     @ParameterizedTest
     @ValueSource(strings = { "all", "all-sandbox" })
     void testUnicodeDocuments(final String goal) throws Exception {
+        Files.createDirectories(directory.resolve("src/site/xdoc"));
         final String name = "Café Ω 日本語";
         final String description = "Résumé Ελληνικά";
         project.setProperty("project.name", name);
